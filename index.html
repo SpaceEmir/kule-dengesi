@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b2a4a">
+<title>Kule Dengesi</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:100vw;height:100vh}
+.ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;background:rgba(12,18,36,.74);padding:24px;box-sizing:border-box;backdrop-filter:blur(2px)}
+.hidden{display:none!important}
+h1{font-size:44px;margin:0;letter-spacing:1px;text-shadow:0 4px 0 #0006}
+h2{font-size:30px;margin:0}
+.sub{margin:0 0 8px;opacity:.85;font-size:17px}
+.stats{font-size:16px;opacity:.9;margin-bottom:6px}
+.btn{font:inherit;font-weight:700;font-size:18px;color:#1b2a4a;background:#fff;border:0;border-radius:14px;padding:12px 28px;min-width:200px;box-shadow:0 4px 0 #0005;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
+.btn.big{font-size:24px;background:#f6c453;padding:16px 36px}
+.btn.gold{background:#5ec8a6}
+.btn.small{min-width:0;padding:8px 14px;font-size:15px}
+.btn:disabled{opacity:.45}
+.tip{font-size:14px;opacity:.7;max-width:300px;margin-top:10px}
+.score{font-size:64px;font-weight:800}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#ffffff14;border-radius:14px;padding:12px 14px;width:300px;max-width:88vw;text-align:left;box-sizing:border-box}
+.lvl{font-size:13px;opacity:.7}
+small{opacity:.75}
+.note{font-size:12px;opacity:.6;margin-top:-6px}
+.btnwrap{position:relative}
+.badge{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ff4d6d;color:#fff;font-size:13px;font-weight:800;line-height:20px;box-shadow:0 2px 0 #0005;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.2)}}
+.days{display:grid;grid-template-columns:repeat(3,88px);gap:10px;justify-content:center}
+.day{background:#ffffff14;border-radius:14px;padding:10px 4px;font-size:13px;border:2px solid transparent;position:relative}
+.day .amt{font-size:20px;font-weight:800;color:#ffd54a;margin-top:4px}
+.day.done{opacity:.45}
+.day.done::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;color:#5ec8a6;font-weight:900}
+.day.today{border-color:#f6c453;background:#f6c45333;animation:pulse 0.8s infinite alternate}
+.day.big{grid-column:1/-1;width:auto}
+.day.big .amt{font-size:26px}
+.ui.scroll{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding-top:40px;padding-bottom:40px}
+.tabs{display:flex;gap:6px;background:#ffffff14;padding:4px;border-radius:14px}
+.tab{font:inherit;font-weight:700;font-size:14px;color:#fff;background:transparent;border:0;border-radius:10px;padding:8px 12px;cursor:pointer}
+.tab.on{background:#fff;color:#1b2a4a}
+.prev{width:72px;height:48px;border-radius:10px;flex:none;background:#0003}
+.item .info{flex:1}
+.prem{color:#7fe0ff;font-size:12px;font-weight:700}
+.shopnote{font-size:12px;opacity:.65;max-width:300px}
+.sechead{font-size:14px;font-weight:800;opacity:.8;margin-top:6px}
+#pw{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 12px;pointer-events:none}
+.pbtn{pointer-events:auto;position:relative;width:64px;height:64px;border-radius:18px;border:0;background:#ffffffe6;box-shadow:0 4px 0 #0005;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0;cursor:pointer}
+.pbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
+.pbtn small{font-size:9px;font-weight:800;color:#1b2a4a;margin-top:4px}
+.pbtn .cnt{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#1b2a4a;color:#fff;font-size:12px;font-weight:800;line-height:22px;padding:0 5px;box-sizing:border-box}
+.pbtn.ad .cnt{background:#5ec8a6}
+.pbtn.on{background:#ffd54a}
+.pbtn:disabled{opacity:.4}
+/* Seviye haritası */
+.phead{display:flex;align-items:center;gap:12px}
+.pname{font-size:26px;font-weight:900}
+.pdesc{font-size:13px;opacity:.75;max-width:220px}
+.path{display:flex;flex-direction:column;align-items:center;gap:22px;padding:14px 0 20px;background:linear-gradient(#ffffff22,#ffffff22) center/4px 100% no-repeat}
+.node{width:64px;height:64px;border-radius:50%;border:0;font:inherit;font-size:22px;font-weight:900;background:#fff;color:#1b2a4a;box-shadow:0 5px 0 #0006;position:relative;cursor:pointer;line-height:1.05;padding:0}
+.node.done{background:#f6c453}
+.node.cur{background:#5ec8a6;animation:pulse .8s infinite alternate}
+.node.locked{background:#3a4566;color:#ffffff80;box-shadow:none;cursor:default}
+.node.rocket{width:84px;height:84px;font-size:20px;background:#7a5cff;color:#fff}
+.node.rocket.done{background:#f6c453;color:#1b2a4a}
+.node.rocket.locked{background:#4a3f88}
+.nstars{position:absolute;bottom:-17px;left:-10px;right:-10px;font-size:14px;color:#ffd54a;text-shadow:0 1px 0 #000a}
+.lockmsg{background:#0006;padding:10px 14px;border-radius:12px;font-size:14px;max-width:280px}
+.goal{font-size:22px;font-weight:800;max-width:300px}
+.crit{background:#ffffff14;border-radius:14px;padding:12px 16px;text-align:left;font-size:15px;line-height:1.9}
+.crit .s{color:#ffd54a;display:inline-block;width:48px}
+.bigstars{font-size:56px;letter-spacing:8px}
+.bigstars span{display:inline-block;color:#ffffff30;transform:scale(.4);transition:transform .35s cubic-bezier(.3,1.7,.5,1),color .2s}
+.bigstars span.show{transform:scale(1)}
+.bigstars span.on{color:#ffd54a}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="pw" class="hidden">
+  <button id="pGlue" class="pbtn">🍯<span id="cGlue" class="cnt">0</span><small>Yapıştırıcı</small></button>
+  <button id="pCalm" class="pbtn">🌬️<span id="cCalm" class="cnt">0</span><small>Rüzgâr Dur</small></button>
+</div>
+
+<div id="menu" class="ui">
+  <h1>Kule Dengesi</h1>
+  <p class="sub">Dokun, bırak, dengede tut!</p>
+  <div class="stats">⭐ <b id="mStars">0</b> · En iyi: <b id="mBest">0</b> kat · Jeton: <b id="mCoins">0</b></div>
+  <button id="bLevels" class="btn big">🚀 Seviyeler</button>
+  <button id="bPlay" class="btn">♾️ Sonsuz Kule</button>
+  <button id="bShop" class="btn">Mağaza</button>
+  <div class="btnwrap"><button id="bDaily" class="btn">🎁 Günlük Ödül</button><span id="dailyBadge" class="badge hidden">!</span></div>
+  <button id="bMusic" class="btn small">🎵 Müzik: Açık</button>
+  <p class="tip">Ekrana dokununca blok düşer. 6. kattan sonra rüzgâr başlar. Ağırlığı ortada tut, yoksa kule yıkılır!</p>
+</div>
+
+<div id="shop" class="ui hidden scroll">
+  <h2>Mağaza</h2>
+  <div class="stats">Jeton: <b id="shopCoins">0</b></div>
+  <div class="tabs">
+    <button class="tab" data-tab="upg">Güçlendirme</button>
+    <button class="tab" data-tab="blocks">Bloklar</button>
+    <button class="tab" data-tab="sky">Gökyüzü</button>
+  </div>
+  <div id="shopList" style="display:flex;flex-direction:column;gap:10px"></div>
+  <button id="bBack" class="btn">Geri</button>
+</div>
+
+<div id="daily" class="ui hidden">
+  <h2>🎁 Günlük Ödül</h2>
+  <p id="dailyText" class="sub"></p>
+  <div id="dayGrid" class="days"></div>
+  <button id="bClaim2x" class="btn gold">▶ 2 katını al</button>
+  <div id="claimNote" class="note">(İleride burada ödüllü reklam olacak)</div>
+  <button id="bClaim" class="btn big">Al</button>
+  <button id="bDailyBack" class="btn">Kapat</button>
+</div>
+
+<div id="levels" class="ui hidden scroll">
+  <div class="phead">
+    <button id="pPrev" class="btn small">◀</button>
+    <div><div id="pName" class="pname"></div><div id="pDesc" class="pdesc"></div></div>
+    <button id="pNext" class="btn small">▶</button>
+  </div>
+  <div id="pStars" class="stats"></div>
+  <div id="lvPath" class="path"></div>
+  <button id="lvBack" class="btn">Menü</button>
+</div>
+
+<div id="intro" class="ui hidden">
+  <div id="iPlanet" class="sub"></div>
+  <h2 id="iTitle"></h2>
+  <div id="iGoal" class="goal"></div>
+  <div id="iCrit" class="crit"></div>
+  <button id="iStart" class="btn big">Başla</button>
+  <button id="iBack" class="btn">Geri</button>
+</div>
+
+<div id="win" class="ui hidden">
+  <h2 id="wTitle"></h2>
+  <div id="wStars" class="bigstars"><span>★</span><span>★</span><span>★</span></div>
+  <div id="wInfo" class="stats"></div>
+  <button id="wNext" class="btn big">Sonraki</button>
+  <button id="wAgain" class="btn">Tekrar</button>
+  <button id="wMap" class="btn">Harita</button>
+</div>
+
+<div id="over" class="ui hidden">
+  <h2 id="oMsg">Kule yıkıldı!</h2>
+  <div class="score" id="oScore">0</div>
+  <div id="oInfo" class="stats"></div>
+  <button id="bCont" class="btn gold">▶ Devam et</button>
+  <div id="contNote" class="note">(İleride burada ödüllü reklam olacak)</div>
+  <button id="bAgain" class="btn big">Tekrar</button>
+  <button id="bMenu" class="btn">Menü</button>
+</div>
+
+<script>
+// ---------- Kurulum ----------
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const W = 360;          // mantıksal ekran genişliği
+let H = 640, scale = 1;
+const GROUND = 90;      // zeminin ekranın altından yüksekliği
+const K = 0.05;         // rüzgârın dengeye etkisi
+
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  scale = cv.width / W; H = cv.height / scale;
+}
+addEventListener('resize', resize); resize();
+
+// ---------- Kayıt ----------
+const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
+  blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
+  pw:{glue:1, calm:1}, music:true, lv:{}},
+  JSON.parse(localStorage.getItem('kd_save') || '{}'));
+function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
+
+const UPG = [
+  {id:'base',  name:'Geniş Temel', desc:'Temel daha geniş olur', max:5, cost:l => 40 + l*40},
+  {id:'slow',  name:'Yavaş Vinç',  desc:'Vinç %8 daha yavaş sallanır', max:5, cost:l => 50 + l*50},
+  {id:'heart', name:'Ekstra Can',  desc:'Oyuna +1 canla başla', max:2, cost:l => 120 + l*150},
+];
+// Tek kullanımlık güçlendirmeler
+const POWERS = {
+  glue: {name:'🍯 Yapıştırıcı', desc:'Sıradaki blok tam ortaya yapışır', price:60},
+  calm: {name:'🌬️ Rüzgârı Durdur', desc:'5 saniye rüzgâr durur', price:80},
+};
+// Bölgeler: kat sayısına göre. Seviyeler gelince bu yükseklikler ayarlanacak.
+const ZONES = [
+  {at:0,  name:'Yer',              icon:'🌳', bonus:0},
+  {at:25, name:'Bulutların Üstü',  icon:'☁️', bonus:10},
+  {at:50, name:'Uzay',             icon:'🚀', bonus:25},
+];
+const zoneOf = n => n >= ZONES[2].at ? 2 : n >= ZONES[1].at ? 1 : 0;
+const SKY_TOP_Y = 1150;      // kamera bu yüksekliğe gelince gökyüzü tamamen uzay olur (~50 kat)
+const CLOUD_SEA_Y = 600;     // bulut denizinin yüksekliği (~25 kat)
+
+// ---------- Gezegenler ve seviyeler ----------
+// space: o gezegende uzayın kaçıncı katta başladığı (roket seviyesinin hedefi)
+const FLOOR_H = 27;          // ortalama blok yüksekliği (kat -> dünya yüksekliği)
+const PLANETS = [
+  {name:'Yeşilova', icon:'🌍', space:20, color:'#4fae6a', desc:'Çimenler, köy ve hafif rüzgâr.',
+   sky:{top:[90,169,230], bot:[200,232,255], top2:[10,14,40], bot2:[60,40,110], stars:0, cloud:.75},
+   ground:['#3f8f5a', '#56b072']},
+  {name:'Kızıl Kum', icon:'🟠', space:30, color:'#e07a3c', desc:'İki güneşli çöl. Ani kum fırtınalarına dikkat!',
+   sky:{top:[232,132,74], bot:[255,206,150], top2:[30,8,24], bot2:[110,36,40], stars:0, cloud:.35, suns:true},
+   ground:['#c0703a', '#dd9455'], sand:true},
+];
+// g: hedef türü · n: kat/mükemmel sayısı · m: blok sınırı · t: saniye
+// wind: rüzgâr gücü · gust: kum fırtınası gücü · pool: gelebilecek bloklar · p3: 3. yıldız için mükemmel sayısı
+const BASIC = ['normal', 'wide'], MID = ['normal', 'wide', 'small'], HARD = ['normal', 'wide', 'small', 'heavy'];
+const LEVELS = [
+  // 🌍 Yeşilova
+  {g:'height',  n:5,          pool:['normal'], p3:2},
+  {g:'height',  n:8,          pool:BASIC, p3:3},
+  {g:'perfect', n:3,          pool:['normal'], p3:5},
+  {g:'height',  n:10,         pool:MID, p3:4},
+  {g:'limit',   n:10, m:12,   pool:BASIC, p3:4},
+  {g:'height',  n:10, wind:.4, pool:BASIC, p3:4},
+  {g:'time',    n:12, t:50, wind:.3, pool:BASIC, p3:5},
+  {g:'perfect', n:5,  wind:.4, pool:MID, p3:7},
+  {g:'height',  n:15, wind:.6, pool:HARD, p3:6},
+  {g:'rocket',  n:20, wind:.7, pool:HARD, p3:8},
+  // 🟠 Kızıl Kum
+  {g:'height',  n:10, wind:.4, gust:.5, pool:['normal', 'wide', 'heavy'], p3:4},
+  {g:'height',  n:14, wind:.5, gust:.6, pool:HARD, p3:5},
+  {g:'survive', t:30, wind:.6, gust:1,  pool:['normal', 'wide', 'balloon'], p3:5},
+  {g:'limit',   n:14, m:16, wind:.5, gust:.6, pool:[...HARD, 'balloon'], p3:6},
+  {g:'perfect', n:6,  wind:.6, gust:.6, pool:MID, p3:8},
+  {g:'time',    n:18, t:70, wind:.6, gust:.7, pool:[...HARD, 'balloon'], p3:7},
+  {g:'height',  n:20, wind:.8, gust:.8, pool:[...HARD, 'balloon', 'bomb'], p3:7},
+  {g:'height',  n:22, wind:.8, gust:.8, pool:[...HARD, 'balloon', 'bomb'], p3:8},
+  {g:'survive', t:40, wind:.9, gust:1,  pool:[...HARD, 'balloon', 'bomb'], p3:8},
+  {g:'rocket',  n:30, wind:.9, gust:.9, pool:[...HARD, 'balloon', 'bomb'], p3:10},
+];
+const WEIGHTS = {normal:40, wide:22, small:16, heavy:12, balloon:9, bomb:8, ice:9};
+const planetOf = i => Math.floor(i / 10);
+const planetUnlocked = p => p === 0 || (save.lv[p*10 - 1] || 0) > 0;
+const levelUnlocked = i => planetUnlocked(planetOf(i)) && (i % 10 === 0 || (save.lv[i - 1] || 0) > 0);
+const totalStars = () => Object.values(save.lv).reduce((s, v) => s + v, 0);
+function goalText(L){
+  return {
+    height:`${L.n} kata çık`, perfect:`${L.n} mükemmel yerleştirme yap`, limit:`Sadece ${L.m} blokla ${L.n} kata çık`,
+    time:`${L.t} saniyede ${L.n} kata çık`, survive:`Fırtınada ${L.t} saniye dayan`, rocket:`🚀 ${L.n} kata çık ve uzaya ulaş!`,
+  }[L.g];
+}
+function progressText(){
+  const L = G.L, tl = Math.max(0, Math.ceil(G.timeLeft));
+  return {
+    height:`🎯 ${G.score}/${L.n} kat`, perfect:`⭐ Mükemmel: ${G.perf}/${L.n}`,
+    limit:`🎯 ${G.score}/${L.n} kat · 🧱 ${G.blocksLeft} blok`, time:`🎯 ${G.score}/${L.n} kat · ⏱ ${tl} sn`,
+    survive:`🛡️ Dayan: ${tl} sn`, rocket:`🚀 Uzaya: ${Math.max(0, L.n - G.score)} kat`,
+  }[L.g];
+}
+
+// ---------- Blok türleri ----------
+const TYPES = {
+  normal:{w:90,  h:28, m:1,   c:'#f6c453', label:''},
+  wide:  {w:128, h:24, m:1.1, c:'#5ec8a6', label:'GENİŞ'},
+  small: {w:58,  h:28, m:0.7, c:'#ef7b6c', label:'KÜÇÜK'},
+  heavy: {w:84,  h:32, m:2.4, c:'#8a94b8', label:'AĞIR'},
+  // Özel bloklar: her görünümde kendi renkleriyle çizilir
+  ice:     {w:90, h:26, m:1,   c:'#bfefff', label:'KAYGAN'},   // tam ortalanmazsa kayar
+  balloon: {w:80, h:26, m:.3,  c:'#ff6b9a', label:'BALON'},    // hafif, rüzgârı azaltır
+  bomb:    {w:76, h:30, m:1.3, c:'#3a3f55', label:''},         // süre dolmadan bırakılmalı
+};
+// Yeni bir blok türü ilk kez gelince gösterilen ipucu
+const INTRO = {
+  small:'YENİ: Küçük blok!', heavy:'YENİ: Ağır blok, ortada tut!',
+  balloon:'YENİ: Balon, rüzgârı azaltır!', ice:'YENİ: Kaygan, ortala yoksa kayar!',
+  bomb:'YENİ: Bomba, süre bitmeden bırak!',
+};
+// ---------- Görünümler (skin) ----------
+// price: jetonla fiyat. premium: gerçek parayla satılacak ürün (şimdilik test modunda ücretsiz açılır).
+const BLOCK_SKINS = {
+  classic:{name:'Klasik', price:0,   pattern:'none',  base:'#46557a', colors:{normal:'#f6c453', wide:'#5ec8a6', small:'#ef7b6c', heavy:'#8a94b8'}},
+  wood:   {name:'Tahta',  price:150, pattern:'wood',  base:'#5a3b22', colors:{normal:'#c8894f', wide:'#b07a45', small:'#dba46c', heavy:'#7a5232'}},
+  candy:  {name:'Şeker',  price:300, pattern:'candy', base:'#a0527a', colors:{normal:'#ff8fb8', wide:'#7fcff7', small:'#ffcf5c', heavy:'#b48cff'}},
+  ice:    {name:'Buz',    price:400, pattern:'ice',   base:'#3d6f99', colors:{normal:'#9fe3ff', wide:'#c4f0ff', small:'#7fd0f5', heavy:'#5f9fd4'}},
+  neon:   {name:'Neon',   price:600, pattern:'neon',  base:'#7a5cff', colors:{normal:'#39ff88', wide:'#38e1ff', small:'#ff4fd8', heavy:'#ffd23f'}},
+  gold:   {name:'Altın',  premium:'₺24,99', pattern:'gold', base:'#7a5a12', colors:{normal:'#f2c230', wide:'#e8b923', small:'#ffd65c', heavy:'#c99a1a'}},
+};
+const SKIES = {
+  day:   {name:'Gündüz',      price:0,   top:[90,169,230],  bot:[200,232,255], top2:[10,14,40], bot2:[60,40,110],  stars:0,  cloud:.75},
+  sunset:{name:'Gün Batımı',  price:200, top:[255,122,89],  bot:[255,210,140], top2:[30,15,50], bot2:[110,40,90],  stars:0,  cloud:.6},
+  cotton:{name:'Pamuk Şeker', price:300, top:[255,170,215], bot:[180,225,255], top2:[90,60,140], bot2:[255,150,200], stars:.2, cloud:.9},
+  night: {name:'Gece',        price:350, top:[12,18,48],    bot:[45,60,115],   top2:[5,6,20],   bot2:[30,20,70],   stars:1,  cloud:.25, moon:true},
+  space: {name:'Uzay',        price:800, top:[20,8,40],     bot:[70,20,90],    top2:[0,0,0],    bot2:[30,0,50],    stars:1,  cloud:.08, planet:true},
+};
+const curSkin = () => BLOCK_SKINS[save.blockSkin] || BLOCK_SKINS.classic;
+const skinColor = type => type === 'base' ? curSkin().base : (curSkin().colors[type] || TYPES[type].c);
+
+function pickType(n){
+  if (n < 3) return 'normal';
+  if (G && G.L){   // seviyede sadece o seviyenin blokları gelir
+    const lp = G.L.pool.map(t => [t, WEIGHTS[t]]);
+    let r = Math.random() * lp.reduce((s, p) => s + p[1], 0);
+    for (const [t, wgt] of lp){ if ((r -= wgt) < 0) return t; }
+    return 'normal';
+  }
+  const pool = [['normal', 40], ['wide', 20]];
+  if (n >= 5)  pool.push(['small', 16]);
+  if (n >= 8)  pool.push(['heavy', 12]);
+  if (n >= 10) pool.push(['balloon', 8]);
+  if (n >= 12) pool.push(['ice', 9]);
+  if (n >= 15) pool.push(['bomb', 8]);
+  let r = Math.random() * pool.reduce((s, p) => s + p[1], 0);
+  for (const [t, wgt] of pool){ if ((r -= wgt) < 0) return t; }
+  return 'normal';
+}
+
+// ---------- Ses & titreşim ----------
+let AC;
+function initAudio(){
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+function beep(f, d=.08, type='sine', v=.15, slide=0){
+  if (!AC) return;
+  const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d);
+}
+function vib(p){ if (navigator.vibrate) navigator.vibrate(p); }
+
+// ---------- Yardımcılar ----------
+function shade(hex, a){
+  let n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  const f = a < 0 ? 0 : 255, p = Math.abs(a);
+  r = Math.round((f - r) * p) + r; g = Math.round((f - g) * p) + g; b = Math.round((f - b) * p) + b;
+  return `rgb(${r},${g},${b})`;
+}
+function lerpC(a, b, t){ return `rgb(${a.map((v,i) => Math.round(v + (b[i]-v)*t)).join(',')})`; }
+function rr(x, y, w, h, r, c=ctx){
+  c.beginPath(); c.moveTo(x+r, y);
+  c.arcTo(x+w, y, x+w, y+h, r); c.arcTo(x+w, y+h, x, y+h, r);
+  c.arcTo(x, y+h, x, y, r); c.arcTo(x, y, x+w, y, r); c.closePath();
+}
+const sy = y => H - GROUND - (y - G.camY);   // dünya y -> ekran y
+
+// Arka plan süsleri
+const clouds = Array.from({length:45}, () => ({x:Math.random()*W, y:150 + Math.random()*6000, s:.6 + Math.random()*.9}));
+const stars = Array.from({length:70}, () => ({x:Math.random()*W, y:Math.random(), r:Math.random()*1.4 + .3}));
+
+// ---------- Oyun durumu ----------
+let G;
+function makeGame(state){
+  G = {
+    blocks:[{x:W/2, y:0, w:150 + save.base*16, h:30, m:50, c:'#46557a', type:'base'}],
+    cur:null, next:pickType(0), t:0, score:0, coins:0, combo:0,
+    hearts:3 + save.heart, falling:[], parts:[], texts:[], camY:0,
+    state, wind:0, danger:0, unstable:0, spawnT:0, shake:0, continued:false,
+    glue:false, calmT:0, adUsed:{glue:false, calm:false}, zone:0, banner:null,
+    // Seviye modu alanları (Sonsuz Kule'de L ve P boş kalır)
+    L:null, P:null, li:-1, perf:0, timeLeft:0, blocksLeft:0, startHearts:0,
+    gustPhase:'idle', gustT:5, gustDir:1, rk:null, result:null,
+    spaceY:SKY_TOP_Y + 200, cloudY:CLOUD_SEA_Y,
+  };
+}
+const skyObj = () => G.P ? G.P.sky : (SKIES[save.sky] || SKIES.day);
+const topBlock = () => G.blocks[G.blocks.length - 1];
+const topY = () => { const b = topBlock(); return b.y + b.h; };
+const hookOff = () => Math.max(120, Math.min(200, H*.55 - 150));
+const windStrength = () => G.L
+  ? (G.score >= 3 ? (G.L.wind || 0) : 0)   // seviyede rüzgâr 3. kattan sonra başlar
+  : (G.score < 6 ? 0 : Math.min(1.6, .15 + (G.score - 6) * .04));
+
+function spawn(){
+  if (G.L && G.L.g === 'limit'){   // blok sınırlı seviye
+    if (G.blocksLeft <= 0){ G.cur = null; if (G.score < G.L.n) gameOver('Blokların bitti!'); return; }
+    G.blocksLeft--;
+  }
+  const type = G.next; G.next = pickType(G.score + 1);
+  const T = TYPES[type];
+  G.cur = {
+    type, w:T.w, h:T.h, m:T.m, c:T.c, label:T.label,
+    x:W/2, y:topY() + hookOff(), phase:'swing', vy:0,
+    spd:Math.min(3.4, 1.5 + G.score*.035) * (1 - save.slow*.08),
+    amp:Math.min(W/2 - T.w/2 - 8, 125), ph:Math.random()*6.28,
+  };
+  if (type === 'bomb'){ G.cur.timer = 4.5; G.cur.label = '4'; G.cur.lastSec = 5; }
+  if (type === 'balloon') G.cur.side = G.balloonSide = -(G.balloonSide || 1);
+  if (INTRO[type] && !save.seen.includes(type)){
+    save.seen.push(type); persist();
+    addText(INTRO[type], W/2, topY() + hookOff()*.45, '#ffffff', 18, 2.5);
+  }
+}
+
+// Bomba vinçteyken patladı
+function explode(){
+  const c = G.cur; G.cur = null;
+  burst(c.x, c.y + c.h/2, '#ff9f43', 22); burst(c.x, c.y + c.h/2, '#555a70', 14);
+  addText('BOOM!', c.x, c.y + 30, '#ff7043', 30);
+  G.shake = 14; G.hearts--; G.combo = 0;
+  beep(70, .5, 'sawtooth', .2, -40); vib([80, 40, 80]);
+  if (G.hearts <= 0) gameOver('Bomba patladı!'); else G.spawnT = .6;
+}
+
+// Kaygan blok kenardan kaydı ve düştü (kendisi ve üstündekiler)
+function slideOff(i){
+  const fallen = G.blocks.splice(i);
+  fallen.forEach(b => G.falling.push({...b, vx:(b.vx || 0) + Math.sign(b.vx || 1)*40, vy:0, vr:Math.sign(b.vx || 1)*2.5, r:0}));
+  G.score -= fallen.length; G.hearts--; G.combo = 0; G.shake = 8;
+  addText('Kaydı!', W/2, topY() + 60, '#9fe3ff');
+  beep(160, .3, 'sawtooth', .1, -100); vib(80);
+  if (G.hearts <= 0) gameOver('Blok kayıp düştü!');
+}
+
+function startGame(){
+  makeGame('play'); spawn();
+  show(null);
+}
+
+// Dengeyi hesapla: her bloğun üstündeki ağırlık merkezi, altındaki bloğun üstünde mi?
+// Kuledeki her balon rüzgârın etkisini %25 azaltır (en fazla %70)
+const windMul = () => Math.max(.3, 1 - .25*G.blocks.filter(b => b.type === 'balloon').length);
+function stability(wind){
+  wind *= windMul();
+  const B = G.blocks; let M = 0, MX = 0, MH = 0, worst = 0, fail = -1, dir = 0;
+  for (let i = B.length - 1; i >= 1; i--){
+    const b = B[i]; M += b.m; MX += b.m*b.x; MH += b.m*(b.y + b.h/2);
+    const s = B[i-1];
+    const lever = MH/M - (s.y + s.h);
+    const cx = MX/M + wind*lever*K;
+    const off = Math.abs(cx - s.x) / (s.w/2);
+    if (off > worst) worst = off;
+    if (off > 1){ fail = i; dir = Math.sign(cx - s.x) || 1; }   // en alttaki kırılma noktası
+  }
+  return {fail, dir, worst};
+}
+
+function addText(txt, x, y, c='#fff', size=22, life=1){ G.texts.push({txt, x, y, c, size, life}); }
+function burst(x, y, c, n=12){
+  for (let i = 0; i < n; i++) G.parts.push({x, y, vx:(Math.random()-.5)*260, vy:Math.random()*200 + 40, life:.6 + Math.random()*.4, c});
+}
+
+function land(){
+  const c = G.cur, top = topBlock();
+  if (G.glue){ c.x = top.x; G.glue = false; updatePw(); }   // yapıştırıcı: tam ortaya yapışır
+  const dx = c.x - top.x;
+  if (Math.abs(dx) < (c.w + top.w)/2 - 6){
+    c.y = top.y + top.h;
+    const perfect = Math.abs(dx) < 5;
+    if (perfect){ c.x = top.x; G.combo++; G.perf++; } else G.combo = 0;
+    const nb = {x:c.x, y:c.y, w:c.w, h:c.h, m:c.m, c:c.c, type:c.type, label:c.label, side:c.side};
+    G.blocks.push(nb);
+    G.score++;
+    let gain = 1 + (perfect ? Math.min(G.combo, 5) : 0);
+    let wait = .25;
+    if (c.type === 'bomb'){ nb.label = ''; nb.defused = true; gain += 2; addText('Bomba etkisiz! +2', c.x, c.y + 80, '#ffd23f', 18); }
+    if (c.type === 'balloon') addText(`Rüzgâr -%${Math.round((1 - windMul())*100)}`, c.x, c.y + 80, '#ff9fc0', 18);
+    if (c.type === 'ice' && !perfect){ nb.vx = Math.sign(dx)*80; wait = .9; }   // ortalanmadıysa kaymaya başlar
+    const z = G.L ? 0 : zoneOf(G.score);   // bölgeler sadece Sonsuz Kule'de
+    if (z > G.zone){   // yeni bölgeye geçildi
+      G.zone = z; const Z = ZONES[z]; gain += Z.bonus;
+      G.banner = {txt:`${Z.icon} ${Z.name.toUpperCase()}!`, sub:`Yeni bölge · +${Z.bonus} jeton`, t:3};
+      [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .25, 'triangle', .12), k*120));
+      vib([30, 30, 60]);
+    }
+    if (G.score % 10 === 0){ gain += 5; addText(`${G.score}. KAT! +5`, W/2, c.y + 80, '#ffd54a', 26); beep(880,.25,'triangle',.12,200); }
+    G.coins += gain;
+    if (perfect){ addText(G.combo > 1 ? `Mükemmel! x${G.combo}` : 'Mükemmel!', c.x, c.y + 50, '#fff7a8'); beep(520 + G.combo*80, .12, 'triangle'); burst(c.x, c.y, '#fff7a8', 18); }
+    else { beep(220, .08, 'square', .08); burst(c.x, c.y, skinColor(c.type), 8); }
+    vib(perfect ? 25 : 12);
+    G.cur = null;
+    const s = stability(0);
+    if (s.fail >= 0){ collapse(s); return; }
+    G.spawnT = wait;
+  } else {
+    const d = Math.sign(dx) || 1;
+    G.falling.push({...c, vx:d*80, vr:d*2.5, r:0});
+    G.cur = null; G.hearts--; G.combo = 0; G.shake = 8;
+    beep(160, .3, 'sawtooth', .1, -100); vib(80);
+    addText('Kaçırdın!', W/2, topY() + 70, '#ff8a8a');
+    if (G.hearts <= 0) gameOver('Canın kalmadı!'); else G.spawnT = .5;
+  }
+}
+
+function collapse(s){
+  const fallen = G.blocks.splice(s.fail);
+  fallen.forEach((b, k) => G.falling.push({...b, vx:s.dir*(40 + Math.random()*60 + k*6), vy:0, vr:s.dir*(1 + Math.random()*1.5), r:0}));
+  G.cur = null; G.shake = 16; G.unstable = 0;
+  beep(90, .6, 'sawtooth', .18, -50); vib([60, 40, 140]);
+  gameOver('Kule yıkıldı!');
+}
+
+function gameOver(msg){
+  G.state = 'over';
+  const gained = G.coins; save.coins += gained; G.coins = 0;
+  const record = !G.L && G.score > save.best; if (record) save.best = G.score;
+  persist();
+  setTimeout(() => {
+    $('oMsg').textContent = msg;
+    if (G.L){
+      $('oScore').textContent = `Seviye ${G.li % 10 + 1}`;
+      $('oInfo').innerHTML = `Hedef: ${goalText(G.L)}<br>${progressText()}<br>+${gained} jeton`;
+      $('bMenu').textContent = 'Harita';
+    } else {
+      $('oScore').textContent = G.score + ' kat';
+      $('oInfo').innerHTML = (record ? '🏆 Yeni rekor!<br>' : `En iyi: ${save.best} kat<br>`) + `+${gained} jeton`;
+      $('bMenu').textContent = 'Menü';
+    }
+    $('bCont').classList.toggle('hidden', G.continued);
+    $('contNote').classList.toggle('hidden', G.continued);
+    show('over');
+  }, 1100);
+}
+
+// ---------- Güçlendirmeler ----------
+function usePower(kind){
+  if (G.state !== 'play') return;
+  if ((kind === 'glue' && G.glue) || (kind === 'calm' && G.calmT > 0)) return;   // zaten aktif
+  if (save.pw[kind] > 0){ save.pw[kind]--; persist(); }
+  else if (!G.adUsed[kind]){
+    // TODO: Gerçek uygulamada burada ödüllü reklam gösterilecek, bitince güçlendirme verilecek.
+    G.adUsed[kind] = true;
+  } else return;
+  if (kind === 'glue'){ G.glue = true; addText('Yapıştırıcı hazır!', W/2, topY() + 60, '#ffb300', 20); }
+  else { G.calmT = 5; addText('Rüzgâr durdu!', W/2, topY() + 60, '#bfe9ff', 20); }
+  beep(700, .1, 'triangle'); setTimeout(() => beep(1050, .15, 'triangle'), 80); vib(20);
+  updatePw();
+}
+function updatePw(){
+  for (const [kind, id] of [['glue', 'Glue'], ['calm', 'Calm']]){
+    const btn = $('p' + id), cnt = $('c' + id), n = save.pw[kind];
+    const active = kind === 'glue' ? G.glue : G.calmT > 0;
+    const adOk = n === 0 && !G.adUsed[kind];
+    cnt.textContent = n > 0 ? n : adOk ? '▶' : '0';
+    btn.classList.toggle('ad', adOk);
+    btn.classList.toggle('on', active);
+    btn.disabled = !active && n === 0 && !adOk;
+  }
+}
+
+// ---------- Müzik ----------
+// Her bölgenin kendi basit melodisi var (MIDI nota numaraları)
+const MUSIC = [
+  {bpm:112, wave:'triangle', vol:.035, notes:[60,64,67,72,67,64,62,65,69,74,69,65], bass:[48,48,50,50]},
+  {bpm:92,  wave:'sine',     vol:.045, notes:[65,69,72,76,79,76,72,69,67,71,74,79], bass:[41,41,43,43]},
+  {bpm:72,  wave:'sine',     vol:.05,  notes:[57,64,69,72,69,64,55,62,67,71,67,62], bass:[45,45,43,43]},
+  {bpm:100, wave:'triangle', vol:.035, notes:[62,63,66,67,69,70,69,67,66,63,62,58], bass:[50,50,48,46]},   // Kızıl Kum
+];
+let nextNoteT = 0, noteIdx = 0;
+function note(midi, t, d, wave, v){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = wave; o.frequency.value = 440 * Math.pow(2, (midi - 69)/12);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .05);
+}
+function musicTick(){
+  if (!AC || !save.music || !G || G.state !== 'play' || document.hidden) return;
+  const m = MUSIC[G.P ? (G.P === PLANETS[1] ? 3 : 0) : G.zone], spb = 60/m.bpm/2;
+  if (nextNoteT < AC.currentTime) nextNoteT = AC.currentTime + .05;
+  while (nextNoteT < AC.currentTime + .25){
+    note(m.notes[noteIdx % m.notes.length], nextNoteT, spb*1.6, m.wave, m.vol);
+    if (noteIdx % 4 === 0) note(m.bass[(noteIdx/4 | 0) % m.bass.length], nextNoteT, spb*3.8, 'sine', m.vol*1.4);
+    nextNoteT += spb; noteIdx++;
+  }
+}
+setInterval(musicTick, 60);
+
+function continueGame(){
+  // TODO: Gerçek uygulamada burada ödüllü reklam gösterilecek, bitince devam edilecek.
+  G.continued = true; G.state = 'play'; G.hearts = Math.max(1, G.hearts); G.unstable = 0;
+  if (G.L){   // seviyede neden kaybedildiyse ona göre yardım
+    if (G.L.g === 'time' && G.timeLeft <= 0) G.timeLeft = 15;
+    if (G.L.g === 'limit') G.blocksLeft += 3;
+  }
+  G.spawnT = .3; show(null);
+}
+
+// ---------- Seviye modu ----------
+function startLevel(li){
+  makeGame('play');
+  G.L = LEVELS[li]; G.li = li; G.P = PLANETS[planetOf(li)];
+  G.spaceY = G.P.space * FLOOR_H; G.cloudY = G.spaceY * .45;
+  G.timeLeft = G.L.t || 0; G.blocksLeft = G.L.m || 0; G.startHearts = G.hearts;
+  G.next = pickType(0);
+  spawn(); show(null);
+}
+function checkLevel(){
+  const L = G.L;
+  const ready = !G.blocks.some(b => b.vx) && G.unstable === 0 && !(G.cur && G.cur.phase === 'drop');
+  const win = L.g === 'perfect' ? G.perf >= L.n : L.g === 'survive' ? G.timeLeft <= 0 : G.score >= L.n;
+  if (win && (ready || L.g === 'survive')) return levelWin();
+  if (L.g === 'time' && G.timeLeft <= 0) gameOver('Süre doldu!');
+}
+function levelWin(){
+  const L = G.L, full = G.hearts >= G.startHearts;
+  const stars = 1 + (full ? 1 : 0) + (full && G.perf >= L.p3 ? 1 : 0);
+  const old = save.lv[G.li] || 0;
+  let bonus = old ? 0 : 10;                               // ilk kez geçince +10
+  if (stars > old){ bonus += (stars - old) * 5; save.lv[G.li] = stars; }   // her yeni yıldız +5
+  G.coins += bonus;
+  G.result = {stars, old, earned:G.coins};
+  save.coins += G.coins; G.coins = 0; persist();
+  G.cur = null; $('pw').classList.add('hidden');
+  if (L.g === 'rocket'){ G.state = 'rocket'; startRocket(); return; }
+  G.state = 'win';
+  [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .2, 'triangle', .12), k*110));
+  vib([30, 30, 60]);
+  setTimeout(showWin, 900);
+}
+function showWin(){
+  const r = G.result, p = planetOf(G.li), rocket = G.L.g === 'rocket', nextP = PLANETS[p + 1];
+  $('wTitle').textContent = rocket ? (nextP ? `🚀 Yeni gezegen: ${nextP.name}!` : '🚀 Uzaya ulaştın!') : `Seviye ${G.li % 10 + 1} tamamlandı!`;
+  $('wInfo').innerHTML = `+${r.earned} jeton` + (r.old && r.stars > r.old ? '<br>Yeni yıldız rekoru!' : '')
+    + (rocket && !nextP ? '<br>Yeni gezegenler yakında geliyor!' : '');
+  const nb = $('wNext');
+  if (rocket){ nb.textContent = nextP ? `${nextP.icon} ${nextP.name}'a git` : ''; nb.classList.toggle('hidden', !nextP); }
+  else { nb.textContent = 'Sonraki seviye'; nb.classList.toggle('hidden', G.li + 1 >= LEVELS.length); }
+  const spans = $('wStars').children;
+  for (const s of spans) s.className = '';
+  show('win');
+  [...spans].forEach((s, k) => setTimeout(() => {
+    s.className = 'show' + (k < r.stars ? ' on' : '');
+    if (k < r.stars){ beep(660 + k*220, .18, 'triangle', .12); vib(20); }
+  }, 300 + k*350));
+}
+let viewPlanet = 0, introLi = 0;
+function openLevels(p){
+  makeGame('menu');
+  if (p === undefined){   // ilk açılmamış seviyenin gezegenini göster
+    p = 0; while (p + 1 < PLANETS.length && planetUnlocked(p + 1)) p++;
+  }
+  viewPlanet = p; show('levels');
+}
+function renderLevels(){
+  const p = viewPlanet, P = PLANETS[p], open = planetUnlocked(p);
+  $('pName').textContent = `${P.icon} ${P.name}`; $('pDesc').textContent = P.desc;
+  $('pPrev').disabled = p === 0; $('pNext').disabled = p === PLANETS.length - 1;
+  let st = 0; for (let i = p*10; i < p*10 + 10; i++) st += save.lv[i] || 0;
+  $('pStars').textContent = `⭐ ${st}/30 · Uzay ${P.space}. katta`;
+  const path = $('lvPath'); path.innerHTML = '';
+  if (!open){
+    const m = document.createElement('div'); m.className = 'lockmsg';
+    m.textContent = `🔒 Bu gezegene gitmek için ${PLANETS[p - 1].name}'nın roket seviyesini tamamla!`;
+    path.appendChild(m);
+  }
+  let cur = null;
+  for (let i = p*10 + 9; i >= p*10; i--){   // yukarıdan aşağı: en üstte roket
+    const L = LEVELS[i], s = save.lv[i] || 0, un = levelUnlocked(i), rocket = L.g === 'rocket';
+    const row = document.createElement('div');
+    if (!rocket) row.style.transform = `translateX(${Math.round(Math.sin(i*1.3)*70)}px)`;
+    const b = document.createElement('button');
+    b.className = 'node' + (rocket ? ' rocket' : '') + (!un ? ' locked' : s ? ' done' : ' cur');
+    b.innerHTML = (rocket ? '🚀<br>' : '') + (un ? (i % 10 + 1) : '🔒')
+      + (un && s ? `<div class="nstars">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</div>` : '');
+    if (un) b.onclick = () => { initAudio(); beep(440, .05); showIntro(i); };
+    if (un && !s && !cur) cur = row;
+    row.appendChild(b); path.appendChild(row);
+  }
+  requestAnimationFrame(() => (cur || path.lastChild).scrollIntoView({block:'center'}));
+}
+function showIntro(i){
+  introLi = i; const L = LEVELS[i], P = PLANETS[planetOf(i)];
+  $('iPlanet').textContent = `${P.icon} ${P.name}`;
+  $('iTitle').textContent = L.g === 'rocket' ? `Seviye ${i % 10 + 1} · Roket!` : `Seviye ${i % 10 + 1}`;
+  $('iGoal').textContent = goalText(L);
+  const notes = [];
+  if (L.wind) notes.push('🌬️ Rüzgâr var');
+  if (L.gust) notes.push('🌪️ Kum fırtınaları');
+  if (L.pool.includes('bomb')) notes.push('💣 Bombalar');
+  $('iCrit').innerHTML = `<div><span class="s">★</span>Hedefi tamamla</div>
+    <div><span class="s">★★</span>Hiç can kaybetme</div>
+    <div><span class="s">★★★</span>Can kaybetmeden ${L.p3} mükemmel</div>`
+    + (notes.length ? `<div style="margin-top:6px;opacity:.85">${notes.join(' · ')}</div>` : '');
+  show('intro');
+}
+
+// ---------- Roket ----------
+// Aşamalar: iniş (0–1.4 sn) → geri sayım (1.4–4.4) → kalkış (4.4–7.4) → uzay yolculuğu (7.4–11)
+function startRocket(){
+  G.rk = {t:0, x:topBlock().x, y:topY() + 420, vy:0, baseY:topY(), count:0, launched:false, done:false,
+    stars:Array.from({length:90}, () => ({x:Math.random()*W, y:Math.random()*1000, s:Math.random()*2 + .6}))};
+  [523, 659, 784, 1047, 1319].forEach((f, k) => setTimeout(() => beep(f, .2, 'triangle', .12), k*100));
+}
+function updateRocket(dt){
+  const r = G.rk; r.t += dt;
+  if (r.t < 1.4){ const k = r.t/1.4; r.y = r.baseY + 420*Math.pow(1 - k, 3); }
+  else if (r.t < 4.4){
+    r.y = r.baseY;
+    const n = 3 - Math.floor(r.t - 1.4);
+    if (n !== r.count){ r.count = n; beep(n === 1 ? 880 : 660, .15, 'square', .1); vib(30); }
+  } else if (r.t < 7.4){
+    if (!r.launched){ r.launched = true; r.count = 0; beep(70, 3, 'sawtooth', .16, 80); vib([100, 50, 250]); }
+    r.vy += 900*dt; r.y += r.vy*dt; G.shake = Math.max(G.shake, 5);
+    for (let i = 0; i < 3; i++){
+      const fire = Math.random() < .6;
+      G.parts.push({x:r.x + (Math.random() - .5)*12, y:r.y - 4, vx:(Math.random() - .5)*(fire ? 70 : 160),
+        vy:-(fire ? 250 : 80) - Math.random()*150, life:fire ? .45 : .9, c:fire ? (Math.random() < .5 ? '#ffb300' : '#ff5722') : '#c9cbd6'});
+    }
+  } else if (r.t >= 11 && !r.done){ r.done = true; showWin(); }
+}
+function drawRocket(x, y, flame){   // y: roketin alt kenarının ekran konumu
+  ctx.save(); ctx.translate(x, y);
+  if (flame){
+    const fl = 22 + Math.random()*16;
+    ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.moveTo(-10, 0); ctx.quadraticCurveTo(0, fl*2, 10, 0); ctx.fill();
+    ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.quadraticCurveTo(0, fl, 5, 0); ctx.fill();
+  }
+  ctx.fillStyle = '#e53935';
+  for (const d of [-1, 1]){ ctx.beginPath(); ctx.moveTo(d*12, -4); ctx.lineTo(d*25, 6); ctx.lineTo(d*25, -12); ctx.lineTo(d*12, -28); ctx.fill(); }
+  ctx.fillStyle = '#f5f7ff';
+  ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.lineTo(12, -48);
+  ctx.quadraticCurveTo(12, -70, 0, -86); ctx.quadraticCurveTo(-12, -70, -12, -48); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e53935';
+  ctx.beginPath(); ctx.moveTo(-9.5, -63); ctx.quadraticCurveTo(0, -60, 9.5, -63); ctx.quadraticCurveTo(6, -76, 0, -86); ctx.quadraticCurveTo(-6, -76, -9.5, -63); ctx.fill();
+  ctx.fillStyle = '#d6dbef'; ctx.fillRect(-12, -14, 24, 4);
+  ctx.fillStyle = '#7ad0ff'; ctx.strokeStyle = '#9aa3c7'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(0, -40, 6.5, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function renderTravel(){
+  const r = G.rk, k = Math.min(1, (r.t - 7.4)/3.6), p = planetOf(G.li), nextP = PLANETS[p + 1];
+  ctx.fillStyle = '#05060f'; ctx.fillRect(0, 0, W, H);
+  const warp = 1 + (1 - Math.abs(k - .5)*2)*4;   // ortada en hızlı
+  for (const s of r.stars){
+    const y = (s.y + r.t*500*s.s) % (H + 60) - 30;
+    ctx.strokeStyle = `rgba(255,255,255,${.35 + s.s*.25})`; ctx.lineWidth = s.s*.8;
+    ctx.beginPath(); ctx.moveTo(s.x, y); ctx.lineTo(s.x, y - 6*s.s*warp); ctx.stroke();
+  }
+  // Hedef gezegen büyüyerek yaklaşır
+  const pr = 8 + k*k*180, py = 60 + k*H*.22, col = nextP ? nextP.color : '#9b7bff';
+  const g = ctx.createRadialGradient(W/2 - pr*.35, py - pr*.35, pr*.1, W/2, py, pr);
+  g.addColorStop(0, shade(col, .35)); g.addColorStop(1, shade(col, -.35));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W/2, py, pr, 0, 7); ctx.fill();
+  drawRocket(W/2 + Math.sin(r.t*9)*3, H*.72, true);
+  ctx.textAlign = 'center'; ctx.font = '800 18px system-ui'; ctx.fillStyle = '#fff';
+  ctx.fillText(nextP ? `${nextP.icon} ${nextP.name} yolunda...` : '✨ Bilinmeyen gezegenlere...', W/2, H*.88);
+  if (k > .82 && !r.done){ ctx.fillStyle = `rgba(255,255,255,${(k - .82)/.18})`; ctx.fillRect(0, 0, W, H); }   // varışta beyaz parlama
+}
+
+// ---------- Güncelleme ----------
+function update(dt){
+  G.t += dt;
+  const ws = windStrength();
+  G.wind = ws * (Math.sin(G.t*.6)*.7 + Math.sin(G.t*1.7 + 1.3)*.3);
+  // Kum fırtınası: önce uyarı, sonra tek yönden sert esinti
+  if (G.L && G.L.gust && G.state === 'play'){
+    G.gustT -= dt;
+    if (G.gustT <= 0){
+      if (G.gustPhase === 'idle'){
+        G.gustPhase = 'warn'; G.gustT = 1.6; G.gustDir = Math.random() < .5 ? -1 : 1;
+        beep(520, .15, 'square', .08); setTimeout(() => beep(520, .15, 'square', .08), 260);
+      } else if (G.gustPhase === 'warn'){ G.gustPhase = 'blow'; G.gustT = 2.5; vib(40); }
+      else { G.gustPhase = 'idle'; G.gustT = 6 + Math.random()*4; }
+    }
+    if (G.gustPhase === 'blow') G.wind = G.gustDir * (ws + G.L.gust*.9);
+  }
+  if (G.calmT > 0){ G.calmT -= dt; G.wind = 0; if (G.calmT <= 0) updatePw(); }
+  if (G.banner && (G.banner.t -= dt) <= 0) G.banner = null;
+
+  // Kamera kuleyi (kalkışta roketi) takip eder
+  const launching = G.rk && G.rk.t > 4.4;
+  let target = Math.max(0, topY() - (H*.45 - GROUND));
+  if (launching) target = Math.max(target, G.rk.y - (H*.55 - GROUND));
+  G.camY += (target - G.camY) * Math.min(1, dt*(launching ? 10 : 3));
+  if (G.state === 'rocket') updateRocket(dt);
+
+  if (G.state === 'play'){
+    if (G.spawnT > 0){ G.spawnT -= dt; if (G.spawnT <= 0) spawn(); }
+    const c = G.cur;
+    if (c){
+      if (c.phase === 'swing'){
+        c.x = W/2 + c.amp*Math.sin(G.t*c.spd + c.ph); c.y = topY() + hookOff();
+        if (c.type === 'bomb'){
+          c.timer -= dt; const sec = Math.ceil(c.timer);
+          if (sec < c.lastSec){ c.lastSec = sec; c.label = String(Math.max(0, sec)); beep(sec <= 1 ? 1200 : 900, .05, 'square', .07); }
+          if (c.timer <= 0) explode();
+        }
+      }
+      else { c.vy -= 2000*dt; c.y += c.vy*dt; if (c.y <= topY()) land(); }
+    }
+    // Kaygan blokların kayması
+    for (let i = 1; i < G.blocks.length && G.state === 'play'; i++){
+      const b = G.blocks[i]; if (!b.vx) continue;
+      b.x += b.vx*dt; b.vx *= Math.exp(-4*dt);
+      const s = G.blocks[i-1];
+      // ortası alttaki bloğun kenarını geçti: kayıp düşer
+      if (Math.abs(b.x - s.x) > s.w/2){ slideOff(i); if (G.state === 'play') G.spawnT = Math.max(G.spawnT, .5); break; }
+      if (Math.abs(b.vx) < 3){ b.vx = 0; const st = stability(0); if (st.fail >= 0) collapse(st); }
+    }
+    // Rüzgâr kuleyi sürekli zorlar
+    const s = stability(G.wind);
+    G.danger = s.worst;
+    if (G.state === 'play' && s.fail >= 0){
+      G.unstable += dt;
+      if (G.unstable > .7) collapse(s);
+    } else G.unstable = Math.max(0, G.unstable - dt*2);
+    if (G.L && G.state === 'play'){ if (G.L.t) G.timeLeft -= dt; checkLevel(); }
+  }
+
+  for (const f of G.falling){ f.vy -= 1500*dt; f.x += f.vx*dt; f.y += f.vy*dt; f.r += f.vr*dt; }
+  G.falling = G.falling.filter(f => f.y > G.camY - 400);
+  for (const p of G.parts){ p.vy -= 600*dt; p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; }
+  G.parts = G.parts.filter(p => p.life > 0);
+  for (const t of G.texts){ t.y += 40*dt; t.life -= dt*.8; }
+  G.texts = G.texts.filter(t => t.life > 0);
+  for (const cl of clouds){ cl.x += (6 + G.wind*30)*cl.s*dt; if (cl.x > W + 60) cl.x = -60; if (cl.x < -60) cl.x = W + 60; }
+  G.shake = Math.max(0, G.shake - dt*30);
+}
+
+// ---------- Çizim ----------
+// Bir bloğu (0,0) merkezli çizer. Oyunda ve mağaza önizlemesinde aynı fonksiyon kullanılır.
+function paintBlock(c, w, h, type, label, skinId){
+  const S = BLOCK_SKINS[skinId] || BLOCK_SKINS.classic;
+  const col = type === 'base' ? S.base : (S.colors[type] || TYPES[type].c);
+  const P = S.pattern;
+  c.fillStyle = 'rgba(0,0,0,.18)'; rr(-w/2 + 3, -h/2 + 4, w, h, 6, c); c.fill();
+  if (P === 'gold'){
+    const g = c.createLinearGradient(0, -h/2, 0, h/2);
+    g.addColorStop(0, shade(col, .5)); g.addColorStop(.45, col); g.addColorStop(1, shade(col, -.3));
+    c.fillStyle = g;
+  } else c.fillStyle = P === 'neon' ? '#141a2e' : col;
+  c.globalAlpha = P === 'ice' ? .85 : 1;
+  rr(-w/2, -h/2, w, h, 6, c); c.fill(); c.globalAlpha = 1;
+
+  // Desen
+  c.save(); rr(-w/2, -h/2, w, h, 6, c); c.clip();
+  if (P === 'wood'){
+    c.strokeStyle = shade(col, -.22); c.lineWidth = 1.2;
+    for (let y = -h/2 + 6; y < h/2; y += 6){ c.beginPath(); c.moveTo(-w/2, y); c.bezierCurveTo(-w/6, y + 2.5, w/6, y - 2.5, w/2, y + 1); c.stroke(); }
+    c.fillStyle = shade(col, -.3); c.beginPath(); c.ellipse(w*.22, 1, 4, 2.5, 0, 0, 7); c.fill();
+  } else if (P === 'candy'){
+    c.fillStyle = 'rgba(255,255,255,.5)';
+    for (let x = -w/2 - h; x < w/2; x += 16){ c.beginPath(); c.moveTo(x, h/2); c.lineTo(x + 7, h/2); c.lineTo(x + 7 + h, -h/2); c.lineTo(x + h, -h/2); c.fill(); }
+  } else if (P === 'ice'){
+    c.fillStyle = 'rgba(255,255,255,.5)';
+    for (const x of [-w*.3, w*.12]){ c.beginPath(); c.moveTo(x, h/2); c.lineTo(x + 6, h/2); c.lineTo(x + 6 + h*.6, -h/2); c.lineTo(x + h*.6, -h/2); c.fill(); }
+  } else if (P === 'gold'){
+    c.fillStyle = 'rgba(255,255,255,.9)';
+    const sx = w*.28, sY = -h*.12;
+    c.beginPath(); c.moveTo(sx, sY - 5); c.lineTo(sx + 1.3, sY - 1.3); c.lineTo(sx + 5, sY); c.lineTo(sx + 1.3, sY + 1.3);
+    c.lineTo(sx, sY + 5); c.lineTo(sx - 1.3, sY + 1.3); c.lineTo(sx - 5, sY); c.lineTo(sx - 1.3, sY - 1.3); c.fill();
+  }
+  c.restore();
+
+  if (P === 'neon'){
+    c.save(); c.shadowColor = col; c.shadowBlur = 10; c.strokeStyle = col; c.lineWidth = 2.5;
+    rr(-w/2 + 1.5, -h/2 + 1.5, w - 3, h - 3, 5, c); c.stroke(); c.restore();
+  } else {
+    c.fillStyle = shade(col, .3); c.globalAlpha = P === 'gold' ? .5 : 1;
+    rr(-w/2 + 3, -h/2 + 3, w - 6, 6, 3, c); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = shade(col, -.18); c.fillRect(-w/2 + 4, h/2 - 6, w - 8, 3);
+  }
+  if (type === 'ice'){   // buz sarkıtları
+    c.fillStyle = 'rgba(230,250,255,.95)';
+    for (const ix of [-w*.3, -w*.05, w*.22]){ c.beginPath(); c.moveTo(ix - 3, h/2); c.lineTo(ix + 3, h/2); c.lineTo(ix, h/2 + 6); c.fill(); }
+  }
+  if (type === 'bomb'){  // fitil ve kıvılcım
+    c.strokeStyle = '#c9a36a'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(w*.2, -h/2); c.quadraticCurveTo(w*.2 + 2, -h/2 - 10, w*.2 + 10, -h/2 - 12); c.stroke();
+    if (label){
+      c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(w*.2 + 11, -h/2 - 13, 4 + Math.random()*2, 0, 7); c.fill();
+      c.fillStyle = '#ff7043'; c.beginPath(); c.arc(w*.2 + 11, -h/2 - 13, 2, 0, 7); c.fill();
+    }
+  }
+  const ink = type === 'bomb' ? '#ffd23f' : P === 'neon' ? col : shade(col, -.45);
+  if (type === 'heavy'){
+    c.fillStyle = ink;
+    for (const px of [-w/2 + 10, w/2 - 10]){ c.beginPath(); c.arc(px, 2, 3, 0, 7); c.fill(); }
+  }
+  if (type === 'base'){
+    c.fillStyle = P === 'neon' ? col : shade(col, .15);
+    for (let i = -w/2 + 14; i < w/2 - 6; i += 22) c.fillRect(i, -4, 12, 8);
+  }
+  if (label){
+    c.fillStyle = ink; c.font = type === 'bomb' ? '900 18px system-ui' : '800 10px system-ui';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(label, 0, 2);
+  }
+}
+function drawBalloon(b){
+  const side = b.side || 1, bob = Math.sin(G.t*2 + b.x)*3;
+  const bx = side*(b.w/2 + 14), by = -b.h/2 - 44 + bob;
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(side*(b.w/2 - 8), -b.h/2); ctx.quadraticCurveTo(side*(b.w/2 + 2), by + 32, bx, by + 18); ctx.stroke();
+  ctx.fillStyle = '#ff4f86'; ctx.beginPath(); ctx.ellipse(bx, by, 13, 17, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(bx - 3, by + 19); ctx.lineTo(bx + 3, by + 19); ctx.lineTo(bx, by + 15); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.ellipse(bx - 4, by - 6, 3.5, 6, -.4, 0, 7); ctx.fill();
+}
+function drawBlock(b, ox=0, rot=0){
+  ctx.save(); ctx.translate(b.x + ox, sy(b.y + b.h/2)); ctx.rotate(rot);
+  if (b.type === 'balloon') drawBalloon(b);
+  paintBlock(ctx, b.w, b.h, b.type, b.label, save.blockSkin);
+  if (b.type === 'bomb' && b.label && b.timer < 1.6 && Math.sin(G.t*28) > 0){   // son saniyelerde kırmızı yanıp söner
+    ctx.fillStyle = 'rgba(255,50,50,.55)'; rr(-b.w/2, -b.h/2, b.w, b.h, 6); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Gökyüzünü çizer (f: 0 = yerde, 1 = çok yüksekte)
+function paintSky(c, w, h, f, id){
+  const S = (typeof id === 'string' ? SKIES[id] : id) || SKIES.day, k = w / W;
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, lerpC(S.top, S.top2, f)); g.addColorStop(1, lerpC(S.bot, S.bot2, f));
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const sa = Math.min(1, Math.max(S.stars, (f - .35)/.65));
+  if (sa > 0){
+    c.fillStyle = `rgba(255,255,255,${sa})`;
+    for (const s of stars){ c.beginPath(); c.arc(s.x*k, s.y*h, s.r*Math.max(.7, k), 0, 7); c.fill(); }
+  }
+  if (S.suns){   // Kızıl Kum'un iki güneşi
+    c.save(); c.globalAlpha = Math.max(0, 1 - f*1.3);
+    for (const [sx, sY, r, col] of [[.74, .2, 20, '#fff4cc'], [.88, .31, 11, '#ffd08a']]){
+      const g2 = c.createRadialGradient(w*sx, h*sY, 0, w*sx, h*sY, r*k*2.2);
+      g2.addColorStop(0, col); g2.addColorStop(.45, col); g2.addColorStop(1, 'rgba(255,220,150,0)');
+      c.fillStyle = g2; c.beginPath(); c.arc(w*sx, h*sY, r*k*2.2, 0, 7); c.fill();
+    }
+    c.restore();
+  }
+  if (S.moon){
+    const mx = w*.8, my = h*.25, r = 22*k;
+    c.fillStyle = '#f4f1d0'; c.beginPath(); c.arc(mx, my, r, 0, 7); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.08)'; c.beginPath(); c.arc(mx - r*.3, my - r*.2, r*.25, 0, 7); c.arc(mx + r*.3, my + r*.3, r*.16, 0, 7); c.fill();
+  }
+  const pa = S.planet ? 1 : Math.max(0, Math.min(1, (f - .7)*3.3));   // uzay bölgesinde gezegen belirir
+  if (pa > 0){
+    c.save(); c.globalAlpha = pa;
+    const px = w*.22, py = h*.27, r = 26*k;
+    c.fillStyle = '#ff9f5a'; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill();
+    c.fillStyle = '#e8743a'; c.beginPath(); c.arc(px, py, r, .2, 1.1); c.lineTo(px, py); c.fill();
+    c.strokeStyle = 'rgba(255,220,180,.85)'; c.lineWidth = 3*k;
+    c.beginPath(); c.ellipse(px, py, r*1.7, r*.42, -.35, 0, 7); c.stroke();
+    c.fillStyle = '#7ad0ff'; c.beginPath(); c.arc(w*.86, h*.45, 9*k, 0, 7); c.fill();
+    c.restore();
+  }
+}
+
+function render(){
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  if (G.state === 'rocket' && G.rk && G.rk.t >= 7.4){ renderTravel(); return; }   // uzay yolculuğu sahnesi
+  const cam = G.camY, f = Math.min(1, Math.max(0, cam)/(G.spaceY - 200));
+  // Gökyüzü: yükseldikçe kararır (seviyelerde gezegenin kendi gökyüzü)
+  paintSky(ctx, W, H, f, skyObj());
+  ctx.save();
+  if (G.shake > 0) ctx.translate((Math.random() - .5)*G.shake, (Math.random() - .5)*G.shake);
+
+  // Bulutlar (parallax)
+  ctx.fillStyle = `rgba(255,255,255,${skyObj().cloud*Math.max(0, 1 - f*1.15)})`;   // uzayda bulut olmaz
+  for (const c of clouds){
+    const y = H - GROUND - (c.y - cam*.7);
+    if (y < -40 || y > H + 40) continue;
+    const s = 14*c.s;
+    ctx.beginPath(); ctx.arc(c.x, y, s, 0, 7); ctx.arc(c.x + s, y - s*.5, s*1.2, 0, 7); ctx.arc(c.x + s*2.2, y, s*.9, 0, 7); ctx.fill();
+  }
+
+  // Bulut denizi: kule bunu geçince "bulutların üstüne" çıkmış olursun
+  const cy = sy(G.cloudY);
+  if (cy > -60 && cy < H + 140){   // 90 birim kalınlığında, yarı saydam bir bulut bandı
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    ctx.fillRect(0, cy + 10, W, 70);
+    for (let x = -20, k = 0; x < W + 40; x += 34, k++){
+      const r = 26 + (k*37 % 14), bob = Math.sin(G.t*.5 + k)*3;
+      ctx.beginPath(); ctx.arc(x, cy + 8 + bob - (k % 2)*8, r, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 17, cy + 82 - bob + (k % 2)*6, r*.8, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(220,235,255,.3)';
+    for (let x = 0, k = 0; x < W + 40; x += 46, k++){ ctx.beginPath(); ctx.arc(x, cy + 40 + (k % 2)*10, 22, 0, 7); ctx.fill(); }
+  }
+
+  // Zemin
+  const gy = sy(0);
+  if (gy < H){
+    const gc = G.P ? G.P.ground : ['#3f8f5a', '#56b072'];
+    ctx.fillStyle = gc[0]; ctx.fillRect(0, gy, W, H - gy + 20);
+    ctx.fillStyle = gc[1]; ctx.fillRect(0, gy, W, 8);
+  }
+
+  // Roket seviyesinde uzay çizgisi
+  if (G.L && G.L.g === 'rocket' && G.state === 'play'){
+    const ly = sy(topY() + Math.max(0, G.L.n - G.score)*FLOOR_H);
+    if (ly > -20 && ly < H){
+      ctx.strokeStyle = 'rgba(190,150,255,.95)'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke(); ctx.setLineDash([]);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.font = '800 12px system-ui'; ctx.fillStyle = '#e0d2ff';
+      ctx.fillText('🚀 UZAY ÇİZGİSİ', W - 10, ly - 6);
+    }
+  }
+
+  // Kule (rüzgârda hafifçe sallanır)
+  const jitter = G.unstable > 0 ? 2.5 : 0;
+  for (const b of G.blocks){
+    const ox = b.type === 'base' ? 0 : G.wind*b.y*.005 + (Math.random() - .5)*jitter;
+    drawBlock(b, ox);
+  }
+  if (G.unstable > 0){
+    const t = topBlock();
+    ctx.fillStyle = `rgba(255,60,60,${.15 + .15*Math.sin(G.t*20)})`;
+    ctx.fillRect(0, sy(t.y + t.h), W, gy - sy(t.y + t.h));
+  }
+  for (const fb of G.falling) drawBlock(fb, 0, fb.r);
+  if (G.rk) drawRocket(G.rk.x, sy(G.rk.y), G.rk.launched);
+
+  // Vinç ve sallanan blok
+  const c = G.cur;
+  if (c && G.state === 'play'){
+    if (c.phase === 'swing'){
+      const by = sy(c.y + c.h);
+      const dark = skyObj().stars >= 1 || f > .4;   // koyu gökyüzünde açık renk ip
+      ctx.strokeStyle = ctx.fillStyle = dark ? '#c9d3f0' : '#2b3550'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(W/2, -10); ctx.lineTo(c.x, by - 10); ctx.stroke();
+      ctx.fillRect(c.x - 8, by - 12, 16, 8);
+      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.setLineDash([4, 6]);
+      ctx.beginPath(); ctx.moveTo(c.x, sy(c.y)); ctx.lineTo(c.x, sy(topY())); ctx.stroke(); ctx.setLineDash([]);
+    }
+    drawBlock(c);
+    if (G.glue){   // yapıştırıcı aktifken bal damlaları
+      ctx.save(); ctx.translate(c.x, sy(c.y + c.h/2));
+      ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 3; rr(-c.w/2 - 2, -c.h/2 - 2, c.w + 4, c.h + 4, 7); ctx.stroke();
+      ctx.fillStyle = '#ffb300';
+      for (const ddx of [-c.w*.3, 0, c.w*.25]){ ctx.beginPath(); ctx.ellipse(ddx, c.h/2 + 4 + Math.sin(G.t*4 + ddx)*1.5, 3, 5, 0, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+
+  // Parçacıklar ve yazılar
+  for (const p of G.parts){ ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.fillRect(p.x - 2, sy(p.y) - 2, 4, 4); }
+  ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const t of G.texts){
+    ctx.globalAlpha = Math.min(1, t.life*1.5); ctx.font = `800 ${t.size}px system-ui`;
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.strokeText(t.txt, t.x, sy(t.y));
+    ctx.fillStyle = t.c; ctx.fillText(t.txt, t.x, sy(t.y));
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // Kum fırtınası çizgileri
+  if (G.P && G.P.sand && G.gustPhase !== 'idle' && G.state === 'play'){
+    const a = G.gustPhase === 'blow' ? .6 : .22, dir = G.gustDir;
+    ctx.strokeStyle = `rgba(255,215,160,${a})`; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 50; i++){
+      const yy = (i*53.7) % H, span = W + 80;
+      const x = (((i*97.3 + G.t*(420 + i*7)*dir) % span) + span) % span - 40;
+      ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x - dir*(14 + i % 12), yy); ctx.stroke();
+    }
+  }
+
+  if (G.state === 'rocket'){   // geri sayım yazısı
+    const r = G.rk;
+    if (r.t > 1.4 && r.t < 5.2){
+      const txt = r.count > 0 ? String(r.count) : 'KALKIŞ!', ph = r.count > 0 ? (r.t - 1.4) % 1 : (r.t - 4.4)/.8;
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - ph*.7);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${r.count > 0 ? 96 : 54}px system-ui`;
+      ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.strokeText(txt, W/2, H*.33);
+      ctx.fillStyle = '#fff'; ctx.fillText(txt, W/2, H*.33); ctx.restore();
+    }
+    return;
+  }
+  if (G.state !== 'menu') drawHUD();
+}
+
+function drawHUD(){
+  const top = 30;
+  ctx.textBaseline = 'alphabetic';
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 6;
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '800 54px system-ui';
+  ctx.fillText(G.score, W/2, top + 62);
+  ctx.font = '700 20px system-ui';
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ff6b81'; ctx.fillText('♥'.repeat(Math.max(0, G.hearts)), 16, top + 18);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#ffd54a'; ctx.fillText('● ' + (save.coins + G.coins), W - 16, top + 18);
+  ctx.shadowBlur = 0;
+
+  // Sıradaki blok
+  const T = TYPES[G.next];
+  ctx.font = '600 11px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText('Sıradaki', W - 16, top + 40);
+  ctx.save(); ctx.translate(W - 16 - T.w*.2, top + 47 + T.h*.2); ctx.scale(.4, .4);
+  paintBlock(ctx, T.w, T.h, G.next, '', save.blockSkin); ctx.restore();
+
+  // Seviyede hedef, Sonsuz Kule'de sıradaki bölgeye kalan kat
+  ctx.textAlign = 'center'; ctx.font = '700 12px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.9)';
+  if (G.L){
+    ctx.font = '800 14px system-ui'; ctx.fillStyle = '#fff';
+    ctx.fillText(progressText(), W/2, top + 86);
+    ctx.textAlign = 'left'; ctx.font = '700 12px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.fillText(`${G.P.icon} Seviye ${G.li % 10 + 1}`, 16, top + 40);
+    ctx.textAlign = 'center';
+  }
+  else if (G.zone < 2){ const Z = ZONES[G.zone + 1]; ctx.fillText(`${Z.icon} ${Z.name}: ${Z.at - G.score} kat`, W/2, top + 84); }
+  else ctx.fillText('🚀 Uzaydasın!', W/2, top + 84);
+
+  // Kum fırtınası uyarısı
+  if (G.gustPhase === 'warn' || G.gustPhase === 'blow'){
+    ctx.globalAlpha = G.gustPhase === 'warn' ? (Math.sin(G.t*14) > 0 ? 1 : .35) : 1;
+    const gtxt = G.gustPhase === 'warn' ? '⚠️ KUM FIRTINASI GELİYOR!' : `🌪️ FIRTINA ${G.gustDir > 0 ? '→' : '←'}`;
+    ctx.font = '900 20px system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(60,20,10,.7)';
+    ctx.strokeText(gtxt, W/2, H*.3);
+    ctx.fillStyle = G.gustPhase === 'warn' ? '#ffe066' : '#fff';
+    ctx.fillText(gtxt, W/2, H*.3);
+    ctx.globalAlpha = 1;
+  }
+
+  // Rüzgâr göstergesi
+  if (G.calmT > 0){
+    ctx.font = '700 12px system-ui'; ctx.fillStyle = '#bfe9ff';
+    ctx.fillText(`🌬️ RÜZGÂR DURDU ${Math.ceil(G.calmT)}`, W/2, top + 106);
+  } else if (windStrength() > 0){
+    const y = top + 106, len = G.wind*45;
+    ctx.textAlign = 'center'; ctx.font = '600 12px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.fillText('RÜZGÂR', W/2, y);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(W/2, y + 12); ctx.lineTo(W/2 + len, y + 12);
+    if (Math.abs(len) > 4){ const d = Math.sign(len); ctx.lineTo(W/2 + len - d*7, y + 6); ctx.moveTo(W/2 + len, y + 12); ctx.lineTo(W/2 + len - d*7, y + 18); }
+    ctx.stroke();
+  }
+
+  // Denge çubuğu
+  const bw = 180, bx = W/2 - bw/2, by = H - 36, d = Math.min(1, G.danger);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(bx, by, bw, 10, 5); ctx.fill();
+  ctx.fillStyle = `hsl(${(1 - d)*120},85%,55%)`; rr(bx, by, Math.max(10, bw*d), 10, 5); ctx.fill();
+  ctx.textAlign = 'center'; ctx.font = '600 11px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.fillText(d > .85 ? 'DİKKAT! DENGE' : 'DENGE', W/2, by - 6);
+
+  if (G.banner){   // yeni bölge yazısı
+    const b = G.banner, a = Math.min(1, b.t, (3 - b.t)*4), y = H*.36;
+    ctx.globalAlpha = a; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(20, y - 40, W - 40, 70, 16); ctx.fill();
+    ctx.font = '900 26px system-ui'; ctx.fillStyle = '#fff'; ctx.fillText(b.txt, W/2, y);
+    ctx.font = '700 14px system-ui'; ctx.fillStyle = '#ffd54a'; ctx.fillText(b.sub, W/2, y + 20);
+    ctx.globalAlpha = 1;
+  }
+
+  if (G.state === 'play' && G.score === 0 && G.cur && G.cur.phase === 'swing'){
+    ctx.globalAlpha = .6 + .4*Math.sin(G.t*5);
+    ctx.font = '700 20px system-ui'; ctx.fillStyle = '#fff';
+    ctx.fillText('Bırakmak için dokun', W/2, H - 70);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ---------- Günlük ödül ----------
+// 7 günlük takvim. Üst üste gelirsen sıradaki güne geçersin, bir gün kaçırırsan 1. güne dönersin.
+const DAILY = [20, 30, 40, 50, 75, 100, 250];
+function dateStr(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function dailyInfo(){
+  const now = new Date(), today = dateStr(now);
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  const yesterday = dateStr(y);
+  const canClaim = save.lastClaim !== today;
+  let day;  // bugün alınacak (ya da alınmış) gün: 1..7
+  if (!canClaim) day = save.streak;
+  else if (save.lastClaim === yesterday && save.streak < 7) day = save.streak + 1;
+  else day = 1;   // ilk kez, bir gün kaçırılmış ya da 7 gün tamamlanmış
+  const broken = canClaim && save.lastClaim && save.lastClaim !== yesterday;
+  return {canClaim, day, today, broken};
+}
+function renderDaily(){
+  const info = dailyInfo(), grid = $('dayGrid'); grid.innerHTML = '';
+  DAILY.forEach((amt, i) => {
+    const n = i + 1, el = document.createElement('div');
+    el.className = 'day' + (n === 7 ? ' big' : '');
+    if (n < info.day || (!info.canClaim && n === info.day)) el.classList.add('done');
+    else if (info.canClaim && n === info.day) el.classList.add('today');
+    el.innerHTML = `${n === 7 ? '🏆 ' : ''}${n}. Gün<div class="amt">● ${amt}</div>`;
+    grid.appendChild(el);
+  });
+  $('dailyText').textContent = !info.canClaim ? 'Bugünkü ödülünü aldın. Yarın tekrar gel!'
+    : info.broken ? 'Bir gün kaçırdın, seri baştan başladı. Bugünden itibaren her gün gel!'
+    : `${info.day}. gün ödülün hazır!`;
+  for (const id of ['bClaim', 'bClaim2x', 'claimNote']) $(id).classList.toggle('hidden', !info.canClaim);
+}
+function claimDaily(mult){
+  // TODO: mult === 2 olduğunda gerçek uygulamada önce ödüllü reklam gösterilecek.
+  const info = dailyInfo(); if (!info.canClaim) return;
+  const amt = DAILY[info.day - 1] * mult;
+  save.coins += amt; save.streak = info.day; save.lastClaim = info.today; persist();
+  beep(660, .1, 'triangle'); setTimeout(() => beep(880, .1, 'triangle'), 100); setTimeout(() => beep(1320, .2, 'triangle'), 200);
+  vib(40);
+  renderDaily();
+  $('dailyText').textContent = `+${amt} jeton kazandın! Yarın tekrar gel.`;
+}
+
+// ---------- Menüler ----------
+function show(id){
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win']) $(s).classList.toggle('hidden', s !== id);
+  if (id === 'levels') renderLevels();
+  if (id === 'menu') $('mStars').textContent = totalStars();
+  $('pw').classList.toggle('hidden', id !== null);
+  if (id === null) updatePw();
+  $('bMusic').textContent = '🎵 Müzik: ' + (save.music ? 'Açık' : 'Kapalı');
+  if (id === 'menu'){
+    $('mBest').textContent = save.best; $('mCoins').textContent = save.coins;
+    $('dailyBadge').classList.toggle('hidden', !dailyInfo().canClaim);
+  }
+  if (id === 'shop') renderShop();
+  if (id === 'daily') renderDaily();
+}
+let shopTab = 'upg';
+function previewCanvas(draw){
+  const dpr = Math.min(window.devicePixelRatio || 1, 3), pc = document.createElement('canvas');
+  pc.className = 'prev'; pc.width = 72*dpr; pc.height = 48*dpr;
+  const c = pc.getContext('2d'); c.scale(dpr, dpr); draw(c); return pc;
+}
+function skinItem(kind, id, def){
+  const owned = (kind === 'blocks' ? save.ownedBlocks : save.ownedSky).includes(id);
+  const selected = (kind === 'blocks' ? save.blockSkin : save.sky) === id;
+  const d = document.createElement('div'); d.className = 'item';
+  d.appendChild(previewCanvas(c => {
+    if (kind === 'blocks'){
+      paintSky(c, 72, 48, 0, save.sky);
+      c.translate(36, 24); c.scale(.42, .42);
+      for (const [type, y] of [['wide', 34], ['normal', 6], ['small', -24]]){
+        const T = TYPES[type]; c.save(); c.translate(0, y); paintBlock(c, T.w, T.h, type, '', id); c.restore();
+      }
+    } else paintSky(c, 72, 48, .1, id);
+  }));
+  const info = document.createElement('div'); info.className = 'info';
+  info.innerHTML = `<b>${def.name}</b>${def.premium ? '<br><span class="prem">💎 Premium</span>' : ''}`;
+  d.appendChild(info);
+  const b = document.createElement('button'); b.className = 'btn small';
+  if (selected){ b.textContent = 'Seçili'; b.disabled = true; }
+  else if (owned) b.textContent = 'Seç';
+  else if (def.premium) b.textContent = def.premium;
+  else { b.textContent = def.price + ' ●'; b.disabled = save.coins < def.price; }
+  b.onclick = () => {
+    if (!owned){
+      // TODO: premium ürünlerde burada gerçek uygulama içi satın alma açılacak.
+      if (!def.premium) save.coins -= def.price;
+      (kind === 'blocks' ? save.ownedBlocks : save.ownedSky).push(id);
+      beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 90); vib(30);
+    } else beep(520, .06);
+    if (kind === 'blocks') save.blockSkin = id; else save.sky = id;
+    persist(); renderShop();
+  };
+  d.appendChild(b);
+  return d;
+}
+function renderShop(){
+  const el = $('shopList'); el.innerHTML = ''; $('shopCoins').textContent = save.coins;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === shopTab));
+  if (shopTab !== 'upg'){
+    const list = shopTab === 'blocks' ? BLOCK_SKINS : SKIES;
+    for (const id in list) el.appendChild(skinItem(shopTab, id, list[id]));
+    if (shopTab === 'blocks'){
+      const n = document.createElement('div'); n.className = 'shopnote';
+      n.textContent = '💎 Premium ürünler şimdilik test için ücretsiz açılıyor. Gerçek ödeme, oyun mağazaya çıkınca eklenecek.';
+      el.appendChild(n);
+    }
+    return;
+  }
+  const h1 = document.createElement('div'); h1.className = 'sechead'; h1.textContent = 'Tek kullanımlık'; el.appendChild(h1);
+  for (const k in POWERS){
+    const p = POWERS[k], d = document.createElement('div'); d.className = 'item';
+    d.innerHTML = `<div><b>${p.name}</b> <span class="lvl">Sende: ${save.pw[k]}</span><br><small>${p.desc}</small></div>`;
+    const b = document.createElement('button'); b.className = 'btn small';
+    b.textContent = p.price + ' ●'; b.disabled = save.coins < p.price;
+    b.onclick = () => { save.coins -= p.price; save.pw[k]++; persist(); beep(660, .12, 'triangle'); renderShop(); };
+    d.appendChild(b); el.appendChild(d);
+  }
+  const h2 = document.createElement('div'); h2.className = 'sechead'; h2.textContent = 'Kalıcı yükseltmeler'; el.appendChild(h2);
+  for (const u of UPG){
+    const l = save[u.id], maxed = l >= u.max, cost = u.cost(l);
+    const d = document.createElement('div'); d.className = 'item';
+    d.innerHTML = `<div><b>${u.name}</b> <span class="lvl">${l}/${u.max}</span><br><small>${u.desc}</small></div>`;
+    const b = document.createElement('button'); b.className = 'btn small';
+    b.textContent = maxed ? 'Tamam' : cost + ' ●';
+    b.disabled = maxed || save.coins < cost;
+    b.onclick = () => { save.coins -= cost; save[u.id]++; persist(); beep(660, .12, 'triangle'); renderShop(); };
+    d.appendChild(b); el.appendChild(d);
+  }
+}
+const tapBtn = (id, fn) => $(id).addEventListener('click', () => { initAudio(); beep(440, .05); fn(); });
+tapBtn('bPlay', startGame);
+tapBtn('bShop', () => show('shop'));
+tapBtn('bBack', () => show('menu'));
+tapBtn('bAgain', () => G.L ? startLevel(G.li) : startGame());
+tapBtn('bMenu', () => { if (G.L) openLevels(planetOf(G.li)); else { makeGame('menu'); show('menu'); } });
+tapBtn('bLevels', () => openLevels());
+tapBtn('lvBack', () => show('menu'));
+tapBtn('pPrev', () => { viewPlanet--; renderLevels(); });
+tapBtn('pNext', () => { viewPlanet++; renderLevels(); });
+tapBtn('iStart', () => startLevel(introLi));
+tapBtn('iBack', () => openLevels(planetOf(introLi)));
+tapBtn('wAgain', () => startLevel(G.li));
+tapBtn('wMap', () => openLevels(planetOf(G.li)));
+tapBtn('wNext', () => G.L.g === 'rocket' ? openLevels(planetOf(G.li) + 1) : showIntro(G.li + 1));
+tapBtn('bCont', continueGame);
+tapBtn('bDaily', () => show('daily'));
+tapBtn('bMusic', () => { save.music = !save.music; persist(); show('menu'); });
+for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm']])
+  $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); usePower(kind); });
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); shopTab = t.dataset.tab; renderShop(); }));
+tapBtn('bDailyBack', () => show('menu'));
+$('bClaim').addEventListener('click', () => { initAudio(); claimDaily(1); });
+$('bClaim2x').addEventListener('click', () => { initAudio(); claimDaily(2); });
+
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); initAudio();
+  if (G.state === 'play' && G.cur && G.cur.phase === 'swing'){ G.cur.phase = 'drop'; G.cur.vy = -100; beep(300, .05, 'sine', .08); }
+});
+
+// ---------- Döngü ----------
+makeGame('menu'); show(dailyInfo().canClaim ? 'daily' : 'menu');   // ödül hazırsa açılışta göster
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.033, (now - last)/1000); last = now;
+  update(dt); render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
