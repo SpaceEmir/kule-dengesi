@@ -300,7 +300,22 @@ const PLANETS = [
    ground:['#3f8f5a', '#56b072']},
   {name:'Kızıl Kum', icon:'🟠', space:30, color:'#e07a3c', desc:'İki güneşli çöl. Ani kum fırtınalarına dikkat!',
    sky:{top:[232,132,74], bot:[255,206,150], top2:[30,8,24], bot2:[110,36,40], stars:0, cloud:.35, suns:true},
-   ground:['#c0703a', '#dd9455'], sand:true},
+   ground:['#c0703a', '#dd9455'], sand:true, gustTxt:'KUM FIRTINASI', music:3},
+  {name:'Buzul', icon:'🧊', space:35, color:'#8fd3f4', desc:'Her yer buz! Ortalamazsan bloklar kayar.',
+   sky:{top:[120,170,215], bot:[225,240,252], top2:[8,16,40], bot2:[40,70,120], stars:.1, cloud:.6},
+   ground:['#cfe6f5', '#f4fbff'], slip:true, snow:true, gustTxt:'KAR FIRTINASI', streak:'235,245,255', music:1},
+  {name:'Ateş Taşı', icon:'🌋', space:40, color:'#ff5a2a', desc:'Lav gezegeni. Sıcak bloklar soğuyunca küçülür!',
+   sky:{top:[60,18,22], bot:[200,70,30], top2:[10,4,8], bot2:[70,15,20], stars:.3, cloud:.1},
+   ground:['#3a2422', '#ff6a2b'], embers:true, music:3},
+  {name:'Mantarya', icon:'🍄', space:45, color:'#c86bff', desc:'Düşük yerçekimi. Mantarlara konan bloklar zıplar!',
+   sky:{top:[90,60,150], bot:[150,220,170], top2:[20,10,40], bot2:[60,30,90], stars:.3, cloud:.4},
+   ground:['#5a3d7a', '#8fd17a'], lowG:true, spores:true, music:0},
+  {name:'Halka Dünya', icon:'🪐', space:50, color:'#e8c07a', desc:'Yerçekimi ara ara yön değiştirir, kule yana çekilir!',
+   sky:{top:[40,50,100], bot:[230,190,140], top2:[6,8,24], bot2:[50,40,80], stars:.4, cloud:.3, ring:true},
+   ground:['#8a6a4a', '#c9a46a'], music:2},
+  {name:'Kristal Çekirdek', icon:'💎', space:60, color:'#9b7bff', desc:'Son gezegen: her şey bir arada. Büyük final!',
+   sky:{top:[30,10,60], bot:[120,80,200], top2:[4,0,12], bot2:[40,10,70], stars:.8, cloud:.1, crystals:true},
+   ground:['#3b2a6a', '#b59bff'], gustTxt:'KRİSTAL FIRTINASI', streak:'200,180,255', music:2},
 ];
 // g: hedef türü · n: kat/mükemmel sayısı · m: blok sınırı · t: saniye
 // wind: rüzgâr gücü · gust: kum fırtınası gücü · pool: gelebilecek bloklar · p3: 3. yıldız için mükemmel sayısı
@@ -328,8 +343,63 @@ const LEVELS = [
   {g:'height',  n:22, wind:.8, gust:.8, pool:[...HARD, 'balloon', 'bomb'], p3:8},
   {g:'survive', t:40, wind:.9, gust:1,  pool:[...HARD, 'balloon', 'bomb'], p3:8},
   {g:'rocket',  n:30, wind:.9, gust:.9, pool:[...HARD, 'balloon', 'bomb'], p3:10},
+  // 🧊 Buzul (kaygan zemin: ortalanmayan her blok biraz kayar)
+  {g:'height',  n:10, wind:.3, pool:['normal', 'wide', 'ice'], p3:4},
+  {g:'perfect', n:5,  pool:['normal', 'ice'], p3:7},
+  {g:'height',  n:15, wind:.4, pool:[...MID, 'ice'], p3:5},
+  {g:'limit',   n:14, m:17, wind:.4, pool:[...HARD, 'ice'], p3:6},
+  {g:'time',    n:16, t:60, wind:.5, pool:[...MID, 'ice'], p3:6},
+  {g:'survive', t:35, wind:.5, gust:.7, pool:[...HARD, 'ice', 'balloon'], p3:6},
+  {g:'height',  n:20, wind:.6, pool:[...HARD, 'ice', 'balloon'], p3:7},
+  {g:'perfect', n:8,  wind:.5, pool:[...MID, 'ice'], p3:10},
+  {g:'height',  n:25, wind:.7, gust:.6, pool:[...HARD, 'ice', 'bomb'], p3:8},
+  {g:'rocket',  n:35, wind:.8, gust:.7, pool:[...HARD, 'ice', 'balloon', 'bomb'], p3:11},
+  // 🌋 Ateş Taşı (sıcak bloklar soğuyunca küçülür)
+  {g:'height',  n:10, wind:.3, pool:['normal', 'wide', 'hot'], p3:4},
+  {g:'height',  n:14, wind:.4, pool:[...MID, 'hot'], p3:5},
+  {g:'perfect', n:6,  pool:['normal', 'hot'], p3:8},
+  {g:'survive', t:30, wind:.5, pool:[...HARD, 'hot'], p3:6},
+  {g:'limit',   n:16, m:19, wind:.5, pool:[...HARD, 'hot'], p3:6},
+  {g:'time',    n:20, t:70, wind:.5, pool:[...HARD, 'hot', 'balloon'], p3:7},
+  {g:'height',  n:24, wind:.7, pool:[...HARD, 'hot', 'bomb'], p3:8},
+  {g:'perfect', n:9,  wind:.6, pool:[...MID, 'hot'], p3:11},
+  {g:'height',  n:30, wind:.8, pool:[...HARD, 'hot', 'ice', 'bomb'], p3:9},
+  {g:'rocket',  n:40, wind:.9, pool:[...HARD, 'hot', 'balloon', 'bomb'], p3:12},
+  // 🍄 Mantarya (düşük yerçekimi, mantarlar zıplatır)
+  {g:'height',  n:10, wind:.3, pool:['normal', 'wide', 'mush'], p3:4},
+  {g:'perfect', n:6,  pool:['normal', 'mush'], p3:8},
+  {g:'height',  n:16, wind:.4, pool:[...MID, 'mush'], p3:6},
+  {g:'time',    n:18, t:60, wind:.4, pool:[...MID, 'mush'], p3:7},
+  {g:'limit',   n:18, m:21, wind:.5, pool:[...HARD, 'mush'], p3:7},
+  {g:'survive', t:40, wind:.6, pool:[...HARD, 'mush', 'balloon'], p3:7},
+  {g:'height',  n:26, wind:.6, pool:[...HARD, 'mush', 'ice'], p3:8},
+  {g:'perfect', n:10, wind:.5, pool:[...MID, 'mush'], p3:12},
+  {g:'height',  n:32, wind:.8, pool:[...HARD, 'mush', 'bomb', 'ice'], p3:10},
+  {g:'rocket',  n:45, wind:.9, pool:[...HARD, 'mush', 'balloon', 'bomb'], p3:13},
+  // 🪐 Halka Dünya (tilt: yerçekimi ara ara yön değiştirir)
+  {g:'height',  n:12, tilt:.4, pool:BASIC, p3:5},
+  {g:'height',  n:16, tilt:.5, pool:MID, p3:6},
+  {g:'perfect', n:7,  tilt:.4, pool:MID, p3:9},
+  {g:'limit',   n:18, m:21, wind:.3, tilt:.5, pool:HARD, p3:7},
+  {g:'survive', t:40, wind:.3, tilt:.7, pool:[...HARD, 'balloon'], p3:7},
+  {g:'time',    n:22, t:75, wind:.4, tilt:.6, pool:[...HARD, 'balloon'], p3:8},
+  {g:'height',  n:28, wind:.5, tilt:.7, pool:[...HARD, 'ice', 'balloon'], p3:9},
+  {g:'perfect', n:10, tilt:.6, pool:[...MID, 'mush'], p3:12},
+  {g:'height',  n:35, wind:.5, tilt:.8, pool:[...HARD, 'bomb', 'balloon'], p3:11},
+  {g:'rocket',  n:50, wind:.6, tilt:.8, pool:[...HARD, 'balloon', 'bomb', 'ice'], p3:14},
+  // 💎 Kristal Çekirdek (her şey bir arada)
+  {g:'height',  n:15, wind:.5, gust:.5, pool:[...HARD, 'ice', 'hot'], p3:6},
+  {g:'perfect', n:8,  tilt:.4, pool:[...MID, 'mush', 'hot'], p3:11},
+  {g:'height',  n:22, wind:.5, tilt:.5, pool:[...HARD, 'mush', 'ice'], p3:8},
+  {g:'survive', t:45, wind:.6, gust:.8, pool:[...HARD, 'balloon', 'hot'], p3:8},
+  {g:'limit',   n:22, m:25, wind:.5, tilt:.5, pool:[...HARD, 'ice', 'mush'], p3:9},
+  {g:'time',    n:26, t:80, wind:.6, gust:.6, pool:[...HARD, 'hot', 'balloon'], p3:9},
+  {g:'height',  n:32, wind:.7, tilt:.6, pool:[...HARD, 'hot', 'mush', 'bomb'], p3:10},
+  {g:'perfect', n:12, wind:.5, pool:[...MID, 'ice', 'hot', 'mush'], p3:14},
+  {g:'height',  n:40, wind:.8, gust:.7, tilt:.5, pool:[...HARD, 'ice', 'hot', 'mush', 'bomb'], p3:12},
+  {g:'rocket',  n:60, wind:.9, gust:.8, tilt:.6, pool:[...HARD, 'ice', 'hot', 'mush', 'balloon', 'bomb'], p3:15},
 ];
-const WEIGHTS = {normal:40, wide:22, small:16, heavy:12, balloon:9, bomb:8, ice:9};
+const WEIGHTS = {normal:40, wide:22, small:16, heavy:12, balloon:9, bomb:8, ice:9, hot:14, mush:12};
 const planetOf = i => Math.floor(i / 10);
 const planetUnlocked = p => p === 0 || (save.lv[p*10 - 1] || 0) > 0;
 const levelUnlocked = i => planetUnlocked(planetOf(i)) && (i % 10 === 0 || (save.lv[i - 1] || 0) > 0);
@@ -337,7 +407,7 @@ const totalStars = () => Object.values(save.lv).reduce((s, v) => s + v, 0);
 function goalText(L){
   return {
     height:`${L.n} kata çık`, perfect:`${L.n} mükemmel yerleştirme yap`, limit:`Sadece ${L.m} blokla ${L.n} kata çık`,
-    time:`${L.t} saniyede ${L.n} kata çık`, survive:`Fırtınada ${L.t} saniye dayan`, rocket:`🚀 ${L.n} kata çık ve uzaya ulaş!`,
+    time:`${L.t} saniyede ${L.n} kata çık`, survive:`${L.gust ? 'Fırtınada ' : ''}${L.t} saniye dayan`, rocket:`🚀 ${L.n} kata çık ve uzaya ulaş!`,
   }[L.g];
 }
 function progressText(){
@@ -359,12 +429,16 @@ const TYPES = {
   ice:     {w:90, h:26, m:1,   c:'#bfefff', label:'KAYGAN'},   // tam ortalanmazsa kayar
   balloon: {w:80, h:26, m:.3,  c:'#ff6b9a', label:'BALON'},    // hafif, rüzgârı azaltır
   bomb:    {w:76, h:30, m:1.3, c:'#3a3f55', label:''},         // süre dolmadan bırakılmalı
+  hot:     {w:92, h:28, m:1.2, c:'#ff6a2b', label:'SICAK'},    // konduktan sonra soğur ve küçülür
+  rock:    {w:92, h:28, m:1.2, c:'#5b4a47', label:''},         // soğumuş sıcak blok
+  mush:    {w:96, h:26, m:.9,  c:'#e0484f', label:''},         // üstüne konan blok bir kez zıplar
 };
 // Yeni bir blok türü ilk kez gelince gösterilen ipucu
 const INTRO = {
   small:'YENİ: Küçük blok!', heavy:'YENİ: Ağır blok, ortada tut!',
   balloon:'YENİ: Balon, rüzgârı azaltır!', ice:'YENİ: Kaygan, ortala yoksa kayar!',
   bomb:'YENİ: Bomba, süre bitmeden bırak!',
+  hot:'YENİ: Sıcak blok, soğuyunca küçülür!', mush:'YENİ: Mantar, üstüne konan zıplar!',
 };
 // ---------- Görünümler (skin) ----------
 // price: jetonla fiyat. premium: gerçek parayla satılacak ürün (şimdilik test modunda ücretsiz açılır).
@@ -457,6 +531,7 @@ function makeGame(state){
     // Seviye modu alanları (Sonsuz Kule'de L ve P boş kalır)
     L:null, P:null, li:-1, perf:0, timeLeft:0, blocksLeft:0, startHearts:0,
     gustPhase:'idle', gustT:5, gustDir:1, rk:null, result:null,
+    tilt:0, tiltDir:1, tiltT:6, tiltWarn:false,
     spaceY:SKY_TOP_Y + 200, cloudY:CLOUD_SEA_Y,
   };
 }
@@ -541,6 +616,11 @@ function land(){
   const c = G.cur, top = topBlock();
   if (G.glue){ c.x = top.x; G.glue = false; updatePw(); }   // yapıştırıcı: tam ortaya yapışır
   const dx = c.x - top.x;
+  if (top.type === 'mush' && !c.bounced && Math.abs(dx) < (c.w + top.w)/2 - 6){   // mantar: bir kez zıplat
+    c.bounced = true; c.y = topY() + 1; c.vy = 520 * (G.P && G.P.lowG ? .75 : 1); c.vx = G.wind*45;
+    top.squash = 1; beep(330, .18, 'sine', .14, 400); vib(15); burst(c.x, c.y, '#ffd0d6', 8);
+    return;
+  }
   if (Math.abs(dx) < (c.w + top.w)/2 - 6){
     c.y = top.y + top.h;
     const perfect = Math.abs(dx) < 5;
@@ -556,6 +636,8 @@ function land(){
     if (c.type === 'bomb'){ nb.label = ''; nb.defused = true; gain += 2; qProg('bomb', 1); addText('Bomba etkisiz! +2', c.x, c.y + 80, '#ffd23f', 18); }
     if (c.type === 'balloon') addText(`Rüzgâr -%${Math.round((1 - windMul())*100)}`, c.x, c.y + 80, '#ff9fc0', 18);
     if (c.type === 'ice' && !perfect){ nb.vx = Math.sign(dx)*80; wait = .9; }   // ortalanmadıysa kaymaya başlar
+    else if (G.P && G.P.slip && !perfect){ nb.vx = Math.sign(dx)*38; wait = .7; }   // Buzul: zemin kaygan
+    if (c.type === 'hot') nb.heat = 2.5;   // 2.5 sn sonra soğuyup küçülür
     const z = G.L ? 0 : zoneOf(G.score);   // bölgeler sadece Sonsuz Kule'de
     if (z > G.zone){   // yeni bölgeye geçildi
       G.zone = z; const Z = ZONES[z]; gain += Z.bonus;
@@ -670,7 +752,7 @@ function note(midi, t, d, wave, v){
 }
 function musicTick(){
   if (!AC || !save.music || !G || G.state !== 'play' || document.hidden) return;
-  const m = MUSIC[G.P ? (G.P === PLANETS[1] ? 3 : 0) : G.zone], spb = 60/m.bpm/2;
+  const m = MUSIC[G.P ? (G.P.music || 0) : G.zone], spb = 60/m.bpm/2;
   if (nextNoteT < AC.currentTime) nextNoteT = AC.currentTime + .05;
   while (nextNoteT < AC.currentTime + .25){
     note(m.notes[noteIdx % m.notes.length], nextNoteT, spb*1.6, m.wave, m.vol);
@@ -871,6 +953,16 @@ function update(dt){
     }
     if (G.gustPhase === 'blow') G.wind = G.gustDir * (ws + G.L.gust*.9);
   }
+  // Halka Dünya: yerçekimi ara ara yön değiştirir (önce uyarı gelir)
+  if (G.L && G.L.tilt && G.state === 'play' && G.score >= 3){
+    G.tiltT -= dt;
+    if (G.tiltT <= 0){
+      if (!G.tiltWarn){ G.tiltWarn = true; G.tiltT = 1.6; beep(440, .15, 'square', .07); setTimeout(() => beep(440, .15, 'square', .07), 260); }
+      else { G.tiltWarn = false; G.tiltDir = -G.tiltDir; G.tiltT = 7 + Math.random()*3; vib(30); }
+    }
+    G.tilt += (G.tiltDir - G.tilt) * Math.min(1, dt*1.5);
+    G.wind += G.tilt * G.L.tilt;
+  }
   if (G.calmT > 0){ G.calmT -= dt; G.wind = 0; if (G.calmT <= 0) updatePw(); }
   if (G.aimT > 0 && G.state === 'play'){ G.aimT -= dt; if (G.aimT <= 0) updatePw(); }
   if (G.banner && (G.banner.t -= dt) <= 0) G.banner = null;
@@ -894,7 +986,7 @@ function update(dt){
           if (c.timer <= 0) explode();
         }
       }
-      else { c.vy -= 2000*dt; c.y += c.vy*dt; if (c.y <= topY()) land(); }
+      else { c.vy -= 2000*dt*(G.P && G.P.lowG ? .45 : 1); c.y += c.vy*dt; c.x += (c.vx || 0)*dt; if (c.y <= topY() && c.vy < 0) land(); }
     }
     // Kaygan blokların kayması
     for (let i = 1; i < G.blocks.length && G.state === 'play'; i++){
@@ -904,6 +996,20 @@ function update(dt){
       // ortası alttaki bloğun kenarını geçti: kayıp düşer
       if (Math.abs(b.x - s.x) > s.w/2){ slideOff(i); if (G.state === 'play') G.spawnT = Math.max(G.spawnT, .5); break; }
       if (Math.abs(b.vx) < 3){ b.vx = 0; const st = stability(0); if (st.fail >= 0) collapse(st); }
+    }
+    // Ateş Taşı: sıcak bloklar soğuyunca küçülür
+    for (const b of G.blocks){
+      if (b.squash) b.squash = Math.max(0, b.squash - dt*4);
+      if (!b.heat || G.state !== 'play') continue;
+      b.heat -= dt;
+      if (b.heat <= 0){
+        if (!b.w0) b.w0 = b.w;
+        b.w = Math.max(b.w0*.7, b.w - b.w0*.6*dt);
+        if (b.w <= b.w0*.7 + .01){
+          b.heat = 0; b.type = 'rock'; b.label = ''; burst(b.x, b.y + b.h/2, '#9a8a86', 10); beep(180, .15, 'triangle', .08, -60);
+          const st = stability(0); if (st.fail >= 0){ collapse(st); break; }
+        }
+      }
     }
     // Rüzgâr kuleyi sürekli zorlar
     const s = stability(G.wind);
@@ -985,6 +1091,18 @@ function paintBlock(c, w, h, type, label, skinId){
     c.fillStyle = shade(col, .3); c.globalAlpha = P === 'gold' ? .5 : 1;
     rr(-w/2 + 3, -h/2 + 3, w - 6, 6, 3, c); c.fill(); c.globalAlpha = 1;
     c.fillStyle = shade(col, -.18); c.fillRect(-w/2 + 4, h/2 - 6, w - 8, 3);
+  }
+  if (type === 'mush'){   // mantar benekleri
+    c.fillStyle = 'rgba(255,255,255,.92)';
+    for (const [mx, my, mr] of [[-w*.3, -2, 5], [-w*.05, 4, 3.5], [w*.18, -4, 4.5], [w*.36, 4, 3]]){ c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill(); }
+  }
+  if (type === 'hot'){   // lav çatlakları
+    c.strokeStyle = '#ffe066'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-w*.35, -h/2 + 4); c.lineTo(-w*.2, 0); c.lineTo(-w*.28, h/2 - 3); c.moveTo(w*.1, -h/2 + 3); c.lineTo(w*.22, 2); c.lineTo(w*.15, h/2 - 3); c.stroke();
+  }
+  if (type === 'rock'){
+    c.fillStyle = 'rgba(0,0,0,.25)';
+    for (const [rx, ry] of [[-w*.25, -3], [w*.05, 4], [w*.3, -2]]){ c.beginPath(); c.arc(rx, ry, 2.5, 0, 7); c.fill(); }
   }
   if (type === 'ice'){   // buz sarkıtları
     c.fillStyle = 'rgba(230,250,255,.95)';
@@ -1071,6 +1189,19 @@ function paintSky(c, w, h, f, id){
     });
     c.restore();
   }
+  if (S.ring){   // Halka Dünya'nın gökyüzündeki dev halka
+    c.save(); c.globalAlpha = .55; c.strokeStyle = '#ffe2b0'; c.lineWidth = 6*k;
+    c.beginPath(); c.ellipse(w*.5, h*.42, w*.9, h*.09, -.18, Math.PI*1.05, Math.PI*1.95); c.stroke();
+    c.lineWidth = 2*k; c.strokeStyle = '#fff4dc'; c.beginPath(); c.ellipse(w*.5, h*.42, w*.84, h*.075, -.18, Math.PI*1.05, Math.PI*1.95); c.stroke();
+    c.restore();
+  }
+  if (S.crystals){   // yüzen kristaller
+    c.save(); c.globalAlpha = .5;
+    for (const [cx, cy, cs, col] of [[.15, .2, 16, '#c9b6ff'], [.82, .32, 22, '#8fe3ff'], [.6, .12, 10, '#ffb6f0'], [.3, .45, 12, '#b6ffe9']]){
+      c.fillStyle = col; c.beginPath(); c.moveTo(w*cx, h*cy - cs*k); c.lineTo(w*cx + cs*.5*k, h*cy); c.lineTo(w*cx, h*cy + cs*k); c.lineTo(w*cx - cs*.5*k, h*cy); c.fill();
+    }
+    c.restore();
+  }
   if (S.moon){
     const mx = w*.8, my = h*.25, r = 22*k;
     c.fillStyle = '#f4f1d0'; c.beginPath(); c.arc(mx, my, r, 0, 7); c.fill();
@@ -1113,14 +1244,15 @@ function render(){
   // Bulut denizi: kule bunu geçince "bulutların üstüne" çıkmış olursun
   const cy = sy(G.cloudY);
   if (cy > -60 && cy < H + 140){   // 90 birim kalınlığında, yarı saydam bir bulut bandı
-    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    const ca = Math.max(.15, Math.min(1, skyObj().cloud*1.3));   // bulutsuz gezegenlerde ince bir sis
+    ctx.fillStyle = `rgba(255,255,255,${.5*ca})`;
     ctx.fillRect(0, cy + 10, W, 70);
     for (let x = -20, k = 0; x < W + 40; x += 34, k++){
       const r = 26 + (k*37 % 14), bob = Math.sin(G.t*.5 + k)*3;
       ctx.beginPath(); ctx.arc(x, cy + 8 + bob - (k % 2)*8, r, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.arc(x + 17, cy + 82 - bob + (k % 2)*6, r*.8, 0, 7); ctx.fill();
     }
-    ctx.fillStyle = 'rgba(220,235,255,.3)';
+    ctx.fillStyle = `rgba(220,235,255,${.3*ca})`;
     for (let x = 0, k = 0; x < W + 40; x += 46, k++){ ctx.beginPath(); ctx.arc(x, cy + 40 + (k % 2)*10, 22, 0, 7); ctx.fill(); }
   }
 
@@ -1197,9 +1329,9 @@ function render(){
   ctx.restore();
 
   // Kum fırtınası çizgileri
-  if (G.P && G.P.sand && G.gustPhase !== 'idle' && G.state === 'play'){
+  if (G.L && G.L.gust && G.gustPhase !== 'idle' && G.state === 'play'){
     const a = G.gustPhase === 'blow' ? .6 : .22, dir = G.gustDir;
-    ctx.strokeStyle = `rgba(255,215,160,${a})`; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = `rgba(${G.P.streak || '255,215,160'},${a})`; ctx.lineWidth = 1.5;
     for (let i = 0; i < 50; i++){
       const yy = (i*53.7) % H, span = W + 80;
       const x = (((i*97.3 + G.t*(420 + i*7)*dir) % span) + span) % span - 40;
@@ -1207,6 +1339,17 @@ function render(){
     }
   }
 
+  // Gezegen süsleri: kar, kor, spor
+  if (G.P && (G.P.snow || G.P.embers || G.P.spores) && G.state !== 'rocket'){
+    const P = G.P, t = performance.now()/1000;
+    for (let i = 0; i < 40; i++){
+      const sp = 20 + (i % 5)*12, x = ((i*97.3 + Math.sin(t*.7 + i)*18) % W + W) % W;
+      if (P.snow){ const y = (i*53.7 + t*sp) % (H + 10) - 5; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3)*.6, 0, 7); ctx.fill(); }
+      else { const y = H - ((i*61.3 + t*sp*(P.embers ? 1.6 : .6)) % (H + 10)); const a = Math.min(1, y/H*1.4);
+        ctx.fillStyle = P.embers ? `rgba(255,${120 + (i % 4)*30},40,${a})` : `rgba(180,255,170,${a*.6})`;
+        ctx.beginPath(); ctx.arc(x, y, P.embers ? 1.6 : 2 + (i % 3), 0, 7); ctx.fill(); }
+    }
+  }
   if (G.state === 'rocket'){   // geri sayım yazısı
     const r = G.rk;
     if (r.t > 1.4 && r.t < 5.2){
@@ -1259,10 +1402,19 @@ function drawHUD(){
   else if (G.zone < 2){ const Z = ZONES[G.zone + 1]; ctx.fillText(`${Z.icon} ${Z.name}: ${Z.at - G.score} kat`, W/2, top + 84); }
   else ctx.fillText('🚀 Uzaydasın!', W/2, top + 84);
 
-  // Kum fırtınası uyarısı
+  // Halka Dünya: yerçekimi yönü
+  if (G.L && G.L.tilt && G.score >= 3 && G.state === 'play'){
+    const warn = G.tiltWarn;
+    ctx.globalAlpha = warn ? (Math.sin(G.t*14) > 0 ? 1 : .35) : .9;
+    const ttxt = warn ? '⚠️ YERÇEKİMİ DÖNÜYOR!' : `🪐 Yerçekimi ${G.tilt > 0 ? '→' : '←'}`;
+    ctx.font = warn ? '900 20px system-ui' : '800 14px system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(30,20,60,.7)';
+    ctx.strokeText(ttxt, W/2, H*(warn ? .3 : .26)); ctx.fillStyle = warn ? '#ffe066' : '#fff'; ctx.fillText(ttxt, W/2, H*(warn ? .3 : .26));
+    ctx.globalAlpha = 1;
+  }
+  // Fırtına uyarısı
   if (G.gustPhase === 'warn' || G.gustPhase === 'blow'){
     ctx.globalAlpha = G.gustPhase === 'warn' ? (Math.sin(G.t*14) > 0 ? 1 : .35) : 1;
-    const gtxt = G.gustPhase === 'warn' ? '⚠️ KUM FIRTINASI GELİYOR!' : `🌪️ FIRTINA ${G.gustDir > 0 ? '→' : '←'}`;
+    const gtxt = G.gustPhase === 'warn' ? `⚠️ ${(G.P && G.P.gustTxt) || 'FIRTINA'} GELİYOR!` : `🌪️ FIRTINA ${G.gustDir > 0 ? '→' : '←'}`;
     ctx.font = '900 20px system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(60,20,10,.7)';
     ctx.strokeText(gtxt, W/2, H*.3);
     ctx.fillStyle = G.gustPhase === 'warn' ? '#ffe066' : '#fff';
