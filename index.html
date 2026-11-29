@@ -65,6 +65,8 @@ small{opacity:.75}
 .wkgoal{background:#ffffff14;border-radius:12px;padding:8px 4px;font-size:13px;display:flex;flex-direction:column;gap:4px}
 .wkgoal span{color:#ffd54a;font-weight:800}
 .wkgoal.got{background:#5ec8a633}.wkgoal.got span{color:#5ec8a6}
+/* Reklam */
+.adbox{width:260px;height:150px;border-radius:14px;background:repeating-linear-gradient(45deg,#ffffff10 0 12px,#ffffff06 12px 24px);display:flex;align-items:center;justify-content:center;font-size:14px;opacity:.85}
 /* Premium mağaza */
 .tab{padding:8px 9px}
 .picon{font-size:30px;width:44px;text-align:center;flex:none}
@@ -174,6 +176,15 @@ small{opacity:.75}
 
 <div id="toast"></div>
 
+<div id="ad" class="ui hidden" style="background:#05070ef2;z-index:9">
+  <div class="sub">📺 Reklam (test)</div>
+  <div class="adbox">Burada gerçek oyunda<br>kısa bir reklam videosu oynayacak</div>
+  <div id="adCount" class="score">5</div>
+  <div class="qbar" style="width:240px"><i id="adBar" style="width:0%"></i></div>
+  <button id="adGet" class="btn big hidden">🎁 Ödülü al</button>
+  <button id="adSkip" class="btn small">Kapat (ödül yok)</button>
+</div>
+
 <div id="buy" class="ui hidden">
   <div class="sub">🧪 Test sürümü</div>
   <h2 id="buyTitle"></h2>
@@ -270,7 +281,7 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:''},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
 // ---------- Dil (Türkçe / English) ----------
@@ -334,6 +345,8 @@ const EXACT = {
   'Bildirim':'Notifications', 'Bu tarayıcı bildirimleri desteklemiyor':"This browser doesn't support notifications", 'İzin verilmedi':'Permission denied',
   'Bildirimler açık':'Notifications on', 'Günlük ödülün hazır olunca haber vereceğiz':"We'll let you know when your daily reward is ready",
   'Günlük ödülün hazır! 🎁':'Your daily reward is ready! 🎁', '🔔 Bildirim: Açık':'🔔 Notifications: On', '🔕 Bildirim: Kapalı':'🔕 Notifications: Off',
+  '📺 Reklam (test)':'📺 Ad (test)', 'Burada gerçek oyunda':'In the real game,', 'kısa bir reklam videosu oynayacak':'a short ad video will play here',
+  '🎁 Ödülü al':'🎁 Get reward', 'Kapat (ödül yok)':'Close (no reward)', '(Kısa bir reklam izleyerek)':'(By watching a short ad)', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
   [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
@@ -855,10 +868,13 @@ function usePower(kind){
   if (G.state !== 'play') return;
   if ((kind === 'glue' && G.glue) || (kind === 'calm' && G.calmT > 0) || (kind === 'aim' && G.aimT > 0)) return;   // zaten aktif
   if (save.pw[kind] > 0){ save.pw[kind]--; persist(); }
-  else if (!G.adUsed[kind]){
-    // TODO: Gerçek uygulamada burada ödüllü reklam gösterilecek, bitince güçlendirme verilecek.
-    G.adUsed[kind] = true;
+  else if (!G.adUsed[kind]){   // hiç kalmadıysa: oyun başına bir kez reklam izleyerek
+    showRewardedAd(() => { G.adUsed[kind] = true; activatePower(kind); });
+    return;
   } else return;
+  activatePower(kind);
+}
+function activatePower(kind){
   if (kind === 'glue'){ G.glue = true; addText('Yapıştırıcı hazır!', W/2, topY() + 60, '#ffb300', 20); }
   else if (kind === 'aim'){ G.aimT = 5; addText('Yardım çizgisi: 5 sn', W/2, topY() + 60, '#d6f5ff', 20); }
   else { G.calmT = 5; addText('Rüzgâr durdu!', W/2, topY() + 60, '#bfe9ff', 20); }
@@ -1970,6 +1986,10 @@ function renderPremium(el){
     d.appendChild(b); el.appendChild(d);
   }
   head('Jetonlar');
+  { const left = adCoinsLeft(), d = document.createElement('div'); d.className = 'item';
+    d.innerHTML = `<div class="picon">📺</div><div class="info"><b>${tx('Reklam izle')}: +${AD_COINS} ${tx('jeton')}</b><br><small>${tx('Bugün kalan')}: ${left}/${AD_DAILY}</small></div>`;
+    const b = document.createElement('button'); b.className = 'btn small gold'; b.textContent = tx('İzle'); b.disabled = left <= 0;
+    b.onclick = watchForCoins; d.appendChild(b); el.appendChild(d); }
   for (const c of COIN_PACKS) row(c.icon, `${c.coins} Jeton`, c.name, c.price, 'coins:' + c.id);
   row('🚫', 'Reklamsız', 'Ödüllerini reklam izlemeden al', '₺19,99 / ay', 'noads', noAds() ? 'Aktif' : '');
   head('Premium görünümler');
@@ -2045,6 +2065,36 @@ function notifyCheck(){
 setInterval(notifyCheck, 60000);
 document.addEventListener('visibilitychange', notifyCheck);
 
+// ---------- Ödüllü reklamlar ----------
+// Telefon uygulaması olunca burada Google AdMob ödüllü reklamı gösterilecek (TODO).
+// Şimdilik tarayıcıda 5 saniyelik bir TEST reklamı çıkar. Reklamsız alan oyuncu reklam izlemeden ödülü alır.
+const AD_COINS = 25, AD_DAILY = 5;
+let adActive = false, adReward = null, adTimer = 0;
+function showRewardedAd(onReward){
+  if (noAds()){ onReward(); return; }
+  // TODO (AdMob): AdMob.showRewardVideoAd() → ödül olayı gelince onReward()
+  adActive = true; adReward = onReward; adTimer = 5;
+  $('ad').classList.remove('hidden'); $('adGet').classList.add('hidden'); $('adSkip').classList.remove('hidden');
+  tickAd();
+}
+function tickAd(){
+  if (!adActive) return;
+  $('adCount').textContent = Math.max(0, adTimer);
+  $('adBar').style.width = ((5 - adTimer)/5*100) + '%';
+  if (adTimer <= 0){ $('adGet').classList.remove('hidden'); $('adSkip').classList.add('hidden'); return; }
+  adTimer--; setTimeout(tickAd, 1000);
+}
+function closeAd(give){
+  const fn = adReward; adActive = false; adReward = null;
+  $('ad').classList.add('hidden');
+  if (give && fn) fn();
+}
+function adCoinsLeft(){ const today = dateStr(new Date()); if (save.adDay !== today){ save.adDay = today; save.adCoins = 0; } return AD_DAILY - save.adCoins; }
+function watchForCoins(){
+  if (adCoinsLeft() <= 0) return;
+  showRewardedAd(() => { save.adCoins++; save.coins += AD_COINS; persist(); toast('📺 +' + AD_COINS + ' ' + tx('jeton'), tx('Teşekkürler!')); renderShop(); });
+}
+
 // ---------- Menüler ----------
 function show(id){
   for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy']) $(s).classList.toggle('hidden', s !== id);
@@ -2063,7 +2113,7 @@ function show(id){
   if (id === 'quests') renderQuests();
   if (id === 'weekly') renderWeekly();
   if (id === 'achs') renderAch();
-  for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(İleride burada ödüllü reklam olacak)';
+  for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
   if (id === 'shop') renderShop();
   if (id === 'daily') renderDaily();
 }
@@ -2153,11 +2203,13 @@ tapBtn('iBack', () => openLevels(planetOf(introLi)));
 tapBtn('wAgain', () => startLevel(G.li));
 tapBtn('wMap', () => openLevels(planetOf(G.li)));
 tapBtn('wNext', () => G.L.g === 'rocket' ? openLevels(planetOf(G.li) + 1) : showIntro(G.li + 1));
-tapBtn('bCont', continueGame);
+tapBtn('bCont', () => showRewardedAd(continueGame));
 tapBtn('bDaily', () => show('daily'));
 tapBtn('bQuests', () => show('quests'));
 tapBtn('bWeekly', () => show('weekly'));
 tapBtn('bAch', () => show('achs'));
+tapBtn('adGet', () => closeAd(true));
+tapBtn('adSkip', () => closeAd(false));
 tapBtn('buyOk', () => { const p = pendingBuy; pendingBuy = null; show('shop'); if (p) grant(p); renderShop(); });
 tapBtn('buyNo', () => { pendingBuy = null; show('shop'); });
 tapBtn('achBack', () => show('menu'));
@@ -2173,7 +2225,7 @@ for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim']]
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); shopTab = t.dataset.tab; renderShop(); }));
 tapBtn('bDailyBack', () => show('menu'));
 $('bClaim').addEventListener('click', () => { initAudio(); claimDaily(1); });
-$('bClaim2x').addEventListener('click', () => { initAudio(); claimDaily(2); });
+$('bClaim2x').addEventListener('click', () => { initAudio(); showRewardedAd(() => claimDaily(2)); });
 
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); initAudio();
@@ -2194,7 +2246,8 @@ function loop(now){
   const dt = Math.min(.033, (now - last)/1000); last = now;
   let ts = 1;
   if (G.slowT > 0){ G.slowT -= dt; ts = .25 + .75*(1 - Math.sin(Math.min(1, Math.max(0, G.slowT)/SLOW_DUR)*Math.PI)); }
-  update(dt*ts); render();
+  if (!adActive) update(dt*ts);   // reklam açıkken oyun durur
+  render();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
