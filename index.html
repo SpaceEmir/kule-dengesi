@@ -1011,8 +1011,6 @@ function render(){
       ctx.strokeStyle = ctx.fillStyle = dark ? '#c9d3f0' : '#2b3550'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(W/2, -10); ctx.lineTo(c.x, by - 10); ctx.stroke();
       ctx.fillRect(c.x - 8, by - 12, 16, 8);
-      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.setLineDash([4, 6]);
-      ctx.beginPath(); ctx.moveTo(c.x, sy(c.y)); ctx.lineTo(c.x, sy(topY())); ctx.stroke(); ctx.setLineDash([]);
     }
     drawBlock(c);
     if (G.glue){   // yapıştırıcı aktifken bal damlaları
