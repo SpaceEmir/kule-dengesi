@@ -265,9 +265,10 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:''},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
+if (!save.tut && (save.best > 0 || Object.keys(save.lv).length)) save.tut = true;   // eski oyunculara eğitim gösterme
 
 const UPG = [
   {id:'base',  name:'Geniş Temel', desc:'Temel daha geniş olur', max:5, cost:l => 40 + l*40},
@@ -968,6 +969,7 @@ function update(dt){
     G.wind += G.tilt * G.L.tilt;
   }
   if (G.calmT > 0){ G.calmT -= dt; G.wind = 0; if (G.calmT <= 0) updatePw(); }
+  if (G.tut) updateTutorial(dt);
   if (G.aimT > 0 && G.state === 'play'){ G.aimT -= dt; if (G.aimT <= 0) updatePw(); }
   if (G.banner && (G.banner.t -= dt) <= 0) G.banner = null;
 
@@ -1414,7 +1416,7 @@ function render(){
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${.55*slowK})`);
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }
-  if (G.state !== 'menu') drawHUD();
+  if (G.state !== 'menu'){ drawHUD(); drawTutorial(); }
 }
 
 function drawHUD(){
@@ -1844,6 +1846,41 @@ function renderPremium(el){
   }
 }
 
+// ---------- İlk açılış eğitimi ----------
+// Adım adım ipuçları; her adım bir koşul sağlanınca (ya da süre dolunca) geçer.
+const TUT = [
+  {txt:'Blok vinçte sallanıyor.\nEkrana dokun, blok düşsün!', done:() => G.score >= 1, hand:true},
+  {txt:'Harika! 👏\nŞimdi bloğu alttakinin üstüne bırak.', done:() => G.score >= 3},
+  {txt:'Tam ortaya koyarsan MÜKEMMEL olur\nve daha çok jeton kazanırsın!', done:() => G.perf >= 1 || G.score >= 6},
+  {txt:'Alttaki DENGE çubuğu dolarsa\nkule yıkılmak üzere demektir!', time:4},
+  {txt:'6. kattan sonra rüzgâr başlar.\nBol şans! 🍀', time:3.5},
+];
+function startTutorial(){ startGame(); G.tut = {i:0, t:0}; }
+function updateTutorial(dt){
+  const T = G.tut; if (!T || G.state !== 'play') return;
+  const st = TUT[T.i]; T.t += dt;
+  if (st.time ? T.t >= st.time : st.done()){
+    T.i++; T.t = 0; beep(880, .08, 'triangle', .08);
+    if (T.i >= TUT.length){ G.tut = null; save.tut = true; persist(); }
+  }
+}
+function drawTutorial(){
+  const T = G.tut; if (!T || G.state !== 'play') return;
+  const st = TUT[T.i], lines = st.txt.split('\n'), a = Math.min(1, T.t*4);
+  ctx.save(); ctx.globalAlpha = a;
+  const bh = 22 + lines.length*20, by = H*.3;
+  ctx.fillStyle = 'rgba(15,22,45,.82)'; rr(20, by, W - 40, bh, 14); ctx.fill();
+  ctx.strokeStyle = '#f6c453'; ctx.lineWidth = 2; rr(20, by, W - 40, bh, 14); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '800 15px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach((l, k) => ctx.fillText(l, W/2, by + 21 + k*20));
+  ctx.font = '700 11px system-ui'; ctx.fillStyle = '#f6c453'; ctx.fillText(`${T.i + 1} / ${TUT.length}`, W - 44, by + bh - 10);
+  if (st.hand){   // dokun işareti
+    const pulse = 1 + Math.sin(G.t*6)*.12;
+    ctx.font = `${Math.round(40*pulse)}px system-ui`; ctx.fillText('👆', W/2, H*.8);
+  }
+  ctx.restore();
+}
+
 // ---------- Menüler ----------
 function show(id){
   for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy']) $(s).classList.toggle('hidden', s !== id);
@@ -1976,7 +2013,9 @@ cv.addEventListener('pointerdown', e => {
 });
 
 // ---------- Döngü ----------
-makeGame('menu'); show(dailyInfo().canClaim ? 'daily' : 'menu');
+makeGame('menu');
+if (!save.tut) startTutorial();   // ilk açılış: doğrudan eğitimli oyun
+else show(dailyInfo().canClaim ? 'daily' : 'menu');
 checkSubDaily();
 // Eski kayıtlardaki ilerlemeyi başarımlara aktar
 stat('stars', totalStars(), true);
