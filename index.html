@@ -141,6 +141,7 @@ small{opacity:.75}
     <div class="btnwrap"><button id="bDaily" class="btn">🎁 Ödül</button><span id="dailyBadge" class="badge hidden">!</span></div>
   </div>
   <button id="bMusic" class="btn small">🎵 Müzik: Açık</button>
+  <button id="bLang" class="btn small">🌐 English</button>
   <p class="tip">Ekrana dokununca blok düşer. 6. kattan sonra rüzgâr başlar. Ağırlığı ortada tut, yoksa kule yıkılır!</p>
 </div>
 
@@ -268,6 +269,136 @@ const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:
   pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
+// ---------- Dil (Türkçe / English) ----------
+// Oyun Türkçe yazıldı. İngilizce seçilince ekrana yazılan her yazı aşağıdaki tablolarla çevrilir.
+// Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
+const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
+const EXACT = {
+  'Kule Dengesi':'Tower Balance', 'Dokun, bırak, dengede tut!':'Tap, drop, keep it balanced!',
+  'Ekrana dokununca blok düşer. 6. kattan sonra rüzgâr başlar. Ağırlığı ortada tut, yoksa kule yıkılır!':'Tap the screen to drop a block. Wind starts after floor 6. Keep the weight centered or the tower falls!',
+  '(İleride burada ödüllü reklam olacak)':'(A rewarded ad will play here later)', '(Reklamsız: reklam izlemeden)':'(Ad-free: no ad needed)',
+  'Al':'Claim', 'Açılan:':'Unlocked:', 'Başla':'Start', 'Geri':'Back', 'Kapat':'Close', 'Harita':'Map', 'Menü':'Menu', 'Sonraki':'Next', 'Tekrar':'Retry', 'Vazgeç':'Cancel',
+  'Bu hafta herkes aynı bloklarla ve aynı rüzgârla oynar. Geliştirmeler ve güçlendirmeler kapalı.':'This week everyone plays with the same blocks and the same wind. Upgrades and power-ups are off.',
+  'Bu haftaki en iyin:':'Your best this week:',
+  'Gerçek oyunda burada Google Play / App Store ödeme ekranı açılacak.':'In the real game, the Google Play / App Store payment screen will open here.',
+  'Şimdi gerçek para alınmıyor, ürünü denemek için ücretsiz alabilirsin.':'No real money is charged now, you can get it for free to try it.',
+  'Ücretsiz dene':'Try for free', '▶ 2 katını al':'▶ Get 2x', '▶ Devam et':'▶ Continue', '🧪 Test sürümü':'🧪 Test version',
+  'Bir gün kaçırdın, seri baştan başladı. Bugünden itibaren her gün gel!':'You missed a day, so your streak restarted. Come back every day from now on!',
+  'Bugünkü ödülünü aldın. Yarın tekrar gel!':"You claimed today's reward. Come back tomorrow!",
+  'Blok vinçte sallanıyor.':'The block is swinging on the crane.', 'Ekrana dokun, blok düşsün!':'Tap the screen to drop it!',
+  'Harika! 👏':'Great! 👏', 'Şimdi bloğu alttakinin üstüne bırak.':'Now drop it on top of the one below.',
+  'Tam ortaya koyarsan MÜKEMMEL olur':'Drop it right in the middle for a PERFECT', 've daha çok jeton kazanırsın!':'and you earn more coins!',
+  'Alttaki DENGE çubuğu dolarsa':'If the BALANCE bar at the bottom fills up,', 'kule yıkılmak üzere demektir!':'the tower is about to fall!',
+  '6. kattan sonra rüzgâr başlar.':'Wind starts after floor 6.', 'Bol şans! 🍀':'Good luck! 🍀',
+  'Bırakmak için dokun':'Tap to drop', 'DİKKAT! DENGE':'WATCH OUT! BALANCE', 'DENGE':'BALANCE', 'RÜZGÂR':'WIND', 'Sıradaki':'Next',
+  'Kule yıkıldı!':'Tower collapsed!', 'Blok kayıp düştü!':'A block slid off!', 'Blokların bitti!':'Out of blocks!', 'Bomba patladı!':'The bomb exploded!',
+  'Canın kalmadı!':'No lives left!', 'Süre doldu!':"Time's up!", 'Kaydı!':'Slipped!', 'Kaçırdın!':'Missed!', 'Mükemmel!':'Perfect!',
+  'Bomba etkisiz! +2':'Bomb defused! +2', 'Yapıştırıcı hazır!':'Glue ready!', 'Rüzgâr durdu!':'Wind stopped!', 'Yardım çizgisi: 5 sn':'Guide line: 5 s',
+  'KALKIŞ!':'LIFTOFF!', '✅ GÖREV TAMAM!':'✅ QUEST COMPLETE!', '✨ Bilinmeyen gezegenlere...':'✨ To unknown planets...',
+  '⚠️ YERÇEKİMİ DÖNÜYOR!':'⚠️ GRAVITY IS FLIPPING!', '🚀 UZAY ÇİZGİSİ':'🚀 SPACE LINE', '🚀 Uzaya ulaştın!':'🚀 You reached space!', '🚀 Uzaydasın!':"🚀 You're in space!",
+  'Yeni gezegenler yakında geliyor!':'New planets coming soon!', 'Yeni yıldız rekoru!':'New star record!', '📋 Ödülü bekleyen görevin var!':'📋 You have a quest reward waiting!',
+  '🏆 Yeni rekor!':'🏆 New record!', '🏁 Yeni haftalık rekor!':'🏁 New weekly record!', 'Sonraki seviye':'Next level',
+  'Hedefi tamamla':'Complete the goal', 'Hiç can kaybetme':"Don't lose a life", '🌬️ Rüzgâr var':'🌬️ Windy', '🌪️ Kum fırtınaları':'🌪️ Storms', '💣 Bombalar':'💣 Bombs',
+  'Tek kullanımlık':'Single use', 'Kalıcı yükseltmeler':'Permanent upgrades', 'Paketler (aylık)':'Bundles (monthly)', 'Premium görünümler':'Premium skins',
+  'Satın alındı!':'Purchased!', 'Seç':'Select', 'Seçili':'Selected', 'Tamam':'Maxed', 'Aktif':'Active', 'Sende':'Owned',
+  'Ödüllerini reklam izlemeden al':'Get your rewards without ads', 'Blok görünümü':'Block skin', 'Üç görevin ödülünü alınca açılır':'Opens when you claim all three quests',
+  '🎁 Sandık açıldı ✓':'🎁 Chest opened ✓', '✓ Açıldı':'✓ Unlocked', 'Kolay':'Easy', 'Orta':'Medium', 'Zor':'Hard',
+  '🧪 Bu bir test sürümü: gerçek para alınmaz. Gerçek ödeme, oyun Google Play ve App Store\'a çıkınca açılacak.':'🧪 This is a test version: no real money is charged. Real payments will open when the game is on Google Play and the App Store.',
+  // Gezegenler
+  'Çimenler, köy ve hafif rüzgâr.':'Grass, a village and a light breeze.', 'İki güneşli çöl. Ani kum fırtınalarına dikkat!':'A desert with two suns. Watch out for sudden sandstorms!',
+  'Her yer buz! Ortalamazsan bloklar kayar.':"Ice everywhere! Blocks slide if you don't center them.", 'Lav gezegeni. Sıcak bloklar soğuyunca küçülür!':'A lava planet. Hot blocks shrink as they cool!',
+  'Düşük yerçekimi. Mantarlara konan bloklar zıplar!':'Low gravity. Blocks bounce off mushrooms!', 'Yerçekimi ara ara yön değiştirir, kule yana çekilir!':'Gravity flips now and then and pulls the tower sideways!',
+  'Son gezegen: her şey bir arada. Büyük final!':'The last planet: everything at once. The grand finale!',
+  // Haftalık kurallar
+  'Rüzgâr 3. kattan başlar ve daha serttir.':'Wind starts at floor 3 and is stronger.', 'Ağır bloklar çok daha sık gelir.':'Heavy blocks come much more often.',
+  'Kaygan buz bloklar 4. kattan itibaren sık gelir.':'Slippery ice blocks come often from floor 4.', 'Vinç %25 daha hızlı sallanır.':'The crane swings 25% faster.',
+  'Sadece 1 canın var, hata yok!':'You only have 1 life, no mistakes!', 'Bombalar 8. kattan itibaren sık gelir.':'Bombs come often from floor 8.',
+  // Mağaza / güçlendirme
+  'Sıradaki blok tam ortaya yapışır':'The next block sticks right to the center', '5 saniye rüzgâr durur':'Wind stops for 5 seconds',
+  '5 saniye bloğun düşeceği yeri gösterir':'Shows where the block will land for 5 seconds', 'Temel daha geniş olur':'The base gets wider',
+  'Vinç %8 daha yavaş sallanır':'The crane swings 8% slower', 'Oyuna +1 canla başla':'Start with +1 life',
+  // Başarımlar
+  'İlk bloğunu yerleştir':'Place your first block', 'Toplam 300 blok yerleştir':'Place 300 blocks in total', 'Toplam 2000 blok yerleştir':'Place 2000 blocks in total',
+  'İlk mükemmel koyuşunu yap':'Make your first perfect drop', 'Toplam 100 mükemmel koyuş':'100 perfect drops in total', 'Toplam 500 mükemmel koyuş':'500 perfect drops in total',
+  'Bir bombayı etkisiz hale getir':'Defuse a bomb', '25 bombayı etkisiz hale getir':'Defuse 25 bombs', 'İlk seviyeni geç':'Beat your first level',
+  'Toplam 30 yıldız topla':'Collect 30 stars in total', 'Roketle başka gezegene uç':'Fly to another planet by rocket', '10 güçlendirme kullan':'Use 10 power-ups',
+  '10 günlük görev tamamla':'Complete 10 daily quests', 'Haftalık meydan okumada 20. kat':'Floor 20 in the weekly challenge', '50 oyun oyna':'Play 50 games',
+  'Oyunlarda toplam 1000 jeton topla':'Collect 1000 coins in games', 'Tam İsabet':'Bullseye', 'Keskin Göz':'Sharp Eye', 'Lazer Göz':'Laser Eye',
+  'Usta Duvarcı':'Master Builder', 'Şehir Kurucu':'City Builder', 'İlk Kat':'First Floor', 'Kombo Ustası':'Combo Master', 'Durdurulamaz':'Unstoppable',
+  'Uzay Kulesi':'Space Tower', 'İlk Bomba':'First Bomb', 'Bomba İmha Uzmanı':'Bomb Squad', 'İlk Adım':'First Step', 'Yıldız Avcısı':'Star Hunter',
+  'Uzaya İlk Çıkış':'First Trip to Space', 'Güç Kullanıcısı':'Power User', 'Görev Adamı':'Quest Hero', 'Haftanın Yıldızı':'Star of the Week', 'Tutkun':'Devoted', 'Zengin':'Rich',
+};
+const PATTERNS = [
+  [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
+  [/^Sadece (\d+) blokla (\d+) kata çık$/, 'Reach $2 floors with only $1 blocks'], [/^(\d+) saniyede (\d+) kata çık$/, 'Reach $2 floors in $1 seconds'],
+  [/^🚀 (\d+) kata çık ve uzaya ulaş!$/, '🚀 Reach $1 floors and get to space!'], [/^Sonsuz Kule'de (\d+)\. kata çık$/, 'Reach floor $1 in Endless Tower'],
+  [/^(\d+) kata çık$/, 'Reach $1 floors'], [/^(\d+) mükemmel yerleştirme yap$/, 'Make $1 perfect drops'], [/^(\d+) mükemmel koyuş yap$/, 'Make $1 perfect drops'],
+  [/^x(\d+) mükemmel kombo yap$/, 'Make a x$1 perfect combo'], [/^(\d+) blok yerleştir$/, 'Place $1 blocks'], [/^(\d+) bombayı etkisiz hale getir$/, 'Defuse $1 bombs'],
+  [/^(\d+) güçlendirme kullan$/, 'Use $1 power-ups'], [/^(\d+) oyun oyna$/, 'Play $1 games'], [/^(\d+) seviye geç$/, 'Beat $1 levels'],
+  [/^Oyunlarda (\d+) jeton topla$/, 'Collect $1 coins in games'], [/^(\d+)\. gün ödülün hazır!$/, 'Your day $1 reward is ready!'],
+  [/^\+(\d+) jeton kazandın! Yarın tekrar gel\.$/, '+$1 coins earned! Come back tomorrow.'], [/^Bitmesine: (\d+) gün (\d+) saat$/, 'Ends in: $1d $2h'],
+  [/^Yeni görevler: (\d+) sa (\d+) dk$/, 'New quests in: $1h $2m'], [/^Haftalık en iyin: (\d+) kat$/, 'Weekly best: $1 floors'],
+  [/^Haftalık ödül · \+(\d+) jeton$/, 'Weekly reward · +$1 coins'], [/^Yeni bölge · \+(\d+) jeton$/, 'New zone · +$1 coins'],
+  [/^Mükemmel! x(\d+)$/, 'Perfect! x$1'], [/^Rüzgâr -%(\d+)$/, 'Wind -$1%'], [/^Seviye (\d+) tamamlandı!$/, 'Level $1 complete!'],
+  [/^Can kaybetmeden (\d+) mükemmel$/, '$1 perfects without losing a life'], [/^⚠️ (.+) GELİYOR!$/, '⚠️ $1 INCOMING!'],
+  [/^🔒 Bu gezegene gitmek için (.+)'nın roket seviyesini tamamla!$/, "🔒 Beat $1's rocket level to travel here!"],
+  [/^🚀 Yeni gezegen: (.+)!$/, '🚀 New planet: $1!'], [/^(.+)'a git$/, 'Go to $1'], [/^Hedef: (.+)$/, (m, g) => 'Goal: ' + tx(g)],
+  [/^(.+) günlük jeton$/, '$1 daily coins'], [/^(.+) Paketi$/, '$1 Bundle'],
+  [/(\d+)\. Hafta/, 'Week $1'], [/(\d+)\. KAT!/, 'FLOOR $1!'], [/(\d+)\. Gün/, 'Day $1'], [/(\d+)\. kat\b/, 'Floor $1'],
+  [/Seviye (\d+)/, 'Level $1'], [/Başarım: /, 'Achievement: '], [/Sende: /, 'Owned: '], [/· Roket!/, '· Rocket!'], [/(\d+) sn\b/, '$1 s'],
+  [/ · paketinde/, ' · in your bundle'], [/Uzay (\d+)\. katta/, 'Space at floor $1'],
+];
+// Parça çeviriler: uzundan kısaya, kelime sınırlarına dikkat edilerek uygulanır
+const PHRASES = Object.entries({
+  'Haftalık Meydan Okuma':'Weekly Challenge', 'Günlük Görevler':'Daily Quests', 'Günlük Ödül':'Daily Reward', 'Sonsuz Kule':'Endless Tower',
+  'Bonus sandık':'Bonus chest', 'Başarımlar':'Achievements', 'Seviyeler':'Levels', 'Görevler':'Quests', 'Mağaza':'Shop', 'Ödül':'Reward',
+  'Müzik: Açık':'Music: On', 'Müzik: Kapalı':'Music: Off', 'Gökyüzü':'Sky', 'Bloklar':'Blocks', 'Güç':'Power',
+  'Rüzgâr Dur':'Stop Wind', 'Rüzgârı Durdur':'Stop the Wind', 'RÜZGÂR DURDU':'WIND STOPPED', 'Yardım Çizgisi':'Guide Line', 'Yapıştırıcı':'Glue',
+  'Geniş Temel':'Wide Base', 'Yavaş Vinç':'Slow Crane', 'Ekstra Can':'Extra Life', 'Bulutların Üstü':'Above the Clouds', 'Uzay':'Space', 'Yer':'Ground',
+  'Yeşilova':'Greenvale', 'Kızıl Kum':'Red Sands', 'Buzul':'Glacier', 'Ateş Taşı':'Firestone', 'Mantarya':'Mushroomia', 'Halka Dünya':'Ring World', 'Kristal Çekirdek':'Crystal Core',
+  'KUM FIRTINASI':'SANDSTORM', 'KAR FIRTINASI':'SNOWSTORM', 'KRİSTAL FIRTINASI':'CRYSTAL STORM', 'FIRTINA':'STORM', 'Yerçekimi':'Gravity',
+  'Fırtına Haftası':'Storm Week', 'Ağır Hafta':'Heavy Week', 'Buz Haftası':'Ice Week', 'Hızlı Vinç':'Fast Crane', 'Tek Can':'One Life', 'Bomba Haftası':'Bomb Week',
+  'Klasik':'Classic', 'Tahta':'Wood', 'Şeker':'Candy', 'Buz':'Ice', 'Elmas':'Diamond', 'Taş':'Stone', 'Kristal':'Crystal', 'Altın':'Gold',
+  'Gündüz':'Day', 'Gün Batımı':'Sunset', 'Pamuk Şeker':'Cotton Candy', 'Gece':'Night', 'Kuzey Işıkları':'Northern Lights', 'Yağmurlu':'Rainy', 'Deniz Altı':'Under the Sea',
+  'Jeton Kesesi':'Coin Pouch', 'Jeton Kasası':'Coin Safe', 'Jeton Arabası':'Coin Cart', 'Hazine Sandığı':'Treasure Chest', 'Reklamsız':'Ad-free',
+  'Her gün':'Every day', 'Bütün premium görünümler':'All premium skins', 'gökyüzü':'sky', 'ay':'month',
+  'GENİŞ':'WIDE', 'KÜÇÜK':'SMALL', 'AĞIR':'HEAVY', 'KAYGAN':'SLIPPERY', 'BALON':'BALLOON', 'SICAK':'HOT',
+  'YENİ: Küçük blok!':'NEW: Small block!', 'YENİ: Ağır blok, ortada tut!':'NEW: Heavy block, keep it centered!', 'YENİ: Balon, rüzgârı azaltır!':'NEW: Balloon, reduces wind!',
+  'YENİ: Kaygan, ortala yoksa kayar!':"NEW: Slippery, center it or it slides!", 'YENİ: Bomba, süre bitmeden bırak!':'NEW: Bomb, drop it before time runs out!',
+  'YENİ: Sıcak blok, soğuyunca küçülür!':'NEW: Hot block, shrinks as it cools!', 'YENİ: Mantar, üstüne konan zıplar!':'NEW: Mushroom, blocks bounce off it!',
+  'Jeton':'Coins', 'jeton':'coins', 'En iyi':'Best', 'Mükemmel':'Perfect', 'Dayan':'Survive', 'Uzaya':'To space', 'kat':'floors', 'blok':'blocks',
+  'Premium':'Premium', 'Açık':'On', 'Kapalı':'Off', 'Müzik':'Music',
+}).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [new RegExp(`(^|[^\\p{L}])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'gu'), (m, pre) => pre + v]);
+const txCache = new Map();
+function tx(s){
+  if (LANG !== 'en' || typeof s !== 'string' || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(s)) return s;
+  const hit = txCache.get(s); if (hit !== undefined) return hit;
+  const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
+  let r = EXACT[core];
+  if (r === undefined){
+    r = core;
+    for (const [re, rep] of PATTERNS) if (re.test(r)){ r = r.replace(re, rep); if (re.source.startsWith('^')) break; }
+    for (const [re, rep] of PHRASES) r = r.replace(re, rep);
+    if (/[çğıöşüÇĞİÖŞÜ]/.test(r) && core.includes(' · ')) r = core.split(' · ').map(tx).join(' · ');   // parça parça dene
+  }
+  r = lead + r + trail;
+  if (txCache.size > 4000) txCache.clear();
+  txCache.set(s, r); return r;
+}
+if (LANG === 'en'){
+  // Tuval yazıları
+  for (const fn of ['fillText', 'strokeText']){
+    const orig = CanvasRenderingContext2D.prototype[fn];
+    CanvasRenderingContext2D.prototype[fn] = function(t, ...a){ return orig.call(this, tx(String(t)), ...a); };
+  }
+  // Sayfa yazıları: hem ilk açılışta hem sonradan eklenenler
+  const doNode = n => { if (n.nodeType === 3){ if (n.__en !== n.data){ n.data = tx(n.data); n.__en = n.data; } } else if (n.childNodes && n.nodeName !== 'SCRIPT' && n.nodeName !== 'STYLE') n.childNodes.forEach(doNode); };
+  doNode(document.body);
+  new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') doNode(m.target); else m.addedNodes.forEach(doNode); }))
+    .observe(document.body, {childList:true, subtree:true, characterData:true});
+  document.title = tx(document.title); document.documentElement.lang = 'en';
+}
+
 if (!save.tut && (save.best > 0 || Object.keys(save.lv).length)) save.tut = true;   // eski oyunculara eğitim gösterme
 
 const UPG = [
@@ -1889,6 +2020,7 @@ function show(id){
   $('pw').classList.toggle('hidden', id !== null || !!(G && G.wk));
   if (id === null) updatePw();
   $('bMusic').textContent = '🎵 Müzik: ' + (save.music ? 'Açık' : 'Kapalı');
+  $('bLang').textContent = LANG === 'en' ? '🌐 Türkçe' : '🌐 English';
   if (id === 'menu'){
     $('mBest').textContent = save.best; $('mCoins').textContent = save.coins;
     $('dailyBadge').classList.toggle('hidden', !dailyInfo().canClaim);
@@ -1999,6 +2131,7 @@ tapBtn('wkStart', startWeekly);
 tapBtn('wkBack', () => show('menu'));
 tapBtn('qBack', () => show('menu'));
 $('qChest').addEventListener('click', () => { initAudio(); openChest(); });
+tapBtn('bLang', () => { save.lang = LANG === 'en' ? 'tr' : 'en'; persist(); location.reload(); });
 tapBtn('bMusic', () => { save.music = !save.music; persist(); show('menu'); });
 for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim']])
   $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); usePower(kind); });
