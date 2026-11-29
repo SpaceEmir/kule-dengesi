@@ -15,7 +15,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fi
 10. [x] İngilizce dil desteği
 11. [x] Bildirim ("Günlük ödülün hazır!")
 12. [x] Ödüllü reklamlar
-13. [ ] Yeni bloklar (Yapışkan blok: üstüne konan blok hep mükemmel olur, yapıştırıcı gibi)
+13. [x] Yeni bloklar (Yapışkan blok: üstüne konan blok hep mükemmel olur, yapıştırıcı gibi)
 14. [ ] Ayarlar ekranı: ses efekti ve müzik ayrı ayrı açma/kapama
 15. [ ] Zamana karşı modu
 16. [ ] Patron seviyeleri ve hayatta kalma modu

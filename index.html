@@ -346,7 +346,7 @@ const EXACT = {
   'Bildirimler açık':'Notifications on', 'Günlük ödülün hazır olunca haber vereceğiz':"We'll let you know when your daily reward is ready",
   'Günlük ödülün hazır! 🎁':'Your daily reward is ready! 🎁', '🔔 Bildirim: Açık':'🔔 Notifications: On', '🔕 Bildirim: Kapalı':'🔕 Notifications: Off',
   '📺 Reklam (test)':'📺 Ad (test)', 'Burada gerçek oyunda':'In the real game,', 'kısa bir reklam videosu oynayacak':'a short ad video will play here',
-  '🎁 Ödülü al':'🎁 Get reward', 'Kapat (ödül yok)':'Close (no reward)', '(Kısa bir reklam izleyerek)':'(By watching a short ad)', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
+  '🎁 Ödülü al':'🎁 Get reward', 'Kapat (ödül yok)':'Close (no reward)', '(Kısa bir reklam izleyerek)':'(By watching a short ad)', 'Cam kırıldı!':'The glass broke!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
   [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
@@ -382,6 +382,10 @@ const PHRASES = Object.entries({
   'Gündüz':'Day', 'Gün Batımı':'Sunset', 'Pamuk Şeker':'Cotton Candy', 'Gece':'Night', 'Kuzey Işıkları':'Northern Lights', 'Yağmurlu':'Rainy', 'Deniz Altı':'Under the Sea',
   'Jeton Kesesi':'Coin Pouch', 'Jeton Kasası':'Coin Safe', 'Jeton Arabası':'Coin Cart', 'Hazine Sandığı':'Treasure Chest', 'Reklamsız':'Ad-free',
   'Her gün':'Every day', 'Bütün premium görünümler':'All premium skins', 'gökyüzü':'sky', 'ay':'month',
+  'YAPIŞKAN':'STICKY', 'MIKNATIS':'MAGNET', 'CAM':'GLASS', 'YAY':'SPRING',
+  'YENİ: Yapışkan, üstüne konan tam ortaya yapışır!':'NEW: Sticky, blocks stick to its center!', 'YENİ: Mıknatıs, düşen bloğu çeker!':'NEW: Magnet, pulls the falling block!',
+  'YENİ: Cam, üstüne ağır blok koyma!':"NEW: Glass, don't put heavy blocks on it!", 'YENİ: Yay, üstüne konan yana zıplar!':'NEW: Spring, blocks bounce sideways off it!',
+  'YENİ: Hayalet blok, iyi bak!':'NEW: Ghost block, look closely!',
   'GENİŞ':'WIDE', 'KÜÇÜK':'SMALL', 'AĞIR':'HEAVY', 'KAYGAN':'SLIPPERY', 'BALON':'BALLOON', 'SICAK':'HOT',
   'YENİ: Küçük blok!':'NEW: Small block!', 'YENİ: Ağır blok, ortada tut!':'NEW: Heavy block, keep it centered!', 'YENİ: Balon, rüzgârı azaltır!':'NEW: Balloon, reduces wind!',
   'YENİ: Kaygan, ortala yoksa kayar!':"NEW: Slippery, center it or it slides!", 'YENİ: Bomba, süre bitmeden bırak!':'NEW: Bomb, drop it before time runs out!',
@@ -551,7 +555,7 @@ const LEVELS = [
   {g:'height',  n:40, wind:.8, gust:.7, tilt:.5, pool:[...HARD, 'ice', 'hot', 'mush', 'bomb'], p3:12},
   {g:'rocket',  n:60, wind:.9, gust:.8, tilt:.6, pool:[...HARD, 'ice', 'hot', 'mush', 'balloon', 'bomb'], p3:15},
 ];
-const WEIGHTS = {normal:40, wide:22, small:16, heavy:12, balloon:9, bomb:8, ice:9, hot:14, mush:12};
+const WEIGHTS = {normal:40, wide:22, small:16, heavy:12, balloon:9, bomb:8, ice:9, hot:14, mush:12, sticky:8, magnet:8, glass:9, spring:8, ghost:8};
 const planetOf = i => Math.floor(i / 10);
 const planetUnlocked = p => p === 0 || (save.lv[p*10 - 1] || 0) > 0;
 const levelUnlocked = i => planetUnlocked(planetOf(i)) && (i % 10 === 0 || (save.lv[i - 1] || 0) > 0);
@@ -584,6 +588,11 @@ const TYPES = {
   hot:     {w:92, h:28, m:1.2, c:'#ff6a2b', label:'SICAK'},    // konduktan sonra soğur ve küçülür
   rock:    {w:92, h:28, m:1.2, c:'#5b4a47', label:''},         // soğumuş sıcak blok
   mush:    {w:96, h:26, m:.9,  c:'#e0484f', label:''},         // üstüne konan blok bir kez zıplar
+  sticky:  {w:92, h:28, m:1,   c:'#9b5de5', label:'YAPIŞKAN'}, // üstüne konan blok tam ortaya yapışır
+  magnet:  {w:86, h:28, m:1.4, c:'#e63946', label:'MIKNATIS'}, // düşen bloğu kendine çeker
+  glass:   {w:92, h:24, m:.8,  c:'#a8dadc', label:'CAM'},      // üstüne ağır blok konursa kırılır
+  spring:  {w:90, h:26, m:1,   c:'#06d6a0', label:'YAY'},      // üstüne konan blok yana doğru zıplar
+  ghost:   {w:90, h:28, m:1,   c:'#cdb4db', label:''},         // sallanırken neredeyse görünmez
 };
 // Yeni bir blok türü ilk kez gelince gösterilen ipucu
 const INTRO = {
@@ -591,6 +600,8 @@ const INTRO = {
   balloon:'YENİ: Balon, rüzgârı azaltır!', ice:'YENİ: Kaygan, ortala yoksa kayar!',
   bomb:'YENİ: Bomba, süre bitmeden bırak!',
   hot:'YENİ: Sıcak blok, soğuyunca küçülür!', mush:'YENİ: Mantar, üstüne konan zıplar!',
+  sticky:'YENİ: Yapışkan, üstüne konan tam ortaya yapışır!', magnet:'YENİ: Mıknatıs, düşen bloğu çeker!',
+  glass:'YENİ: Cam, üstüne ağır blok koyma!', spring:'YENİ: Yay, üstüne konan yana zıplar!', ghost:'YENİ: Hayalet blok, iyi bak!',
 };
 // ---------- Görünümler (skin) ----------
 // price: jetonla fiyat. premium: gerçek parayla satılacak ürün (şimdilik test modunda ücretsiz açılır).
@@ -634,6 +645,11 @@ function pickType(n){
   if (n >= 10) pool.push(['balloon', 8]);
   if (n >= 12) pool.push(['ice', 9]);
   if (n >= 15) pool.push(['bomb', 8]);
+  if (n >= 7)  pool.push(['sticky', 6]);
+  if (n >= 9)  pool.push(['magnet', 6]);
+  if (n >= 14) pool.push(['glass', 7]);
+  if (n >= 17) pool.push(['spring', 6]);
+  if (n >= 20) pool.push(['ghost', 6]);
   if (G && G.wk && G.wk.mod.pool) G.wk.mod.pool(pool, n);
   let r = rand() * pool.reduce((s, p) => s + p[1], 0);
   for (const [t, wgt] of pool){ if ((r -= wgt) < 0) return t; }
@@ -771,7 +787,21 @@ function burst(x, y, c, n=12){
 function land(){
   const c = G.cur, top = topBlock();
   if (G.glue){ c.x = top.x; G.glue = false; updatePw(); }   // yapıştırıcı: tam ortaya yapışır
+  const over = Math.abs(c.x - top.x) < (c.w + top.w)/2 - 6;
+  if (top.type === 'glass' && over && c.m >= 2){   // cam kırılır, blok aşağı düşmeye devam eder
+    G.blocks.pop(); G.score = Math.max(0, G.score - 1); G.hearts--; G.combo = 0; G.shake = 10;
+    burst(top.x, top.y + top.h/2, '#e6fbff', 22); addText('Cam kırıldı!', W/2, top.y + 60, '#bff3ff');
+    beep(1400, .08, 'square', .1, -900); setTimeout(() => beep(900, .12, 'square', .08, -600), 60); vib([30, 20, 30]);
+    if (G.hearts <= 0){ G.cur = null; gameOver('Cam kırıldı!'); }
+    return;
+  }
+  if (top.type === 'sticky' && over) c.x = top.x;   // yapışkan: tam ortaya
   const dx = c.x - top.x;
+  if (top.type === 'spring' && !c.bounced && Math.abs(dx) < (c.w + top.w)/2 - 6){   // yay: yana doğru zıplatır
+    c.bounced = true; c.y = topY() + 1; c.vy = 560; c.vx = (Math.random() < .5 ? -1 : 1) * (35 + Math.random()*30);   // Math.random: haftalık blok sırasını bozmasın
+    beep(500, .15, 'triangle', .12, 600); vib(15); burst(c.x, c.y, '#9ff5d8', 8);
+    return;
+  }
   if (top.type === 'mush' && !c.bounced && Math.abs(dx) < (c.w + top.w)/2 - 6){   // mantar: bir kez zıplat
     c.bounced = true; c.y = topY() + 1; c.vy = 520 * (G.P && G.P.lowG ? .75 : 1); c.vx = G.wind*45;
     top.squash = 1; beep(330, .18, 'sine', .14, 400); vib(15); burst(c.x, c.y, '#ffd0d6', 8);
@@ -1146,7 +1176,11 @@ function update(dt){
           if (c.timer <= 0) explode();
         }
       }
-      else { c.vy -= 2000*dt*(G.P && G.P.lowG ? .45 : 1); c.y += c.vy*dt; c.x += (c.vx || 0)*dt; if (c.y <= topY() && c.vy < 0) land(); }
+      else {
+        c.vy -= 2000*dt*(G.P && G.P.lowG ? .45 : 1); c.y += c.vy*dt; c.x += (c.vx || 0)*dt;
+        const tb = topBlock(); if (tb.type === 'magnet') c.x += (tb.x - c.x)*Math.min(1, dt*4);   // mıknatıs çeker
+        if (c.y <= topY() && c.vy < 0) land();
+      }
     }
     // Kaygan blokların kayması
     for (let i = 1; i < G.blocks.length && G.state === 'play'; i++){
@@ -1203,7 +1237,7 @@ function paintBlock(c, w, h, type, label, skinId){
     g.addColorStop(0, shade(col, .5)); g.addColorStop(.45, col); g.addColorStop(1, shade(col, P === 'diamond' ? -.15 : -.3));
     c.fillStyle = g;
   } else c.fillStyle = P === 'neon' ? '#141a2e' : col;
-  c.globalAlpha = P === 'ice' ? .85 : P === 'crystal' ? .9 : 1;
+  c.globalAlpha = type === 'glass' ? .6 : P === 'ice' ? .85 : P === 'crystal' ? .9 : 1;
   rr(-w/2, -h/2, w, h, 6, c); c.fill(); c.globalAlpha = 1;
 
   // Desen
@@ -1265,6 +1299,22 @@ function paintBlock(c, w, h, type, label, skinId){
     c.fillStyle = shade(col, .3); c.globalAlpha = P === 'gold' ? .5 : 1;
     rr(-w/2 + 3, -h/2 + 3, w - 6, 6, 3, c); c.fill(); c.globalAlpha = 1;
     c.fillStyle = shade(col, -.18); c.fillRect(-w/2 + 4, h/2 - 6, w - 8, 3);
+  }
+  if (type === 'magnet'){   // mıknatıs uçları
+    c.fillStyle = '#e8eef5'; c.fillRect(-w/2 + 4, -h/2 + 4, 10, h - 8); c.fillRect(w/2 - 14, -h/2 + 4, 10, h - 8);
+  }
+  if (type === 'spring'){   // yay kıvrımları
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.beginPath();
+    for (let x = -w/2 + 8; x <= w/2 - 8; x += 8){ c.moveTo(x, -h/2 + 3); c.lineTo(x + 4, h/2 - 3); }
+    c.stroke();
+  }
+  if (type === 'glass'){   // cam parlaması
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-w*.3, h/2 - 3); c.lineTo(-w*.15, -h/2 + 3); c.moveTo(-w*.2, h/2 - 3); c.lineTo(-w*.05, -h/2 + 3); c.stroke();
+  }
+  if (type === 'ghost'){   // hayalet yüzü
+    c.fillStyle = '#4a3a5a'; c.beginPath(); c.arc(-8, -2, 3, 0, 7); c.arc(8, -2, 3, 0, 7); c.fill();
+    c.beginPath(); c.ellipse(0, 6, 4, 2.5, 0, 0, 7); c.fill();
   }
   if (type === 'mush'){   // mantar benekleri
     c.fillStyle = 'rgba(255,255,255,.92)';
@@ -1511,7 +1561,8 @@ function render(){
         ctx.restore();
       }
     }
-    drawBlock(c);
+    if (c.type === 'ghost' && c.phase === 'swing'){ ctx.save(); ctx.globalAlpha = .06 + Math.max(0, Math.sin(G.t*2.3))*.14; drawBlock(c); ctx.restore(); }
+    else drawBlock(c);
     if (G.glue){   // yapıştırıcı aktifken bal damlaları
       ctx.save(); ctx.translate(c.x, sy(c.y + c.h/2));
       ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 3; rr(-c.w/2 - 2, -c.h/2 - 2, c.w + 4, c.h + 4, 7); ctx.stroke();
