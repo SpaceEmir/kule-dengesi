@@ -8,7 +8,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fi
 3. [x] Başarımlar ve rozetler
 4. [x] Mağazada gerçek para bölümü (aşağıdaki "Mağaza planı")
 5. [x] Kule yıkılırken ağır çekim
-6. [ ] Yeni güçlendirme: 5 saniye yardım çizgisi
+6. [x] Yeni güçlendirme: 5 saniye yardım çizgisi
 7. [ ] Yeni gezegenler
 8. [ ] Yeni blok görünümleri ve gökyüzleri (premium ₺24,99)
 9. [ ] İlk açılışta kısa eğitim

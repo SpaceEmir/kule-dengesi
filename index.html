@@ -48,6 +48,7 @@ small{opacity:.75}
 .shopnote{font-size:12px;opacity:.65;max-width:300px}
 .sechead{font-size:14px;font-weight:800;opacity:.8;margin-top:6px}
 #pw{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 12px;pointer-events:none}
+.pwl{display:flex;flex-direction:column-reverse;gap:10px;justify-content:flex-start}
 .pbtn{pointer-events:auto;position:relative;width:64px;height:64px;border-radius:18px;border:0;background:#ffffffe6;box-shadow:0 4px 0 #0005;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0;cursor:pointer}
 .pbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
 .pbtn small{font-size:9px;font-weight:800;color:#1b2a4a;margin-top:4px}
@@ -117,7 +118,10 @@ small{opacity:.75}
 <canvas id="c"></canvas>
 
 <div id="pw" class="hidden">
-  <button id="pGlue" class="pbtn">🍯<span id="cGlue" class="cnt">0</span><small>Yapıştırıcı</small></button>
+  <div class="pwl">
+    <button id="pGlue" class="pbtn">🍯<span id="cGlue" class="cnt">0</span><small>Yapıştırıcı</small></button>
+    <button id="pAim" class="pbtn">📏<span id="cAim" class="cnt">0</span><small>Yardım Çizgisi</small></button>
+  </div>
   <button id="pCalm" class="pbtn">🌬️<span id="cCalm" class="cnt">0</span><small>Rüzgâr Dur</small></button>
 </div>
 
@@ -274,7 +278,9 @@ const UPG = [
 const POWERS = {
   glue: {name:'🍯 Yapıştırıcı', desc:'Sıradaki blok tam ortaya yapışır', price:60},
   calm: {name:'🌬️ Rüzgârı Durdur', desc:'5 saniye rüzgâr durur', price:80},
+  aim:  {name:'📏 Yardım Çizgisi', desc:'5 saniye bloğun düşeceği yeri gösterir', price:50},
 };
+if (save.pw.aim == null){ save.pw.aim = 1; }   // eski kayıtlara 1 hediye
 // Bölgeler: kat sayısına göre. Seviyeler gelince bu yükseklikler ayarlanacak.
 const ZONES = [
   {at:0,  name:'Yer',              icon:'🌳', bonus:0},
@@ -447,7 +453,7 @@ function makeGame(state){
     cur:null, next:pickType(0), t:0, score:0, coins:0, combo:0,
     hearts:3 + save.heart, falling:[], parts:[], texts:[], camY:0,
     state, wind:0, danger:0, unstable:0, spawnT:0, shake:0, continued:false,
-    glue:false, calmT:0, adUsed:{glue:false, calm:false}, zone:0, banner:null,
+    glue:false, calmT:0, adUsed:{glue:false, calm:false, aim:false}, aimT:0, zone:0, banner:null,
     // Seviye modu alanları (Sonsuz Kule'de L ve P boş kalır)
     L:null, P:null, li:-1, perf:0, timeLeft:0, blocksLeft:0, startHearts:0,
     gustPhase:'idle', gustT:5, gustDir:1, rk:null, result:null,
@@ -622,22 +628,23 @@ function gameOver(msg){
 // ---------- Güçlendirmeler ----------
 function usePower(kind){
   if (G.state !== 'play') return;
-  if ((kind === 'glue' && G.glue) || (kind === 'calm' && G.calmT > 0)) return;   // zaten aktif
+  if ((kind === 'glue' && G.glue) || (kind === 'calm' && G.calmT > 0) || (kind === 'aim' && G.aimT > 0)) return;   // zaten aktif
   if (save.pw[kind] > 0){ save.pw[kind]--; persist(); }
   else if (!G.adUsed[kind]){
     // TODO: Gerçek uygulamada burada ödüllü reklam gösterilecek, bitince güçlendirme verilecek.
     G.adUsed[kind] = true;
   } else return;
   if (kind === 'glue'){ G.glue = true; addText('Yapıştırıcı hazır!', W/2, topY() + 60, '#ffb300', 20); }
+  else if (kind === 'aim'){ G.aimT = 5; addText('Yardım çizgisi: 5 sn', W/2, topY() + 60, '#d6f5ff', 20); }
   else { G.calmT = 5; addText('Rüzgâr durdu!', W/2, topY() + 60, '#bfe9ff', 20); }
   beep(700, .1, 'triangle'); setTimeout(() => beep(1050, .15, 'triangle'), 80); vib(20);
   qProg('power', 1);
   updatePw();
 }
 function updatePw(){
-  for (const [kind, id] of [['glue', 'Glue'], ['calm', 'Calm']]){
+  for (const [kind, id] of [['glue', 'Glue'], ['calm', 'Calm'], ['aim', 'Aim']]){
     const btn = $('p' + id), cnt = $('c' + id), n = save.pw[kind];
-    const active = kind === 'glue' ? G.glue : G.calmT > 0;
+    const active = kind === 'glue' ? G.glue : kind === 'aim' ? G.aimT > 0 : G.calmT > 0;
     const adOk = n === 0 && !G.adUsed[kind];
     cnt.textContent = n > 0 ? n : adOk ? '▶' : '0';
     btn.classList.toggle('ad', adOk);
@@ -865,6 +872,7 @@ function update(dt){
     if (G.gustPhase === 'blow') G.wind = G.gustDir * (ws + G.L.gust*.9);
   }
   if (G.calmT > 0){ G.calmT -= dt; G.wind = 0; if (G.calmT <= 0) updatePw(); }
+  if (G.aimT > 0 && G.state === 'play'){ G.aimT -= dt; if (G.aimT <= 0) updatePw(); }
   if (G.banner && (G.banner.t -= dt) <= 0) G.banner = null;
 
   // Kamera kuleyi (kalkışta roketi) takip eder
@@ -1158,6 +1166,14 @@ function render(){
       ctx.strokeStyle = ctx.fillStyle = dark ? '#c9d3f0' : '#2b3550'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(W/2, -10); ctx.lineTo(c.x, by - 10); ctx.stroke();
       ctx.fillRect(c.x - 8, by - 12, 16, 8);
+      if (G.aimT > 0){   // yardım çizgisi güçlendirmesi (son saniyede yavaşça kaybolur)
+        ctx.save(); ctx.globalAlpha = Math.min(1, G.aimT);
+        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(c.x, sy(c.y)); ctx.lineTo(c.x, sy(topY())); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(c.x - c.w/2, sy(topY()) - 2, c.w, 3);   // düşeceği yer
+        ctx.font = '800 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText(`📏 ${Math.ceil(G.aimT)}`, c.x, sy(topY()) - 10);
+        ctx.restore();
+      }
     }
     drawBlock(c);
     if (G.glue){   // yapıştırıcı aktifken bal damlaları
@@ -1747,7 +1763,7 @@ tapBtn('wkBack', () => show('menu'));
 tapBtn('qBack', () => show('menu'));
 $('qChest').addEventListener('click', () => { initAudio(); openChest(); });
 tapBtn('bMusic', () => { save.music = !save.music; persist(); show('menu'); });
-for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm']])
+for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim']])
   $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); usePower(kind); });
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); shopTab = t.dataset.tab; renderShop(); }));
 tapBtn('bDailyBack', () => show('menu'));
