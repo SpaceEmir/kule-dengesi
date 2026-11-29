@@ -428,8 +428,8 @@ const PATTERNS = [
   [/^Haftalık ödül · \+(\d+) jeton$/, 'Weekly reward · +$1 coins'], [/^Yeni bölge · \+(\d+) jeton$/, 'New zone · +$1 coins'],
   [/^Mükemmel! x(\d+)$/, 'Perfect! x$1'], [/^Rüzgâr -%(\d+)$/, 'Wind -$1%'], [/^Seviye (\d+) tamamlandı!$/, 'Level $1 complete!'],
   [/^Can kaybetmeden (\d+) mükemmel$/, '$1 perfects without losing a life'], [/^⚠️ (.+) GELİYOR!$/, '⚠️ $1 INCOMING!'],
-  [/^🔒 Bu gezegene gitmek için (.+)'nın roket seviyesini tamamla!$/, "🔒 Beat $1's rocket level to travel here!"],
-  [/^🚀 Yeni gezegen: (.+)!$/, '🚀 New planet: $1!'], [/^(.+)'a git$/, 'Go to $1'], [/^Hedef: (.+)$/, (m, g) => 'Goal: ' + tx(g)],
+  [/^🔒 Bu gezegene gitmek için (.+)'(?:nın|nin|un|ün|in|ın) roket seviyesini tamamla!$/, "🔒 Beat $1's rocket level to travel here!"],
+  [/^🚀 Yeni gezegen: (.+)!$/, '🚀 New planet: $1!'], [/^(.+)'(?:a|e|ya|ye|na|ne) git$/, 'Go to $1'], [/^Hedef: (.+)$/, (m, g) => 'Goal: ' + tx(g)],
   [/^(.+) günlük jeton$/, '$1 daily coins'], [/^(.+) Paketi$/, '$1 Bundle'],
   [/(\d+)\. Hafta/, 'Week $1'], [/(\d+)\. KAT!/, 'FLOOR $1!'], [/(\d+)\. Gün/, 'Day $1'], [/(\d+)\. kat\b/, 'Floor $1'],
   [/Seviye (\d+)/, 'Level $1'], [/Başarım: /, 'Achievement: '], [/Sende: /, 'Owned: '], [/· Roket!/, '· Rocket!'], [/(\d+) sn\b/, '$1 s'],
@@ -520,25 +520,25 @@ const CLOUD_SEA_Y = 600;     // bulut denizinin yüksekliği (~25 kat)
 // space: o gezegende uzayın kaçıncı katta başladığı (roket seviyesinin hedefi)
 const FLOOR_H = 27;          // ortalama blok yüksekliği (kat -> dünya yüksekliği)
 const PLANETS = [
-  {name:'Yeşilova', icon:'🌍', space:20, color:'#4fae6a', desc:'Çimenler, köy ve hafif rüzgâr.',
+  {name:'Yeşilova', to:'ya', of:'nın', icon:'🌍', space:20, color:'#4fae6a', desc:'Çimenler, köy ve hafif rüzgâr.',
    sky:{top:[90,169,230], bot:[200,232,255], top2:[10,14,40], bot2:[60,40,110], stars:0, cloud:.75},
    ground:['#3f8f5a', '#56b072']},
-  {name:'Kızıl Kum', icon:'🟠', space:30, color:'#e07a3c', desc:'İki güneşli çöl. Ani kum fırtınalarına dikkat!',
+  {name:'Kızıl Kum', to:'a', of:'un', icon:'🟠', space:30, color:'#e07a3c', desc:'İki güneşli çöl. Ani kum fırtınalarına dikkat!',
    sky:{top:[232,132,74], bot:[255,206,150], top2:[30,8,24], bot2:[110,36,40], stars:0, cloud:.35, suns:true},
    ground:['#c0703a', '#dd9455'], sand:true, gustTxt:'KUM FIRTINASI', music:3},
-  {name:'Buzul', icon:'🧊', space:35, color:'#8fd3f4', desc:'Her yer buz! Ortalamazsan bloklar kayar.',
+  {name:'Buzul', to:'a', of:'un', icon:'🧊', space:35, color:'#8fd3f4', desc:'Her yer buz! Ortalamazsan bloklar kayar.',
    sky:{top:[120,170,215], bot:[225,240,252], top2:[8,16,40], bot2:[40,70,120], stars:.1, cloud:.6},
    ground:['#cfe6f5', '#f4fbff'], slip:true, snow:true, gustTxt:'KAR FIRTINASI', streak:'235,245,255', music:1},
-  {name:'Ateş Taşı', icon:'🌋', space:40, color:'#ff5a2a', desc:'Lav gezegeni. Sıcak bloklar soğuyunca küçülür!',
+  {name:'Ateş Taşı', to:'na', of:'nın', icon:'🌋', space:40, color:'#ff5a2a', desc:'Lav gezegeni. Sıcak bloklar soğuyunca küçülür!',
    sky:{top:[60,18,22], bot:[200,70,30], top2:[10,4,8], bot2:[70,15,20], stars:.3, cloud:.1},
    ground:['#3a2422', '#ff6a2b'], embers:true, music:3},
-  {name:'Mantarya', icon:'🍄', space:45, color:'#c86bff', desc:'Düşük yerçekimi. Mantarlara konan bloklar zıplar!',
+  {name:'Mantarya', to:'ya', of:'nın', icon:'🍄', space:45, color:'#c86bff', desc:'Düşük yerçekimi. Mantarlara konan bloklar zıplar!',
    sky:{top:[90,60,150], bot:[150,220,170], top2:[20,10,40], bot2:[60,30,90], stars:.3, cloud:.4},
    ground:['#5a3d7a', '#8fd17a'], lowG:true, spores:true, music:0},
-  {name:'Halka Dünya', icon:'🪐', space:50, color:'#e8c07a', desc:'Yerçekimi ara ara yön değiştirir, kule yana çekilir!',
+  {name:'Halka Dünya', to:'ya', of:'nın', icon:'🪐', space:50, color:'#e8c07a', desc:'Yerçekimi ara ara yön değiştirir, kule yana çekilir!',
    sky:{top:[40,50,100], bot:[230,190,140], top2:[6,8,24], bot2:[50,40,80], stars:.4, cloud:.3, ring:true},
    ground:['#8a6a4a', '#c9a46a'], music:2},
-  {name:'Kristal Çekirdek', icon:'💎', space:60, color:'#9b7bff', desc:'Son gezegen: her şey bir arada. Büyük final!',
+  {name:'Kristal Çekirdek', to:'e', of:'in', icon:'💎', space:60, color:'#9b7bff', desc:'Son gezegen: her şey bir arada. Büyük final!',
    sky:{top:[30,10,60], bot:[120,80,200], top2:[4,0,12], bot2:[40,10,70], stars:.8, cloud:.1, crystals:true},
    ground:['#3b2a6a', '#b59bff'], gustTxt:'KRİSTAL FIRTINASI', streak:'200,180,255', music:2},
 ];
@@ -1079,7 +1079,7 @@ function showWin(){
   $('wInfo').innerHTML = `+${r.earned} jeton` + (r.old && r.stars > r.old ? '<br>Yeni yıldız rekoru!' : '')
     + (rocket && !nextP ? '<br>Yeni gezegenler yakında geliyor!' : '');
   const nb = $('wNext');
-  if (rocket){ nb.textContent = nextP ? `${nextP.icon} ${nextP.name}'a git` : ''; nb.classList.toggle('hidden', !nextP); }
+  if (rocket){ nb.textContent = nextP ? `${nextP.icon} ${nextP.name}'${nextP.to} git` : ''; nb.classList.toggle('hidden', !nextP); }
   else { nb.textContent = 'Sonraki seviye'; nb.classList.toggle('hidden', G.li + 1 >= LEVELS.length); }
   const spans = $('wStars').children;
   for (const s of spans) s.className = '';
@@ -1106,7 +1106,7 @@ function renderLevels(){
   const path = $('lvPath'); path.innerHTML = '';
   if (!open){
     const m = document.createElement('div'); m.className = 'lockmsg';
-    m.textContent = `🔒 Bu gezegene gitmek için ${PLANETS[p - 1].name}'nın roket seviyesini tamamla!`;
+    m.textContent = `🔒 Bu gezegene gitmek için ${PLANETS[p - 1].name}'${PLANETS[p - 1].of} roket seviyesini tamamla!`;
     path.appendChild(m);
   }
   let cur = null;
