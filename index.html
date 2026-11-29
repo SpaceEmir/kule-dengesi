@@ -63,6 +63,13 @@ small{opacity:.75}
 .wkgoal{background:#ffffff14;border-radius:12px;padding:8px 4px;font-size:13px;display:flex;flex-direction:column;gap:4px}
 .wkgoal span{color:#ffd54a;font-weight:800}
 .wkgoal.got{background:#5ec8a633}.wkgoal.got span{color:#5ec8a6}
+/* Premium mağaza */
+.tab{padding:8px 9px}
+.picon{font-size:30px;width:44px;text-align:center;flex:none}
+.subcard ul{margin:4px 0 0;padding-left:18px;font-size:13px;opacity:.85}
+.sub-starter{box-shadow:inset 0 0 0 2px #5ec8a699}
+.sub-pro{box-shadow:inset 0 0 0 2px #7fb5ff;background:#4d7cff26}
+.sub-master{box-shadow:inset 0 0 0 2px #f6c453;background:#f6c45326}
 /* Başarımlar */
 .achgrid{display:grid;grid-template-columns:repeat(2,150px);gap:10px}
 .ach{background:#ffffff14;border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px}
@@ -137,9 +144,10 @@ small{opacity:.75}
   <h2>Mağaza</h2>
   <div class="stats">Jeton: <b id="shopCoins">0</b></div>
   <div class="tabs">
-    <button class="tab" data-tab="upg">Güçlendirme</button>
+    <button class="tab" data-tab="upg">Güç</button>
     <button class="tab" data-tab="blocks">Bloklar</button>
     <button class="tab" data-tab="sky">Gökyüzü</button>
+    <button class="tab" data-tab="prem">💎 Premium</button>
   </div>
   <div id="shopList" style="display:flex;flex-direction:column;gap:10px"></div>
   <button id="bBack" class="btn">Geri</button>
@@ -156,6 +164,15 @@ small{opacity:.75}
 </div>
 
 <div id="toast"></div>
+
+<div id="buy" class="ui hidden">
+  <div class="sub">🧪 Test sürümü</div>
+  <h2 id="buyTitle"></h2>
+  <div id="buyPrice" class="score" style="font-size:40px"></div>
+  <p class="tip" style="margin-top:0">Gerçek oyunda burada Google Play / App Store ödeme ekranı açılacak.<br>Şimdi gerçek para alınmıyor, ürünü denemek için ücretsiz alabilirsin.</p>
+  <button id="buyOk" class="btn big">Ücretsiz dene</button>
+  <button id="buyNo" class="btn">Vazgeç</button>
+</div>
 
 <div id="achs" class="ui hidden scroll">
   <h2>🏅 Başarımlar</h2>
@@ -244,7 +261,7 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[]},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:''},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
 
@@ -351,6 +368,8 @@ const BLOCK_SKINS = {
   candy:  {name:'Şeker',  price:300, pattern:'candy', base:'#a0527a', colors:{normal:'#ff8fb8', wide:'#7fcff7', small:'#ffcf5c', heavy:'#b48cff'}},
   ice:    {name:'Buz',    price:400, pattern:'ice',   base:'#3d6f99', colors:{normal:'#9fe3ff', wide:'#c4f0ff', small:'#7fd0f5', heavy:'#5f9fd4'}},
   neon:   {name:'Neon',   price:600, pattern:'neon',  base:'#7a5cff', colors:{normal:'#39ff88', wide:'#38e1ff', small:'#ff4fd8', heavy:'#ffd23f'}},
+  diamond:{name:'Elmas',  premium:'₺24,99', pattern:'diamond', base:'#2f5f86', colors:{normal:'#b9f2ff', wide:'#9be7ff', small:'#d7f8ff', heavy:'#7fc8e8'}},
+  lego:   {name:'Lego',   premium:'₺24,99', pattern:'lego',  base:'#2e7d32', colors:{normal:'#e53935', wide:'#1e88e5', small:'#fdd835', heavy:'#43a047'}},
   gold:   {name:'Altın',  premium:'₺24,99', pattern:'gold', base:'#7a5a12', colors:{normal:'#f2c230', wide:'#e8b923', small:'#ffd65c', heavy:'#c99a1a'}},
 };
 const SKIES = {
@@ -358,9 +377,10 @@ const SKIES = {
   sunset:{name:'Gün Batımı',  price:200, top:[255,122,89],  bot:[255,210,140], top2:[30,15,50], bot2:[110,40,90],  stars:0,  cloud:.6},
   cotton:{name:'Pamuk Şeker', price:300, top:[255,170,215], bot:[180,225,255], top2:[90,60,140], bot2:[255,150,200], stars:.2, cloud:.9},
   night: {name:'Gece',        price:350, top:[12,18,48],    bot:[45,60,115],   top2:[5,6,20],   bot2:[30,20,70],   stars:1,  cloud:.25, moon:true},
+  aurora:{name:'Kuzey Işıkları', premium:'₺24,99', top:[6,22,40], bot:[18,60,80], top2:[2,6,18], bot2:[10,30,50], stars:.8, cloud:.15, aurora:true},
   space: {name:'Uzay',        price:800, top:[20,8,40],     bot:[70,20,90],    top2:[0,0,0],    bot2:[30,0,50],    stars:1,  cloud:.08, planet:true},
 };
-const curSkin = () => BLOCK_SKINS[save.blockSkin] || BLOCK_SKINS.classic;
+const curSkin = () => (ownsSkin('blocks', save.blockSkin) && BLOCK_SKINS[save.blockSkin]) || BLOCK_SKINS.classic;
 const skinColor = type => type === 'base' ? curSkin().base : (curSkin().colors[type] || TYPES[type].c);
 
 const rand = () => (G && G.rng) ? G.rng() : Math.random();   // haftalıkta herkes aynı sırayı görür
@@ -434,7 +454,7 @@ function makeGame(state){
     spaceY:SKY_TOP_Y + 200, cloudY:CLOUD_SEA_Y,
   };
 }
-const skyObj = () => G.P ? G.P.sky : (SKIES[save.sky] || SKIES.day);
+const skyObj = () => G.P ? G.P.sky : ((ownsSkin('sky', save.sky) && SKIES[save.sky]) || SKIES.day);
 const topBlock = () => G.blocks[G.blocks.length - 1];
 const topY = () => { const b = topBlock(); return b.y + b.h; };
 const hookOff = () => Math.max(120, Math.min(200, H*.55 - 150));
@@ -901,9 +921,9 @@ function paintBlock(c, w, h, type, label, skinId){
   const col = type === 'base' ? S.base : (S.colors[type] || TYPES[type].c);
   const P = S.pattern;
   c.fillStyle = 'rgba(0,0,0,.18)'; rr(-w/2 + 3, -h/2 + 4, w, h, 6, c); c.fill();
-  if (P === 'gold'){
-    const g = c.createLinearGradient(0, -h/2, 0, h/2);
-    g.addColorStop(0, shade(col, .5)); g.addColorStop(.45, col); g.addColorStop(1, shade(col, -.3));
+  if (P === 'gold' || P === 'diamond'){
+    const g = c.createLinearGradient(-w/2, -h/2, w/2, h/2);
+    g.addColorStop(0, shade(col, .5)); g.addColorStop(.45, col); g.addColorStop(1, shade(col, P === 'diamond' ? -.15 : -.3));
     c.fillStyle = g;
   } else c.fillStyle = P === 'neon' ? '#141a2e' : col;
   c.globalAlpha = P === 'ice' ? .85 : 1;
@@ -921,6 +941,13 @@ function paintBlock(c, w, h, type, label, skinId){
   } else if (P === 'ice'){
     c.fillStyle = 'rgba(255,255,255,.5)';
     for (const x of [-w*.3, w*.12]){ c.beginPath(); c.moveTo(x, h/2); c.lineTo(x + 6, h/2); c.lineTo(x + 6 + h*.6, -h/2); c.lineTo(x + h*.6, -h/2); c.fill(); }
+  } else if (P === 'diamond'){   // elmas yüzeyleri
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1;
+    for (let x = -w/2; x < w/2; x += 18){
+      c.beginPath(); c.moveTo(x, -h/2); c.lineTo(x + 9, 0); c.lineTo(x + 18, -h/2); c.moveTo(x + 9, 0); c.lineTo(x + 9, h/2); c.stroke();
+    }
+    c.fillStyle = 'rgba(255,255,255,.35)';
+    c.beginPath(); c.moveTo(-w/2, -h/2); c.lineTo(-w/2 + 9, 0); c.lineTo(-w/2 + 18, -h/2); c.fill();
   } else if (P === 'gold'){
     c.fillStyle = 'rgba(255,255,255,.9)';
     const sx = w*.28, sY = -h*.12;
@@ -929,6 +956,17 @@ function paintBlock(c, w, h, type, label, skinId){
   }
   c.restore();
 
+  if (P === 'lego' && type !== 'base'){   // üstteki yuvarlak çıkıntılar
+    for (let x = -w/2 + 9; x <= w/2 - 8; x += 14){
+      c.fillStyle = shade(col, -.15); c.fillRect(x - 4, -h/2 - 4, 8, 4);
+      c.fillStyle = shade(col, .25); c.beginPath(); c.ellipse(x, -h/2 - 4, 4, 1.6, 0, 0, 7); c.fill();
+    }
+  }
+  if (P === 'diamond'){   // parıltı
+    c.fillStyle = '#fff'; const sx = -w*.25, sY = -h*.15;
+    c.beginPath(); c.moveTo(sx, sY - 5); c.lineTo(sx + 1.3, sY - 1.3); c.lineTo(sx + 5, sY); c.lineTo(sx + 1.3, sY + 1.3);
+    c.lineTo(sx, sY + 5); c.lineTo(sx - 1.3, sY + 1.3); c.lineTo(sx - 5, sY); c.lineTo(sx - 1.3, sY - 1.3); c.fill();
+  }
   if (P === 'neon'){
     c.save(); c.shadowColor = col; c.shadowBlur = 10; c.strokeStyle = col; c.lineWidth = 2.5;
     rr(-w/2 + 1.5, -h/2 + 1.5, w - 3, h - 3, 5, c); c.stroke(); c.restore();
@@ -1001,6 +1039,25 @@ function paintSky(c, w, h, f, id){
       g2.addColorStop(0, col); g2.addColorStop(.45, col); g2.addColorStop(1, 'rgba(255,220,150,0)');
       c.fillStyle = g2; c.beginPath(); c.arc(w*sx, h*sY, r*k*2.2, 0, 7); c.fill();
     }
+    c.restore();
+  }
+  if (S.aurora){   // kuzey ışıkları: dalgalanan yeşil-mor perdeler
+    const tt = performance.now()/1000;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.max(0, 1 - f*1.2);
+    [['rgba(80,255,170,', .18, 0], ['rgba(120,200,255,', .3, 1.7], ['rgba(190,110,255,', .42, 3.1]].forEach(([col, yy, ph]) => {
+      const gg = c.createLinearGradient(0, h*(yy - .12), 0, h*(yy + .12));
+      gg.addColorStop(0, col + '0)'); gg.addColorStop(.5, col + '.6)'); gg.addColorStop(1, col + '0)');
+      c.fillStyle = gg; c.beginPath();
+      for (let x = 0; x <= w; x += 6*k){
+        const y = h*yy + Math.sin(x/(60*k) + tt*.6 + ph)*h*.05 + Math.sin(x/(23*k) - tt + ph)*h*.015;
+        if (x === 0) c.moveTo(x, y - h*.1); else c.lineTo(x, y - h*.1);
+      }
+      for (let x = w; x >= 0; x -= 6*k){
+        const y = h*yy + Math.sin(x/(60*k) + tt*.6 + ph)*h*.05 + Math.sin(x/(23*k) - tt + ph)*h*.015;
+        c.lineTo(x, y + h*.1);
+      }
+      c.closePath(); c.fill();
+    });
     c.restore();
   }
   if (S.moon){
@@ -1460,9 +1517,109 @@ function renderAch(){
   }
 }
 
+// ---------- Gerçek para mağazası ----------
+// Oyun telefon uygulaması olunca buy() içindeki TODO yerine Google Play / App Store ödemesi gelecek.
+// Şimdilik TEST modu: hiçbir zaman para alınmaz, ürün denemek için ücretsiz verilir.
+const TEST_PURCHASES = true;
+const COIN_PACKS = [
+  {id:'c100',  icon:'💰', name:'Jeton Kesesi',   coins:100,  price:'₺5,99'},
+  {id:'c200',  icon:'🔐', name:'Jeton Kasası',   coins:200,  price:'₺10,99'},
+  {id:'c500',  icon:'🛒', name:'Jeton Arabası',  coins:500,  price:'₺20,99'},
+  {id:'c1000', icon:'🎁', name:'Hazine Sandığı', coins:1000, price:'₺39,99'},
+];
+const SUBS = {
+  starter:{name:'Starter', icon:'🌱', price:'₺35 / ay',     perks:['500 jeton', 'Reklamsız'], coins:500},
+  pro:    {name:'Pro',     icon:'⭐', price:'₺159,99 / ay', perks:['Her gün 500 jeton', 'Reklamsız', 'Kuzey Işıkları gökyüzü'], daily:500, skins:[['sky', 'aurora']]},
+  master: {name:'Master',  icon:'👑', price:'₺319,99 / ay', perks:['Her gün 1000 jeton', 'Reklamsız', 'Bütün premium görünümler'], daily:1000, allPremium:true},
+};
+const subActive = () => save.sub && new Date(save.sub.until) > new Date() ? SUBS[save.sub.plan] : null;
+const noAds = () => save.noAds || !!subActive();
+function ownsSkin(kind, id){
+  const list = kind === 'blocks' ? save.ownedBlocks : save.ownedSky, def = (kind === 'blocks' ? BLOCK_SKINS : SKIES)[id];
+  if (!def) return false;
+  if (list.includes(id) || (!def.premium && def.price === 0)) return true;
+  const sb = subActive();
+  return !!(sb && def.premium && (sb.allPremium || (sb.skins || []).some(([k, i]) => k === kind && i === id)));
+}
+let pendingBuy = null;
+function buy(pid){
+  const p = productInfo(pid);
+  if (TEST_PURCHASES){
+    pendingBuy = pid;
+    $('buyTitle').textContent = `${p.icon} ${p.name}`;
+    $('buyPrice').textContent = p.price;
+    show('buy'); return;
+  }
+  // TODO: Gerçek uygulamada burada mağaza ödemesi açılacak; ödeme onaylanınca grant(pid) çağrılacak.
+}
+function productInfo(pid){
+  const [t, a, b] = pid.split(':');
+  if (t === 'coins'){ const c = COIN_PACKS.find(x => x.id === a); return {icon:c.icon, name:`${c.coins} Jeton`, price:c.price}; }
+  if (t === 'noads') return {icon:'🚫', name:'Reklamsız', price:'₺19,99 / ay'};
+  if (t === 'sub'){ const sb = SUBS[a]; return {icon:sb.icon, name:sb.name + ' Paketi', price:sb.price}; }
+  const def = (a === 'blocks' ? BLOCK_SKINS : SKIES)[b]; return {icon:'💎', name:def.name, price:def.premium};
+}
+function grant(pid){
+  const [t, a, b] = pid.split(':');
+  if (t === 'coins') save.coins += COIN_PACKS.find(x => x.id === a).coins;
+  if (t === 'noads') save.noAds = true;
+  if (t === 'sub'){
+    const until = new Date(); until.setDate(until.getDate() + 30);
+    save.sub = {plan:a, until:until.toISOString()};
+    if (SUBS[a].coins) save.coins += SUBS[a].coins;
+    save.subDay = '';
+  }
+  if (t === 'skin') (a === 'blocks' ? save.ownedBlocks : save.ownedSky).push(b);
+  persist();
+  [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .18, 'triangle', .12), k*100)); vib([30, 30, 60]);
+  toast(`${productInfo(pid).icon} ${productInfo(pid).name}`, 'Satın alındı!');
+  checkSubDaily();
+}
+function checkSubDaily(){   // Pro / Master: her gün jeton
+  const sb = subActive(), today = dateStr(new Date());
+  if (!sb || !sb.daily || save.subDay === today) return;
+  save.subDay = today; save.coins += sb.daily; persist();
+  toast(`${sb.icon} ${sb.name} günlük jeton`, `+${sb.daily} jeton`);
+}
+function renderPremium(el){
+  const head = t => { const h = document.createElement('div'); h.className = 'sechead'; h.textContent = t; el.appendChild(h); };
+  const row = (icon, title, sub, price, pid, done) => {
+    const d = document.createElement('div'); d.className = 'item';
+    d.innerHTML = `<div class="picon">${icon}</div><div class="info"><b>${title}</b>${sub ? `<br><small>${sub}</small>` : ''}</div>`;
+    const b = document.createElement('button'); b.className = 'btn small' + (done ? '' : ' gold');
+    b.textContent = done || price; b.disabled = !!done;
+    b.onclick = () => buy(pid);
+    d.appendChild(b); el.appendChild(d);
+  };
+  const sb = subActive();
+  head('Paketler (aylık)');
+  for (const k in SUBS){
+    const S = SUBS[k], d = document.createElement('div'); d.className = 'item subcard sub-' + k;
+    const mine = sb === S;
+    d.innerHTML = `<div class="info"><b>${S.icon} ${S.name}</b><ul>${S.perks.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+    const b = document.createElement('button'); b.className = 'btn small gold';
+    b.textContent = mine ? 'Aktif' : S.price; b.disabled = mine;
+    b.onclick = () => buy('sub:' + k);
+    d.appendChild(b); el.appendChild(d);
+  }
+  head('Jetonlar');
+  for (const c of COIN_PACKS) row(c.icon, `${c.coins} Jeton`, c.name, c.price, 'coins:' + c.id);
+  row('🚫', 'Reklamsız', 'Ödüllerini reklam izlemeden al', '₺19,99 / ay', 'noads', noAds() ? 'Aktif' : '');
+  head('Premium görünümler');
+  for (const [kind, id] of [['blocks', 'diamond'], ['blocks', 'lego'], ['blocks', 'gold'], ['sky', 'aurora']]){
+    const def = (kind === 'blocks' ? BLOCK_SKINS : SKIES)[id];
+    row(kind === 'blocks' ? '🧱' : '🌌', def.name, kind === 'blocks' ? 'Blok görünümü' : 'Gökyüzü', def.premium, `skin:${kind}:${id}`, ownsSkin(kind, id) ? 'Sende' : '');
+  }
+  if (TEST_PURCHASES){
+    const n = document.createElement('div'); n.className = 'shopnote';
+    n.textContent = '🧪 Bu bir test sürümü: gerçek para alınmaz. Gerçek ödeme, oyun Google Play ve App Store\'a çıkınca açılacak.';
+    el.appendChild(n);
+  }
+}
+
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && G.wk));
@@ -1476,6 +1633,7 @@ function show(id){
   if (id === 'quests') renderQuests();
   if (id === 'weekly') renderWeekly();
   if (id === 'achs') renderAch();
+  for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(İleride burada ödüllü reklam olacak)';
   if (id === 'shop') renderShop();
   if (id === 'daily') renderDaily();
 }
@@ -1486,7 +1644,7 @@ function previewCanvas(draw){
   const c = pc.getContext('2d'); c.scale(dpr, dpr); draw(c); return pc;
 }
 function skinItem(kind, id, def){
-  const owned = (kind === 'blocks' ? save.ownedBlocks : save.ownedSky).includes(id);
+  const owned = ownsSkin(kind, id);
   const selected = (kind === 'blocks' ? save.blockSkin : save.sky) === id;
   const d = document.createElement('div'); d.className = 'item';
   d.appendChild(previewCanvas(c => {
@@ -1499,7 +1657,8 @@ function skinItem(kind, id, def){
     } else paintSky(c, 72, 48, .1, id);
   }));
   const info = document.createElement('div'); info.className = 'info';
-  info.innerHTML = `<b>${def.name}</b>${def.premium ? '<br><span class="prem">💎 Premium</span>' : ''}`;
+  const viaSub = owned && def.premium && !(kind === 'blocks' ? save.ownedBlocks : save.ownedSky).includes(id);
+  info.innerHTML = `<b>${def.name}</b>${def.premium ? `<br><span class="prem">💎 Premium${viaSub ? ' · paketinde' : ''}</span>` : ''}`;
   d.appendChild(info);
   const b = document.createElement('button'); b.className = 'btn small';
   if (selected){ b.textContent = 'Seçili'; b.disabled = true; }
@@ -1507,9 +1666,9 @@ function skinItem(kind, id, def){
   else if (def.premium) b.textContent = def.premium;
   else { b.textContent = def.price + ' ●'; b.disabled = save.coins < def.price; }
   b.onclick = () => {
+    if (!owned && def.premium){ buy('skin:' + kind + ':' + id); return; }
     if (!owned){
-      // TODO: premium ürünlerde burada gerçek uygulama içi satın alma açılacak.
-      if (!def.premium) save.coins -= def.price;
+      save.coins -= def.price;
       (kind === 'blocks' ? save.ownedBlocks : save.ownedSky).push(id);
       beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 90); vib(30);
     } else beep(520, .06);
@@ -1522,16 +1681,12 @@ function skinItem(kind, id, def){
 function renderShop(){
   const el = $('shopList'); el.innerHTML = ''; $('shopCoins').textContent = save.coins;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === shopTab));
-  if (shopTab !== 'upg'){
+  if (shopTab === 'blocks' || shopTab === 'sky'){
     const list = shopTab === 'blocks' ? BLOCK_SKINS : SKIES;
     for (const id in list) el.appendChild(skinItem(shopTab, id, list[id]));
-    if (shopTab === 'blocks'){
-      const n = document.createElement('div'); n.className = 'shopnote';
-      n.textContent = '💎 Premium ürünler şimdilik test için ücretsiz açılıyor. Gerçek ödeme, oyun mağazaya çıkınca eklenecek.';
-      el.appendChild(n);
-    }
     return;
   }
+  if (shopTab === 'prem'){ renderPremium(el); return; }
   const h1 = document.createElement('div'); h1.className = 'sechead'; h1.textContent = 'Tek kullanımlık'; el.appendChild(h1);
   for (const k in POWERS){
     const p = POWERS[k], d = document.createElement('div'); d.className = 'item';
@@ -1573,6 +1728,8 @@ tapBtn('bDaily', () => show('daily'));
 tapBtn('bQuests', () => show('quests'));
 tapBtn('bWeekly', () => show('weekly'));
 tapBtn('bAch', () => show('achs'));
+tapBtn('buyOk', () => { const p = pendingBuy; pendingBuy = null; show('shop'); if (p) grant(p); renderShop(); });
+tapBtn('buyNo', () => { pendingBuy = null; show('shop'); });
 tapBtn('achBack', () => show('menu'));
 tapBtn('wkStart', startWeekly);
 tapBtn('wkBack', () => show('menu'));
@@ -1593,6 +1750,7 @@ cv.addEventListener('pointerdown', e => {
 
 // ---------- Döngü ----------
 makeGame('menu'); show(dailyInfo().canClaim ? 'daily' : 'menu');
+checkSubDaily();
 // Eski kayıtlardaki ilerlemeyi başarımlara aktar
 stat('stars', totalStars(), true);
 if (!save.st.rocket && LEVELS.some((L, i) => L.g === 'rocket' && save.lv[i])) stat('rocket', 1);
