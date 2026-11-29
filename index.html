@@ -63,6 +63,19 @@ small{opacity:.75}
 .wkgoal{background:#ffffff14;border-radius:12px;padding:8px 4px;font-size:13px;display:flex;flex-direction:column;gap:4px}
 .wkgoal span{color:#ffd54a;font-weight:800}
 .wkgoal.got{background:#5ec8a633}.wkgoal.got span{color:#5ec8a6}
+/* Başarımlar */
+.achgrid{display:grid;grid-template-columns:repeat(2,150px);gap:10px}
+.ach{background:#ffffff14;border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px}
+.ach .aicon{font-size:30px;filter:grayscale(1);opacity:.45}
+.ach small{font-size:11px;opacity:.7;min-height:28px}
+.ach .qbar{width:100%}
+.ach span{font-size:11px;opacity:.8}
+.ach.got{background:#f6c45326;box-shadow:inset 0 0 0 2px #f6c45399}
+.ach.got .aicon{filter:none;opacity:1}
+.ach .adone{color:#ffd54a;font-weight:800;opacity:1}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-140%);background:#1b2a4af2;color:#fff;border:2px solid #f6c453;border-radius:16px;padding:10px 18px;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:10;transition:transform .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none;box-shadow:0 6px 18px #0007;min-width:220px}
+#toast.on{transform:translate(-50%,0)}
+#toast span{color:#ffd54a;font-weight:800;font-size:14px}
 /* Günlük görevler */
 .quest b{display:block;font-size:15px;margin:2px 0 6px}
 .quest.got{opacity:.5}
@@ -108,7 +121,10 @@ small{opacity:.75}
   <button id="bLevels" class="btn big">🚀 Seviyeler</button>
   <button id="bPlay" class="btn">♾️ Sonsuz Kule</button>
   <button id="bWeekly" class="btn">🏁 Haftalık Meydan Okuma</button>
-  <button id="bShop" class="btn">Mağaza</button>
+  <div class="row">
+    <button id="bShop" class="btn">🛒 Mağaza</button>
+    <button id="bAch" class="btn">🏅 Başarımlar</button>
+  </div>
   <div class="row">
     <div class="btnwrap"><button id="bQuests" class="btn">📋 Görevler</button><span id="questBadge" class="badge hidden">!</span></div>
     <div class="btnwrap"><button id="bDaily" class="btn">🎁 Ödül</button><span id="dailyBadge" class="badge hidden">!</span></div>
@@ -137,6 +153,15 @@ small{opacity:.75}
   <div id="claimNote" class="note">(İleride burada ödüllü reklam olacak)</div>
   <button id="bClaim" class="btn big">Al</button>
   <button id="bDailyBack" class="btn">Kapat</button>
+</div>
+
+<div id="toast"></div>
+
+<div id="achs" class="ui hidden scroll">
+  <h2>🏅 Başarımlar</h2>
+  <div class="stats">Açılan: <b id="achCount"></b></div>
+  <div id="achGrid" class="achgrid"></div>
+  <button id="achBack" class="btn">Menü</button>
 </div>
 
 <div id="weekly" class="ui hidden">
@@ -219,7 +244,7 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[]},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
 
@@ -547,6 +572,7 @@ function gameOver(msg){
   const gained = G.coins; save.coins += gained; G.coins = 0; qProg('coins', gained);
   const record = !G.L && !G.wk && G.score > save.best; if (record) save.best = G.score;
   const wkRecord = G.wk && G.score > save.wk.best; if (wkRecord) save.wk.best = G.score;
+  if (G.wk) stat('wk', G.score, true);
   persist();
   setTimeout(() => {
     $('oMsg').textContent = msg;
@@ -659,6 +685,7 @@ function levelWin(){
   G.coins += bonus;
   G.result = {stars, old, earned:G.coins};
   qProg('level', 1); qProg('coins', G.coins);
+  stat('stars', totalStars(), true); if (L.g === 'rocket') stat('rocket', 1);
   save.coins += G.coins; G.coins = 0; persist();
   G.cur = null; $('pw').classList.add('hidden');
   if (L.g === 'rocket'){ G.state = 'rocket'; startRocket(); return; }
@@ -1265,6 +1292,7 @@ function ensureQuests(){
   persist();
 }
 function qProg(id, amt, isMax){
+  stat(id, amt, isMax || QUESTS[id].max);
   ensureQuests();
   let changed = false;
   for (const q of save.q.list){
@@ -1309,7 +1337,7 @@ function renderQuests(){
 }
 function claimQuest(i){
   const q = save.q.list[i]; if (!q || q.got || q.p < q.n) return;
-  q.got = true; save.coins += q.r; persist();
+  q.got = true; save.coins += q.r; persist(); stat('quest', 1);
   beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 100); vib(30);
   renderQuests();
 }
@@ -1373,9 +1401,68 @@ function renderWeekly(){
   $('wkTimer').textContent = `Bitmesine: ${d} gün ${h} saat`;
 }
 
+// ---------- Başarımlar ----------
+// İstatistikler (save.st) birikir; bir başarımın hedefine ulaşınca rozet açılır ve jeton verilir.
+const ACH = [
+  {id:'first',   icon:'🧱', name:'İlk Kat',           desc:'İlk bloğunu yerleştir',          k:'place',   n:1,    r:10},
+  {id:'place1',  icon:'🏗️', name:'Usta Duvarcı',      desc:'Toplam 300 blok yerleştir',      k:'place',   n:300,  r:40},
+  {id:'place2',  icon:'🏙️', name:'Şehir Kurucu',      desc:'Toplam 2000 blok yerleştir',     k:'place',   n:2000, r:150},
+  {id:'perf1',   icon:'🎯', name:'Tam İsabet',        desc:'İlk mükemmel koyuşunu yap',      k:'perfect', n:1,    r:10},
+  {id:'perf2',   icon:'👁️', name:'Keskin Göz',        desc:'Toplam 100 mükemmel koyuş',      k:'perfect', n:100,  r:50},
+  {id:'perf3',   icon:'🔭', name:'Lazer Göz',         desc:'Toplam 500 mükemmel koyuş',      k:'perfect', n:500,  r:150},
+  {id:'combo1',  icon:'🔥', name:'Kombo Ustası',      desc:'x5 mükemmel kombo yap',          k:'combo',   n:5,    r:40},
+  {id:'combo2',  icon:'⚡', name:'Durdurulamaz',      desc:'x10 mükemmel kombo yap',         k:'combo',   n:10,   r:100},
+  {id:'cloud',   icon:'☁️', name:'Bulutların Üstü',   desc:"Sonsuz Kule'de 25. kata çık",    k:'height',  n:25,   r:40},
+  {id:'space',   icon:'🌌', name:'Uzay Kulesi',       desc:"Sonsuz Kule'de 50. kata çık",    k:'height',  n:50,   r:120},
+  {id:'bomb1',   icon:'💣', name:'İlk Bomba',         desc:'Bir bombayı etkisiz hale getir', k:'bomb',    n:1,    r:15},
+  {id:'bomb2',   icon:'🧯', name:'Bomba İmha Uzmanı', desc:'25 bombayı etkisiz hale getir',  k:'bomb',    n:25,   r:80},
+  {id:'lvl1',    icon:'🚩', name:'İlk Adım',          desc:'İlk seviyeni geç',               k:'level',   n:1,    r:10},
+  {id:'stars',   icon:'⭐', name:'Yıldız Avcısı',     desc:'Toplam 30 yıldız topla',         k:'stars',   n:30,   r:100},
+  {id:'rocket',  icon:'🚀', name:'Uzaya İlk Çıkış',   desc:'Roketle başka gezegene uç',      k:'rocket',  n:1,    r:100},
+  {id:'power',   icon:'🍯', name:'Güç Kullanıcısı',   desc:'10 güçlendirme kullan',          k:'power',   n:10,   r:30},
+  {id:'quest',   icon:'📋', name:'Görev Adamı',       desc:'10 günlük görev tamamla',        k:'quest',   n:10,   r:60},
+  {id:'week',    icon:'🏁', name:'Haftanın Yıldızı',  desc:'Haftalık meydan okumada 20. kat', k:'wk',     n:20,   r:60},
+  {id:'games',   icon:'🎮', name:'Tutkun',            desc:'50 oyun oyna',                   k:'games',   n:50,   r:60},
+  {id:'rich',    icon:'💰', name:'Zengin',            desc:'Oyunlarda toplam 1000 jeton topla', k:'coins', n:1000, r:80},
+];
+function stat(k, amt, isMax){
+  const st = save.st;
+  st[k] = isMax ? Math.max(st[k] || 0, amt) : (st[k] || 0) + amt;
+  for (const a of ACH){
+    if (a.k !== k || save.ach.includes(a.id) || st[k] < a.n) continue;
+    save.ach.push(a.id); save.coins += a.r;
+    toast(`${a.icon} Başarım: ${a.name}`, `+${a.r} jeton`);
+  }
+  persist();
+}
+const toastQ = [];
+function toast(title, sub){
+  toastQ.push({title, sub});
+  if (toastQ.length === 1) nextToast();
+}
+function nextToast(){
+  const t = toastQ[0]; if (!t) return;
+  const el = $('toast');
+  el.innerHTML = `<b>${t.title}</b><span>${t.sub}</span>`;
+  el.classList.add('on');
+  [880, 1175, 1568].forEach((f, k) => setTimeout(() => beep(f, .15, 'triangle', .1), k*90)); vib([20, 20, 40]);
+  setTimeout(() => { el.classList.remove('on'); setTimeout(() => { toastQ.shift(); nextToast(); }, 400); }, 2600);
+}
+function renderAch(){
+  const box = $('achGrid'); box.innerHTML = '';
+  $('achCount').textContent = `${save.ach.length} / ${ACH.length}`;
+  for (const a of ACH){
+    const got = save.ach.includes(a.id), v = Math.min(a.n, save.st[a.k] || 0), el = document.createElement('div');
+    el.className = 'ach' + (got ? ' got' : '');
+    el.innerHTML = `<div class="aicon">${a.icon}</div><b>${a.name}</b><small>${a.desc}</small>`
+      + (got ? '<span class="adone">✓ Açıldı</span>' : `<div class="qbar"><i style="width:${v/a.n*100}%"></i></div><span>${v}/${a.n} · ● ${a.r}</span>`);
+    box.appendChild(el);
+  }
+}
+
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && G.wk));
@@ -1388,6 +1475,7 @@ function show(id){
   }
   if (id === 'quests') renderQuests();
   if (id === 'weekly') renderWeekly();
+  if (id === 'achs') renderAch();
   if (id === 'shop') renderShop();
   if (id === 'daily') renderDaily();
 }
@@ -1484,6 +1572,8 @@ tapBtn('bCont', continueGame);
 tapBtn('bDaily', () => show('daily'));
 tapBtn('bQuests', () => show('quests'));
 tapBtn('bWeekly', () => show('weekly'));
+tapBtn('bAch', () => show('achs'));
+tapBtn('achBack', () => show('menu'));
 tapBtn('wkStart', startWeekly);
 tapBtn('wkBack', () => show('menu'));
 tapBtn('qBack', () => show('menu'));
@@ -1502,7 +1592,11 @@ cv.addEventListener('pointerdown', e => {
 });
 
 // ---------- Döngü ----------
-makeGame('menu'); show(dailyInfo().canClaim ? 'daily' : 'menu');   // ödül hazırsa açılışta göster
+makeGame('menu'); show(dailyInfo().canClaim ? 'daily' : 'menu');
+// Eski kayıtlardaki ilerlemeyi başarımlara aktar
+stat('stars', totalStars(), true);
+if (!save.st.rocket && LEVELS.some((L, i) => L.g === 'rocket' && save.lv[i])) stat('rocket', 1);
+if (save.best) stat('height', save.best, true);   // ödül hazırsa açılışta göster
 let last = performance.now();
 function loop(now){
   const dt = Math.min(.033, (now - last)/1000); last = now;

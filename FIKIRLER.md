@@ -5,7 +5,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fi
 ## 📌 Emir'in sırası (bu sırayla yapılacak)
 1. [x] Haftalık meydan okuma
 2. [ ] Sıralama tablosu
-3. [ ] Başarımlar ve rozetler
+3. [x] Başarımlar ve rozetler
 4. [ ] Mağazada gerçek para bölümü (aşağıdaki "Mağaza planı")
 5. [ ] Kule yıkılırken ağır çekim
 6. [ ] Yeni güçlendirme: 5 saniye yardım çizgisi
