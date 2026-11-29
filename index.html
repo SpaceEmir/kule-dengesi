@@ -90,7 +90,8 @@ small{opacity:.75}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-140%);background:#1b2a4af2;color:#fff;border:2px solid #f6c453;border-radius:16px;padding:10px 18px;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:10;transition:transform .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none;box-shadow:0 6px 18px #0007;min-width:220px}
 #toast.on{transform:translate(-50%,0)}
 #toast span{color:#ffd54a;font-weight:800;font-size:14px}
-/* Günlük görevler */
+/* Görevler */
+.qtab{position:relative}.qtab.dot::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff4d6d}
 .quest b{display:block;font-size:15px;margin:2px 0 6px}
 .quest.got{opacity:.5}
 .qdiff{font-size:11px;font-weight:800;opacity:.6;text-transform:uppercase;letter-spacing:1px}
@@ -235,7 +236,8 @@ small{opacity:.75}
 </div>
 
 <div id="quests" class="ui hidden scroll">
-  <h2>📋 Günlük Görevler</h2>
+  <h2>📋 Görevler</h2>
+  <div class="tabs"><button class="tab qtab" data-q="d">Günlük</button><button class="tab qtab" data-q="w">Haftalık</button></div>
   <div class="stats">Jeton: <b id="qCoins">0</b></div>
   <div id="qTimer" class="sub"></div>
   <div id="qList" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -302,7 +304,7 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
 // ---------- Dil (Türkçe / English) ----------
@@ -373,7 +375,8 @@ const EXACT = {
   '🎮 Modlar':'🎮 Modes', 'Modlar':'Modes', 'Zamana Karşı':'Time Attack', 'Hayatta Kalma':'Survival', '60 saniyede en yüksek kuleyi yap!':'Build the tallest tower in 60 seconds!',
   'Yer sürekli sallanıyor ve deprem güçleniyor. Ne kadar dayanabilirsin?':'The ground keeps shaking and the quakes get stronger. How long can you last?',
   '⚠️ DEPREM GELİYOR!':'⚠️ EARTHQUAKE INCOMING!', '🌋 DEPREM!':'🌋 EARTHQUAKE!', '👹 DEV RÜZGÂR GELİYOR!':'👹 GIANT WIND INCOMING!',
-  '👹 Dev rüzgâr':'👹 Giant wind', '👹 Deprem':'👹 Earthquake', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
+  '👹 Dev rüzgâr':'👹 Giant wind', '👹 Deprem':'👹 Earthquake',
+  '📋 Görevler':'📋 Quests', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
   [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
@@ -384,7 +387,7 @@ const PATTERNS = [
   [/^(\d+) güçlendirme kullan$/, 'Use $1 power-ups'], [/^(\d+) oyun oyna$/, 'Play $1 games'], [/^(\d+) seviye geç$/, 'Beat $1 levels'],
   [/^Oyunlarda (\d+) jeton topla$/, 'Collect $1 coins in games'], [/^(\d+)\. gün ödülün hazır!$/, 'Your day $1 reward is ready!'],
   [/^\+(\d+) jeton kazandın! Yarın tekrar gel\.$/, '+$1 coins earned! Come back tomorrow.'], [/^Bitmesine: (\d+) gün (\d+) saat$/, 'Ends in: $1d $2h'],
-  [/^Yeni görevler: (\d+) sa (\d+) dk$/, 'New quests in: $1h $2m'], [/^Haftalık en iyin: (\d+) kat$/, 'Weekly best: $1 floors'],
+  [/^Yeni görevler: (\d+) sa (\d+) dk$/, 'New quests in: $1h $2m'], [/^Yeni haftalık görevler: (\d+) gün (\d+) saat$/, 'New weekly quests in: $1d $2h'], [/^Haftalık en iyin: (\d+) kat$/, 'Weekly best: $1 floors'],
   [/^Haftalık ödül · \+(\d+) jeton$/, 'Weekly reward · +$1 coins'], [/^Yeni bölge · \+(\d+) jeton$/, 'New zone · +$1 coins'],
   [/^Mükemmel! x(\d+)$/, 'Perfect! x$1'], [/^Rüzgâr -%(\d+)$/, 'Wind -$1%'], [/^Seviye (\d+) tamamlandı!$/, 'Level $1 complete!'],
   [/^Can kaybetmeden (\d+) mükemmel$/, '$1 perfects without losing a life'], [/^⚠️ (.+) GELİYOR!$/, '⚠️ $1 INCOMING!'],
@@ -1815,54 +1818,66 @@ function claimDaily(mult){
   $('dailyText').textContent = `+${amt} jeton kazandın! Yarın tekrar gel.`;
 }
 
-// ---------- Günlük görevler ----------
-// Her gün 3 görev: kolay, orta, zor. Hepsini toplayınca bonus sandık.
-// Görevler tarihe göre seçilir, yani o gün herkes aynı görevleri görür.
+// ---------- Günlük ve haftalık görevler ----------
+// Günlük: her gün 3 görev (kolay, orta, zor). Haftalık: her pazartesi 3 büyük görev, ödülleri daha yüksek.
+// Bir setin üç ödülünü de alınca o setin bonus sandığı açılır. Görevler tarihe göre seçilir: o gün/hafta herkes aynısını görür.
 const QUESTS = {
-  place:  {txt:n => `${n} blok yerleştir`,                 n:[25, 50, 90]},
-  perfect:{txt:n => `${n} mükemmel koyuş yap`,             n:[5, 12, 25]},
-  combo:  {txt:n => `x${n} mükemmel kombo yap`,            n:[2, 4, 6], max:true},
-  height: {txt:n => `Sonsuz Kule'de ${n}. kata çık`,       n:[12, 22, 35], max:true},
-  level:  {txt:n => `${n} seviye geç`,                     n:[1, 3, 5]},
-  bomb:   {txt:n => `${n} bombayı etkisiz hale getir`,     n:[1, 3, 5]},
-  power:  {txt:n => `${n} güçlendirme kullan`,             n:[1, 2, 3]},
-  games:  {txt:n => `${n} oyun oyna`,                      n:[3, 5, 8]},
-  coins:  {txt:n => `Oyunlarda ${n} jeton topla`,          n:[50, 120, 220]},
+  place:  {txt:n => `${n} blok yerleştir`,                 n:[25, 50, 90],    wn:[200, 400, 700]},
+  perfect:{txt:n => `${n} mükemmel koyuş yap`,             n:[5, 12, 25],     wn:[40, 90, 180]},
+  combo:  {txt:n => `x${n} mükemmel kombo yap`,            n:[2, 4, 6],       wn:[5, 7, 9], max:true},
+  height: {txt:n => `Sonsuz Kule'de ${n}. kata çık`,       n:[12, 22, 35],    wn:[25, 40, 55], max:true},
+  level:  {txt:n => `${n} seviye geç`,                     n:[1, 3, 5],       wn:[5, 10, 15]},
+  bomb:   {txt:n => `${n} bombayı etkisiz hale getir`,     n:[1, 3, 5],       wn:[5, 12, 25]},
+  power:  {txt:n => `${n} güçlendirme kullan`,             n:[1, 2, 3],       wn:[5, 10, 15]},
+  games:  {txt:n => `${n} oyun oyna`,                      n:[3, 5, 8],       wn:[15, 30, 50]},
+  coins:  {txt:n => `Oyunlarda ${n} jeton topla`,          n:[50, 120, 220],  wn:[400, 900, 1600]},
 };
-const Q_REWARD = [30, 50, 80], Q_CHEST = 100;
+const QSETS = {
+  d:{key:'q',  reward:[30, 50, 80],    chest:100, banner:'✅ GÖREV TAMAM!',          period:() => dateStr(new Date())},
+  w:{key:'wq', reward:[150, 250, 400], chest:500, banner:'🏆 HAFTALIK GÖREV TAMAM!', period:() => 'w' + weekInfo().id},
+};
+const Q_REWARD = QSETS.d.reward, Q_CHEST = QSETS.d.chest;
+let qTab = 'd';
 function ensureQuests(){
-  const today = dateStr(new Date());
-  if (save.q.date === today) return;
-  let seed = [...today].reduce((h, ch) => (h*31 + ch.charCodeAt(0)) >>> 0, 7);
-  const rnd = () => (seed = (seed*1103515245 + 12345) >>> 0) / 4294967296;
-  const ids = Object.keys(QUESTS);
-  for (let i = ids.length - 1; i > 0; i--){ const j = Math.floor(rnd()*(i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  save.q = {date:today, chest:false, list:ids.slice(0, 3).map((id, d) => ({id, n:QUESTS[id].n[d], r:Q_REWARD[d], p:0, got:false}))};
-  persist();
+  for (const k in QSETS){
+    const S = QSETS[k], id = S.period(), cur = save[S.key];
+    if (cur && cur.date === id) continue;
+    let seed = [...id].reduce((h, ch) => (h*31 + ch.charCodeAt(0)) >>> 0, 7);
+    const rnd = () => (seed = (seed*1103515245 + 12345) >>> 0) / 4294967296;
+    const ids = Object.keys(QUESTS);
+    for (let i = ids.length - 1; i > 0; i--){ const j = Math.floor(rnd()*(i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    save[S.key] = {date:id, chest:false, list:ids.slice(0, 3).map((qid, d) => ({id:qid, n:QUESTS[qid][k === 'd' ? 'n' : 'wn'][d], r:S.reward[d], p:0, got:false}))};
+    persist();
+  }
 }
 function qProg(id, amt, isMax){
   stat(id, amt, isMax || QUESTS[id].max);
   ensureQuests();
   let changed = false;
-  for (const q of save.q.list){
-    if (q.id !== id || q.p >= q.n) continue;
-    const before = q.p;
-    q.p = Math.min(q.n, isMax || QUESTS[id].max ? Math.max(q.p, amt) : q.p + amt);
-    if (q.p !== before) changed = true;
-    if (q.p >= q.n && G && G.state === 'play'){   // oyun içinde tamamlandı
-      G.banner = {txt:'✅ GÖREV TAMAM!', sub:QUESTS[id].txt(q.n), t:3};
-      [784, 988, 1175].forEach((f, k) => setTimeout(() => beep(f, .18, 'triangle', .12), k*100));
-      vib([20, 30, 20]);
+  for (const k in QSETS){
+    for (const q of save[QSETS[k].key].list){
+      if (q.id !== id || q.p >= q.n) continue;
+      const before = q.p;
+      q.p = Math.min(q.n, isMax || QUESTS[id].max ? Math.max(q.p, amt) : q.p + amt);
+      if (q.p !== before) changed = true;
+      if (q.p >= q.n && G && G.state === 'play'){   // oyun içinde tamamlandı
+        G.banner = {txt:QSETS[k].banner, sub:QUESTS[id].txt(q.n), t:3};
+        [784, 988, 1175].forEach((f, j) => setTimeout(() => beep(f, .18, 'triangle', .12), j*100));
+        vib([20, 30, 20]);
+      }
     }
   }
   if (changed) persist();
 }
-const questReady = () => { ensureQuests(); const L = save.q.list;
-  return L.some(q => q.p >= q.n && !q.got) || (!save.q.chest && L.every(q => q.got)); };
+const setReady = k => { const Q = save[QSETS[k].key]; return Q.list.some(q => q.p >= q.n && !q.got) || (!Q.chest && Q.list.every(q => q.got)); };
+const questReady = () => { ensureQuests(); return setReady('d') || setReady('w'); };
 function renderQuests(){
   ensureQuests();
+  const S = QSETS[qTab], Q = save[S.key];
+  document.querySelectorAll('.qtab').forEach(t => { t.classList.toggle('on', t.dataset.q === qTab);
+    t.classList.toggle('dot', t.dataset.q !== qTab && setReady(t.dataset.q)); });
   const box = $('qList'); box.innerHTML = '';
-  save.q.list.forEach((q, i) => {
+  Q.list.forEach((q, i) => {
     const done = q.p >= q.n, el = document.createElement('div');
     el.className = 'item quest' + (q.got ? ' got' : '');
     el.innerHTML = `<div class="info"><div class="qdiff">${['Kolay', 'Orta', 'Zor'][i]}</div><b>${QUESTS[q.id].txt(q.n)}</b>
@@ -1871,28 +1886,34 @@ function renderQuests(){
     b.className = 'btn small' + (done && !q.got ? ' gold' : '');
     b.textContent = q.got ? '✓' : `● ${q.r}`;
     b.disabled = !done || q.got;
-    b.onclick = () => { initAudio(); claimQuest(i); };
+    b.onclick = () => { initAudio(); claimQuest(qTab, i); };
     el.appendChild(b); box.appendChild(el);
   });
-  const all = save.q.list.every(q => q.got), cb = $('qChest');
-  cb.disabled = !all || save.q.chest;
-  cb.className = 'btn' + (all && !save.q.chest ? ' gold' : '');
-  cb.textContent = save.q.chest ? '🎁 Sandık açıldı ✓' : `🎁 Bonus sandık · ● ${Q_CHEST}`;
-  $('qChestNote').textContent = save.q.chest ? '' : 'Üç görevin ödülünü alınca açılır';
-  const now = new Date(), mid = new Date(now); mid.setHours(24, 0, 0, 0);
-  const m = Math.ceil((mid - now)/60000);
-  $('qTimer').textContent = `Yeni görevler: ${Math.floor(m/60)} sa ${m%60} dk`;
+  const all = Q.list.every(q => q.got), cb = $('qChest');
+  cb.disabled = !all || Q.chest;
+  cb.className = 'btn' + (all && !Q.chest ? ' gold' : '');
+  cb.textContent = Q.chest ? '🎁 Sandık açıldı ✓' : `🎁 Bonus sandık · ● ${S.chest}`;
+  $('qChestNote').textContent = Q.chest ? '' : 'Üç görevin ödülünü alınca açılır';
+  const now = new Date();
+  if (qTab === 'd'){
+    const mid = new Date(now); mid.setHours(24, 0, 0, 0); const m = Math.ceil((mid - now)/60000);
+    $('qTimer').textContent = `Yeni görevler: ${Math.floor(m/60)} sa ${m%60} dk`;
+  } else {
+    const ms = weekInfo().next - now, d = Math.floor(ms/864e5), h = Math.floor(ms/36e5) % 24;
+    $('qTimer').textContent = `Yeni haftalık görevler: ${d} gün ${h} saat`;
+  }
   $('qCoins').textContent = save.coins;
 }
-function claimQuest(i){
-  const q = save.q.list[i]; if (!q || q.got || q.p < q.n) return;
+function claimQuest(k, i){
+  const q = save[QSETS[k].key].list[i]; if (!q || q.got || q.p < q.n) return;
   q.got = true; save.coins += q.r; persist(); stat('quest', 1);
   beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 100); vib(30);
   renderQuests();
 }
 function openChest(){
-  if (save.q.chest || !save.q.list.every(q => q.got)) return;
-  save.q.chest = true; save.coins += Q_CHEST; persist();
+  const S = QSETS[qTab], Q = save[S.key];
+  if (Q.chest || !Q.list.every(q => q.got)) return;
+  Q.chest = true; save.coins += S.chest; persist();
   [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .2, 'triangle', .12), k*110)); vib([30, 30, 60]);
   renderQuests();
 }
@@ -2311,7 +2332,7 @@ function skinItem(kind, id, def){
 }
 function renderShop(){
   const el = $('shopList'); el.innerHTML = ''; $('shopCoins').textContent = save.coins;
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === shopTab));
+  document.querySelectorAll('.tab[data-tab]').forEach(t => t.classList.toggle('on', t.dataset.tab === shopTab));
   if (shopTab === 'blocks' || shopTab === 'sky'){
     const list = shopTab === 'blocks' ? BLOCK_SKINS : SKIES;
     for (const id in list) el.appendChild(skinItem(shopTab, id, list[id]));
@@ -2367,6 +2388,7 @@ tapBtn('achBack', () => show('menu'));
 tapBtn('wkStart', startWeekly);
 tapBtn('wkBack', () => show('menu'));
 tapBtn('qBack', () => show('menu'));
+document.querySelectorAll('.qtab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); qTab = t.dataset.q; renderQuests(); }));
 $('qChest').addEventListener('click', () => { initAudio(); openChest(); });
 tapBtn('bNotif', toggleNotif);
 tapBtn('bLang', () => { save.lang = LANG === 'en' ? 'tr' : 'en'; persist(); location.reload(); });
@@ -2381,7 +2403,7 @@ tapBtn('modeBack', () => show('menu'));
 tapBtn('setBack', () => show('menu'));
 for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim']])
   $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); usePower(kind); });
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); shopTab = t.dataset.tab; renderShop(); }));
+document.querySelectorAll('.tab[data-tab]').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); shopTab = t.dataset.tab; renderShop(); }));
 tapBtn('bDailyBack', () => show('menu'));
 $('bClaim').addEventListener('click', () => { initAudio(); claimDaily(1); });
 $('bClaim2x').addEventListener('click', () => { initAudio(); showRewardedAd(() => claimDaily(2)); });
