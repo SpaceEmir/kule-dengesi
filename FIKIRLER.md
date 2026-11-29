@@ -13,7 +13,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fi
 8. [x] Yeni blok görünümleri ve gökyüzleri (premium ₺24,99)
 9. [x] İlk açılışta kısa eğitim
 10. [x] İngilizce dil desteği
-11. [ ] Bildirim ("Günlük ödülün hazır!")
+11. [x] Bildirim ("Günlük ödülün hazır!")
 12. [ ] Ödüllü reklamlar
 13. [ ] Yeni bloklar (Yapışkan blok: üstüne konan blok hep mükemmel olur, yapıştırıcı gibi)
 14. [ ] Ayarlar ekranı: ses efekti ve müzik ayrı ayrı açma/kapama

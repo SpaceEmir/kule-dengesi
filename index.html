@@ -59,6 +59,7 @@ small{opacity:.75}
 /* Ana menü satırı ve haftalık */
 .row{display:flex;gap:10px}
 .row .btn{min-width:0;width:145px;padding:12px 10px}
+.row.small .btn{width:auto;padding:8px 14px}
 .wkcard{background:#ffffff14;border-radius:14px;padding:12px 16px;max-width:300px}
 .wkgoals{display:grid;grid-template-columns:repeat(4,70px);gap:8px}
 .wkgoal{background:#ffffff14;border-radius:12px;padding:8px 4px;font-size:13px;display:flex;flex-direction:column;gap:4px}
@@ -141,7 +142,10 @@ small{opacity:.75}
     <div class="btnwrap"><button id="bDaily" class="btn">🎁 Ödül</button><span id="dailyBadge" class="badge hidden">!</span></div>
   </div>
   <button id="bMusic" class="btn small">🎵 Müzik: Açık</button>
-  <button id="bLang" class="btn small">🌐 English</button>
+  <div class="row small">
+    <button id="bLang" class="btn small">🌐 English</button>
+    <button id="bNotif" class="btn small">🔔 Bildirim: Kapalı</button>
+  </div>
   <p class="tip">Ekrana dokununca blok düşer. 6. kattan sonra rüzgâr başlar. Ağırlığı ortada tut, yoksa kule yıkılır!</p>
 </div>
 
@@ -266,7 +270,7 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:''},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
 // ---------- Dil (Türkçe / English) ----------
@@ -327,6 +331,9 @@ const EXACT = {
   'Usta Duvarcı':'Master Builder', 'Şehir Kurucu':'City Builder', 'İlk Kat':'First Floor', 'Kombo Ustası':'Combo Master', 'Durdurulamaz':'Unstoppable',
   'Uzay Kulesi':'Space Tower', 'İlk Bomba':'First Bomb', 'Bomba İmha Uzmanı':'Bomb Squad', 'İlk Adım':'First Step', 'Yıldız Avcısı':'Star Hunter',
   'Uzaya İlk Çıkış':'First Trip to Space', 'Güç Kullanıcısı':'Power User', 'Görev Adamı':'Quest Hero', 'Haftanın Yıldızı':'Star of the Week', 'Tutkun':'Devoted', 'Zengin':'Rich',
+  'Bildirim':'Notifications', 'Bu tarayıcı bildirimleri desteklemiyor':"This browser doesn't support notifications", 'İzin verilmedi':'Permission denied',
+  'Bildirimler açık':'Notifications on', 'Günlük ödülün hazır olunca haber vereceğiz':"We'll let you know when your daily reward is ready",
+  'Günlük ödülün hazır! 🎁':'Your daily reward is ready! 🎁', '🔔 Bildirim: Açık':'🔔 Notifications: On', '🔕 Bildirim: Kapalı':'🔕 Notifications: Off',
 };
 const PATTERNS = [
   [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
@@ -2012,6 +2019,32 @@ function drawTutorial(){
   ctx.restore();
 }
 
+// ---------- Bildirimler ----------
+// Telefon uygulaması olunca: Capacitor "Local Notifications" eklentisiyle her gün saat 10:00'da
+// "Günlük ödülün hazır!" bildirimi kurulacak (aşağıdaki TODO). Uygulama kapalıyken bile gelir.
+// Şimdilik tarayıcıda: izin verilirse ve oyun arka planda açıksa, ödül hazır olunca bildirim gösterilir.
+function scheduleDailyNotification(){
+  // TODO (Capacitor): LocalNotifications.schedule({ notifications:[{ id:1, title:'Kule Dengesi',
+  //   body:'Günlük ödülün hazır! 🎁', schedule:{ on:{ hour:10, minute:0 }, repeats:true } }] });
+}
+async function toggleNotif(){
+  if (save.notif){ save.notif = false; persist(); show('menu'); return; }
+  if (!('Notification' in window)){ toast('🔔 ' + tx('Bildirim'), tx('Bu tarayıcı bildirimleri desteklemiyor')); return; }
+  const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  if (perm !== 'granted'){ toast('🔕 ' + tx('Bildirim'), tx('İzin verilmedi')); return; }
+  save.notif = true; persist(); scheduleDailyNotification(); show('menu');
+  toast('🔔 ' + tx('Bildirimler açık'), tx('Günlük ödülün hazır olunca haber vereceğiz'));
+}
+function notifyCheck(){
+  if (!save.notif || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const today = dateStr(new Date());
+  if (!document.hidden || save.notifDay === today || !dailyInfo().canClaim) return;
+  save.notifDay = today; persist();
+  try { new Notification(tx('Kule Dengesi'), {body:tx('Günlük ödülün hazır! 🎁'), tag:'daily'}); } catch (e) {}
+}
+setInterval(notifyCheck, 60000);
+document.addEventListener('visibilitychange', notifyCheck);
+
 // ---------- Menüler ----------
 function show(id){
   for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy']) $(s).classList.toggle('hidden', s !== id);
@@ -2021,6 +2054,7 @@ function show(id){
   if (id === null) updatePw();
   $('bMusic').textContent = '🎵 Müzik: ' + (save.music ? 'Açık' : 'Kapalı');
   $('bLang').textContent = LANG === 'en' ? '🌐 Türkçe' : '🌐 English';
+  $('bNotif').textContent = (save.notif ? '🔔 Bildirim: Açık' : '🔕 Bildirim: Kapalı');
   if (id === 'menu'){
     $('mBest').textContent = save.best; $('mCoins').textContent = save.coins;
     $('dailyBadge').classList.toggle('hidden', !dailyInfo().canClaim);
@@ -2131,6 +2165,7 @@ tapBtn('wkStart', startWeekly);
 tapBtn('wkBack', () => show('menu'));
 tapBtn('qBack', () => show('menu'));
 $('qChest').addEventListener('click', () => { initAudio(); openChest(); });
+tapBtn('bNotif', toggleNotif);
 tapBtn('bLang', () => { save.lang = LANG === 'en' ? 'tr' : 'en'; persist(); location.reload(); });
 tapBtn('bMusic', () => { save.music = !save.music; persist(); show('menu'); });
 for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim']])
