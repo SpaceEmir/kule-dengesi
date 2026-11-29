@@ -221,6 +221,8 @@ small{opacity:.75}
   <div class="item"><div class="info"><b>📳 Titreşim</b></div><button id="bVib" class="btn small">Açık</button></div>
   <div class="item"><div class="info"><b>🔔 Bildirimler</b><br><small>Günlük ödül hazır olunca</small></div><button id="bNotif" class="btn small">Kapalı</button></div>
   <div class="item"><div class="info"><b>🌐 Dil / Language</b></div><button id="bLang" class="btn small">Türkçe</button></div>
+  <div class="item"><div class="info"><b>💾 İlerlemeyi taşı</b><br><small>Yeni telefona geçerken kayıt kodunu kullan</small></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><button id="bExport" class="btn small">Kodu al</button><button id="bImport" class="btn small">Kod gir</button></div></div>
   <div class="item"><div class="info"><b>🎓 Nasıl oynanır?</b><br><small>Eğitimi tekrar oyna</small></div><button id="bTut" class="btn small">Oyna</button></div>
   <div class="note" style="margin-top:4px">Kule Dengesi · test sürümü</div>
   <button id="setBack" class="btn">Menü</button>
@@ -407,7 +409,11 @@ const EXACT = {
   '📋 Görevler':'📋 Quests', '🎟️ Sezon':'🎟️ Season', 'Seviye':'Level', '🎟️ Sezon Kartı':'🎟️ Season Pass', 'Sezon seviyesi':'Season level', 'Ödülünü Sezon Kartından al':'Claim it from the Season Pass',
   'Sezon tamamlandı! 🎉':'Season complete! 🎉', '💎 Premium Kart · ₺49,99':'💎 Premium Pass · ₺49,99', 'Ücretsiz':'Free',
   'XP: blok yerleştir, mükemmel yap, seviye geç, görev tamamla':'XP: place blocks, make perfects, beat levels, complete quests',
-  '🐉 Ejderha blokları':'🐉 Dragon blocks', 'Ejderha':'Dragon', '🎟️ Sezon kartı ödülü':'🎟️ Season pass reward', 'Premium Sezon Kartı':'Premium Season Pass', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
+  '🐉 Ejderha blokları':'🐉 Dragon blocks', 'Ejderha':'Dragon', '🎟️ Sezon kartı ödülü':'🎟️ Season pass reward', 'Premium Sezon Kartı':'Premium Season Pass',
+  '💾 İlerlemeyi taşı':'💾 Transfer progress', 'Yeni telefona geçerken kayıt kodunu kullan':'Use a save code when you switch phones', 'Kodu al':'Get code', 'Kod gir':'Enter code',
+  'Kayıt kodu kopyalandı':'Save code copied', 'Yeni telefonda Ayarlar → Kod gir':'On the new phone: Settings → Enter code', 'Bu kodu kopyala:':'Copy this code:',
+  'Kayıt kodunu yapıştır:':'Paste your save code:', 'Bu cihazdaki ilerleme silinip koddaki ilerleme yüklenecek. Emin misin?':'Progress on this device will be replaced with the progress in the code. Are you sure?',
+  'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
   [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
@@ -2368,6 +2374,27 @@ function renderSeason(){
   }
 }
 
+// ---------- İlerlemeyi taşıma (kayıt kodu) ----------
+// Sunucu olmadan: bütün kayıt bir koda çevrilir. Yeni telefonda "Kod gir" ile aynen geri yüklenir.
+// İleride buluta kaydetme (Firebase) eklenince bu otomatik olacak.
+function exportSave(){
+  const code = 'KD1:' + btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+  const done = () => toast('💾 ' + tx('Kayıt kodu kopyalandı'), tx('Yeni telefonda Ayarlar → Kod gir'));
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => prompt(tx('Bu kodu kopyala:'), code));
+  else prompt(tx('Bu kodu kopyala:'), code);
+}
+function importSave(){
+  const code = (prompt(tx('Kayıt kodunu yapıştır:')) || '').trim();
+  if (!code) return;
+  try {
+    if (!code.startsWith('KD1:')) throw 0;
+    const data = JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
+    if (typeof data !== 'object' || data.coins === undefined) throw 0;
+    if (!confirm(tx('Bu cihazdaki ilerleme silinip koddaki ilerleme yüklenecek. Emin misin?'))) return;
+    localStorage.setItem('kd_save', JSON.stringify(data)); location.reload();
+  } catch (e){ toast('⚠️ ' + tx('Kod hatalı'), tx('Kodu eksiksiz yapıştırdığından emin ol')); }
+}
+
 // ---------- Menüler ----------
 function show(id){
   for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season']) $(s).classList.toggle('hidden', s !== id);
@@ -2500,6 +2527,8 @@ tapBtn('bLang', () => { save.lang = LANG === 'en' ? 'tr' : 'en'; persist(); loca
 tapBtn('bMusic', () => { save.music = !save.music; persist(); show('settings'); });
 tapBtn('bSfx', () => { save.sfx = save.sfx === false; persist(); show('settings'); });
 tapBtn('bVib', () => { save.vib = save.vib === false; persist(); show('settings'); if (save.vib) vib(40); });
+tapBtn('bExport', exportSave);
+tapBtn('bImport', importSave);
 tapBtn('bTut', () => { save.tut = false; persist(); startTutorial(); });
 tapBtn('bSettings', () => show('settings'));
 tapBtn('bModes', () => show('modes'));

@@ -4,7 +4,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fi
 
 ## 📌 Emir'in sırası (bu sırayla yapılacak)
 1. [x] Haftalık meydan okuma
-2. [ ] Sıralama tablosu
+2. [ ] Sıralama tablosu (⏳ sunucu hesabı gerekiyor: Firebase gibi bir servise hesap açılınca yapılacak)
 3. [x] Başarımlar ve rozetler
 4. [x] Mağazada gerçek para bölümü (aşağıdaki "Mağaza planı")
 5. [x] Kule yıkılırken ağır çekim
@@ -21,7 +21,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fi
 16. [x] Patron seviyeleri ve hayatta kalma modu
 17. [x] Haftalık görevler
 18. [x] Sezon kartı
-19. [ ] İlerlemeyi buluta kaydetme
+19. [~] İlerlemeyi buluta kaydetme (✅ şimdilik Ayarlar'da "kayıt kodu" ile yeni telefona taşıma var; ⏳ otomatik bulut kaydı için Firebase hesabı gerekiyor)
 20. Seviye zorluklarını gerçek oyuncularla test edip ayarlamak (en sona, şimdilik yok)
 
 ### 💰 Mağaza planı (gerçek para)
