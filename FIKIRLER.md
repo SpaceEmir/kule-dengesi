@@ -17,8 +17,8 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fi
 12. [x] Ödüllü reklamlar
 13. [x] Yeni bloklar (Yapışkan blok: üstüne konan blok hep mükemmel olur, yapıştırıcı gibi)
 14. [x] Ayarlar ekranı: ses efekti ve müzik ayrı ayrı açma/kapama
-15. [ ] Zamana karşı modu
-16. [ ] Patron seviyeleri ve hayatta kalma modu
+15. [x] Zamana karşı modu
+16. [x] Patron seviyeleri ve hayatta kalma modu
 17. [ ] Haftalık görevler
 18. [ ] Sezon kartı
 19. [ ] İlerlemeyi buluta kaydetme

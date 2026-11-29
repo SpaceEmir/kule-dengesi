@@ -65,6 +65,9 @@ small{opacity:.75}
 .wkgoal{background:#ffffff14;border-radius:12px;padding:8px 4px;font-size:13px;display:flex;flex-direction:column;gap:4px}
 .wkgoal span{color:#ffd54a;font-weight:800}
 .wkgoal.got{background:#5ec8a633}.wkgoal.got span{color:#5ec8a6}
+.node.boss{background:#ff5d5d;color:#fff;width:74px;height:74px}
+.node.boss.done{background:#f6c453;color:#1b2a4a}
+.node.boss.locked{background:#6a3a4a}
 /* Reklam */
 .adbox{width:260px;height:150px;border-radius:14px;background:repeating-linear-gradient(45deg,#ffffff10 0 12px,#ffffff06 12px 24px);display:flex;align-items:center;justify-content:center;font-size:14px;opacity:.85}
 /* Premium mağaza */
@@ -133,7 +136,10 @@ small{opacity:.75}
   <p class="sub">Dokun, bırak, dengede tut!</p>
   <div class="stats">⭐ <b id="mStars">0</b> · En iyi: <b id="mBest">0</b> kat · Jeton: <b id="mCoins">0</b></div>
   <button id="bLevels" class="btn big">🚀 Seviyeler</button>
-  <button id="bPlay" class="btn">♾️ Sonsuz Kule</button>
+  <div class="row">
+    <button id="bPlay" class="btn">♾️ Sonsuz Kule</button>
+    <button id="bModes" class="btn">🎮 Modlar</button>
+  </div>
   <button id="bWeekly" class="btn">🏁 Haftalık Meydan Okuma</button>
   <div class="row">
     <button id="bShop" class="btn">🛒 Mağaza</button>
@@ -171,6 +177,13 @@ small{opacity:.75}
 </div>
 
 <div id="toast"></div>
+
+<div id="modes" class="ui hidden">
+  <h2>🎮 Modlar</h2>
+  <div id="modeList" style="display:flex;flex-direction:column;gap:10px"></div>
+  <button id="modeWeekly" class="btn">🏁 Haftalık Meydan Okuma</button>
+  <button id="modeBack" class="btn">Menü</button>
+</div>
 
 <div id="settings" class="ui hidden scroll">
   <h2>⚙️ Ayarlar</h2>
@@ -289,7 +302,7 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
 // ---------- Dil (Türkçe / English) ----------
@@ -356,7 +369,11 @@ const EXACT = {
   '📺 Reklam (test)':'📺 Ad (test)', 'Burada gerçek oyunda':'In the real game,', 'kısa bir reklam videosu oynayacak':'a short ad video will play here',
   '🎁 Ödülü al':'🎁 Get reward', 'Kapat (ödül yok)':'Close (no reward)', '(Kısa bir reklam izleyerek)':'(By watching a short ad)', 'Cam kırıldı!':'The glass broke!', '⚙️ Ayarlar':'⚙️ Settings', '🎵 Müzik':'🎵 Music', '🔊 Ses efektleri':'🔊 Sound effects',
   '📳 Titreşim':'📳 Vibration', '🔔 Bildirimler':'🔔 Notifications', 'Günlük ödül hazır olunca':'When the daily reward is ready', '🎓 Nasıl oynanır?':'🎓 How to play?',
-  'Eğitimi tekrar oyna':'Replay the tutorial', 'Oyna':'Play', 'Kule Dengesi · test sürümü':'Tower Balance · test version', 'Türkçe':'Türkçe', 'English':'English', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
+  'Eğitimi tekrar oyna':'Replay the tutorial', 'Oyna':'Play', 'Kule Dengesi · test sürümü':'Tower Balance · test version', 'Türkçe':'Türkçe', 'English':'English',
+  '🎮 Modlar':'🎮 Modes', 'Modlar':'Modes', 'Zamana Karşı':'Time Attack', 'Hayatta Kalma':'Survival', '60 saniyede en yüksek kuleyi yap!':'Build the tallest tower in 60 seconds!',
+  'Yer sürekli sallanıyor ve deprem güçleniyor. Ne kadar dayanabilirsin?':'The ground keeps shaking and the quakes get stronger. How long can you last?',
+  '⚠️ DEPREM GELİYOR!':'⚠️ EARTHQUAKE INCOMING!', '🌋 DEPREM!':'🌋 EARTHQUAKE!', '👹 DEV RÜZGÂR GELİYOR!':'👹 GIANT WIND INCOMING!',
+  '👹 Dev rüzgâr':'👹 Giant wind', '👹 Deprem':'👹 Earthquake', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
   [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
@@ -396,6 +413,7 @@ const PHRASES = Object.entries({
   'YENİ: Yapışkan, üstüne konan tam ortaya yapışır!':'NEW: Sticky, blocks stick to its center!', 'YENİ: Mıknatıs, düşen bloğu çeker!':'NEW: Magnet, pulls the falling block!',
   'YENİ: Cam, üstüne ağır blok koyma!':"NEW: Glass, don't put heavy blocks on it!", 'YENİ: Yay, üstüne konan yana zıplar!':'NEW: Spring, blocks bounce sideways off it!',
   'YENİ: Hayalet blok, iyi bak!':'NEW: Ghost block, look closely!',
+  'DEV RÜZGÂR':'GIANT WIND', 'Patron!':'Boss!',
   'GENİŞ':'WIDE', 'KÜÇÜK':'SMALL', 'AĞIR':'HEAVY', 'KAYGAN':'SLIPPERY', 'BALON':'BALLOON', 'SICAK':'HOT',
   'YENİ: Küçük blok!':'NEW: Small block!', 'YENİ: Ağır blok, ortada tut!':'NEW: Heavy block, keep it centered!', 'YENİ: Balon, rüzgârı azaltır!':'NEW: Balloon, reduces wind!',
   'YENİ: Kaygan, ortala yoksa kayar!':"NEW: Slippery, center it or it slides!", 'YENİ: Bomba, süre bitmeden bırak!':'NEW: Bomb, drop it before time runs out!',
@@ -492,7 +510,7 @@ const LEVELS = [
   {g:'height',  n:8,          pool:BASIC, p3:3},
   {g:'perfect', n:3,          pool:['normal'], p3:5},
   {g:'height',  n:10,         pool:MID, p3:4},
-  {g:'limit',   n:10, m:12,   pool:BASIC, p3:4},
+  {g:'survive', t:25, wind:.2, gust:.9, boss:'wind', pool:BASIC, p3:3},   // 👹 patron: dev rüzgâr
   {g:'height',  n:10, wind:.4, pool:BASIC, p3:4},
   {g:'time',    n:12, t:50, wind:.3, pool:BASIC, p3:5},
   {g:'perfect', n:5,  wind:.4, pool:MID, p3:7},
@@ -503,7 +521,7 @@ const LEVELS = [
   {g:'height',  n:14, wind:.5, gust:.6, pool:HARD, p3:5},
   {g:'survive', t:30, wind:.6, gust:1,  pool:['normal', 'wide', 'balloon'], p3:5},
   {g:'limit',   n:14, m:16, wind:.5, gust:.6, pool:[...HARD, 'balloon'], p3:6},
-  {g:'perfect', n:6,  wind:.6, gust:.6, pool:MID, p3:8},
+  {g:'survive', t:30, wind:.4, quake:.6, boss:'quake', pool:['normal', 'wide', 'heavy'], p3:4},   // 👹 patron: deprem
   {g:'time',    n:18, t:70, wind:.6, gust:.7, pool:[...HARD, 'balloon'], p3:7},
   {g:'height',  n:20, wind:.8, gust:.8, pool:[...HARD, 'balloon', 'bomb'], p3:7},
   {g:'height',  n:22, wind:.8, gust:.8, pool:[...HARD, 'balloon', 'bomb'], p3:8},
@@ -514,7 +532,7 @@ const LEVELS = [
   {g:'perfect', n:5,  pool:['normal', 'ice'], p3:7},
   {g:'height',  n:15, wind:.4, pool:[...MID, 'ice'], p3:5},
   {g:'limit',   n:14, m:17, wind:.4, pool:[...HARD, 'ice'], p3:6},
-  {g:'time',    n:16, t:60, wind:.5, pool:[...MID, 'ice'], p3:6},
+  {g:'survive', t:30, wind:.4, gust:1.1, boss:'wind', pool:[...MID, 'ice'], p3:5},   // 👹
   {g:'survive', t:35, wind:.5, gust:.7, pool:[...HARD, 'ice', 'balloon'], p3:6},
   {g:'height',  n:20, wind:.6, pool:[...HARD, 'ice', 'balloon'], p3:7},
   {g:'perfect', n:8,  wind:.5, pool:[...MID, 'ice'], p3:10},
@@ -525,7 +543,7 @@ const LEVELS = [
   {g:'height',  n:14, wind:.4, pool:[...MID, 'hot'], p3:5},
   {g:'perfect', n:6,  pool:['normal', 'hot'], p3:8},
   {g:'survive', t:30, wind:.5, pool:[...HARD, 'hot'], p3:6},
-  {g:'limit',   n:16, m:19, wind:.5, pool:[...HARD, 'hot'], p3:6},
+  {g:'survive', t:35, wind:.4, quake:.7, boss:'quake', pool:[...HARD, 'hot'], p3:5},   // 👹
   {g:'time',    n:20, t:70, wind:.5, pool:[...HARD, 'hot', 'balloon'], p3:7},
   {g:'height',  n:24, wind:.7, pool:[...HARD, 'hot', 'bomb'], p3:8},
   {g:'perfect', n:9,  wind:.6, pool:[...MID, 'hot'], p3:11},
@@ -536,7 +554,7 @@ const LEVELS = [
   {g:'perfect', n:6,  pool:['normal', 'mush'], p3:8},
   {g:'height',  n:16, wind:.4, pool:[...MID, 'mush'], p3:6},
   {g:'time',    n:18, t:60, wind:.4, pool:[...MID, 'mush'], p3:7},
-  {g:'limit',   n:18, m:21, wind:.5, pool:[...HARD, 'mush'], p3:7},
+  {g:'survive', t:35, wind:.4, gust:1.2, boss:'wind', pool:[...MID, 'mush'], p3:6},   // 👹
   {g:'survive', t:40, wind:.6, pool:[...HARD, 'mush', 'balloon'], p3:7},
   {g:'height',  n:26, wind:.6, pool:[...HARD, 'mush', 'ice'], p3:8},
   {g:'perfect', n:10, wind:.5, pool:[...MID, 'mush'], p3:12},
@@ -547,7 +565,7 @@ const LEVELS = [
   {g:'height',  n:16, tilt:.5, pool:MID, p3:6},
   {g:'perfect', n:7,  tilt:.4, pool:MID, p3:9},
   {g:'limit',   n:18, m:21, wind:.3, tilt:.5, pool:HARD, p3:7},
-  {g:'survive', t:40, wind:.3, tilt:.7, pool:[...HARD, 'balloon'], p3:7},
+  {g:'survive', t:40, wind:.3, tilt:.5, quake:.8, boss:'quake', pool:HARD, p3:6},   // 👹
   {g:'time',    n:22, t:75, wind:.4, tilt:.6, pool:[...HARD, 'balloon'], p3:8},
   {g:'height',  n:28, wind:.5, tilt:.7, pool:[...HARD, 'ice', 'balloon'], p3:9},
   {g:'perfect', n:10, tilt:.6, pool:[...MID, 'mush'], p3:12},
@@ -558,7 +576,7 @@ const LEVELS = [
   {g:'perfect', n:8,  tilt:.4, pool:[...MID, 'mush', 'hot'], p3:11},
   {g:'height',  n:22, wind:.5, tilt:.5, pool:[...HARD, 'mush', 'ice'], p3:8},
   {g:'survive', t:45, wind:.6, gust:.8, pool:[...HARD, 'balloon', 'hot'], p3:8},
-  {g:'limit',   n:22, m:25, wind:.5, tilt:.5, pool:[...HARD, 'ice', 'mush'], p3:9},
+  {g:'survive', t:45, wind:.5, gust:1.2, quake:.8, boss:'quake', pool:[...HARD, 'ice', 'hot'], p3:7},   // 👹 son patron
   {g:'time',    n:26, t:80, wind:.6, gust:.6, pool:[...HARD, 'hot', 'balloon'], p3:9},
   {g:'height',  n:32, wind:.7, tilt:.6, pool:[...HARD, 'hot', 'mush', 'bomb'], p3:10},
   {g:'perfect', n:12, wind:.5, pool:[...MID, 'ice', 'hot', 'mush'], p3:14},
@@ -877,7 +895,10 @@ function collapse(s){
 function gameOver(msg){
   G.state = 'over';
   const gained = G.coins; save.coins += gained; G.coins = 0; qProg('coins', gained);
-  const record = !G.L && !G.wk && G.score > save.best; if (record) save.best = G.score;
+  const record = !G.L && !G.wk && !G.mode && G.score > save.best; if (record) save.best = G.score;
+  let modeRec = false;
+  if (G.mode === 'ta' && G.score > save.ta){ save.ta = G.score; modeRec = true; }
+  if (G.mode === 'sv' && Math.floor(G.svT) > save.sv){ save.sv = Math.floor(G.svT); modeRec = true; }
   const wkRecord = G.wk && G.score > save.wk.best; if (wkRecord) save.wk.best = G.score;
   if (G.wk) stat('wk', G.score, true);
   persist();
@@ -887,6 +908,11 @@ function gameOver(msg){
       $('oScore').textContent = `Seviye ${G.li % 10 + 1}`;
       $('oInfo').innerHTML = `Hedef: ${goalText(G.L)}<br>${progressText()}<br>+${gained} jeton`;
       $('bMenu').textContent = 'Harita';
+    } else if (G.mode){
+      const sv = G.mode === 'sv';
+      $('oScore').textContent = sv ? `${Math.floor(G.svT)} sn` : `${G.score} kat`;
+      $('oInfo').innerHTML = (modeRec ? '🏆 Yeni rekor!<br>' : `En iyi: ${sv ? save.sv + ' sn' : save.ta + ' kat'}<br>`) + `+${gained} jeton`;
+      $('bMenu').textContent = 'Geri';
     } else if (G.wk){
       $('oScore').textContent = G.score + ' kat';
       $('oInfo').innerHTML = (wkRecord ? '🏁 Yeni haftalık rekor!<br>' : `Bu haftaki en iyin: ${save.wk.best} kat<br>`) + `+${gained} jeton`;
@@ -897,8 +923,8 @@ function gameOver(msg){
       $('bMenu').textContent = 'Menü';
     }
     if (questReady()) $('oInfo').innerHTML += '<br><span class="qhint">📋 Ödülü bekleyen görevin var!</span>';
-    $('bCont').classList.toggle('hidden', G.continued || !!G.wk);   // haftalıkta devam yok (herkese eşit)
-    $('contNote').classList.toggle('hidden', G.continued || !!G.wk);
+    $('bCont').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta');   // haftalıkta ve zamana karşıda devam yok
+    $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta');
     show('over');
   }, G.slowT > 0 ? 2300 : 1100);   // ağır çekimde yıkılışı izlemek için biraz bekle
 }
@@ -1047,8 +1073,8 @@ function renderLevels(){
     const row = document.createElement('div');
     if (!rocket) row.style.transform = `translateX(${Math.round(Math.sin(i*1.3)*70)}px)`;
     const b = document.createElement('button');
-    b.className = 'node' + (rocket ? ' rocket' : '') + (!un ? ' locked' : s ? ' done' : ' cur');
-    b.innerHTML = (rocket ? '🚀<br>' : '') + (un ? (i % 10 + 1) : '🔒')
+    b.className = 'node' + (rocket ? ' rocket' : '') + (L.boss ? ' boss' : '') + (!un ? ' locked' : s ? ' done' : ' cur');
+    b.innerHTML = (rocket ? '🚀<br>' : L.boss ? '👹<br>' : '') + (un ? (i % 10 + 1) : '🔒')
       + (un && s ? `<div class="nstars">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</div>` : '');
     if (un) b.onclick = () => { initAudio(); beep(440, .05); showIntro(i); };
     if (un && !s && !cur) cur = row;
@@ -1059,12 +1085,14 @@ function renderLevels(){
 function showIntro(i){
   introLi = i; const L = LEVELS[i], P = PLANETS[planetOf(i)];
   $('iPlanet').textContent = `${P.icon} ${P.name}`;
-  $('iTitle').textContent = L.g === 'rocket' ? `Seviye ${i % 10 + 1} · Roket!` : `Seviye ${i % 10 + 1}`;
+  $('iTitle').textContent = L.g === 'rocket' ? `Seviye ${i % 10 + 1} · Roket!` : L.boss ? `Seviye ${i % 10 + 1} · Patron!` : `Seviye ${i % 10 + 1}`;
   $('iGoal').textContent = goalText(L);
   const notes = [];
   if (L.wind) notes.push('🌬️ Rüzgâr var');
-  if (L.gust) notes.push('🌪️ Kum fırtınaları');
+  if (L.gust && !L.boss) notes.push('🌪️ Kum fırtınaları');
   if (L.pool.includes('bomb')) notes.push('💣 Bombalar');
+  if (L.boss === 'wind') notes.push('👹 Dev rüzgâr');
+  if (L.boss === 'quake') notes.push('👹 Deprem');
   $('iCrit').innerHTML = `<div><span class="s">★</span>Hedefi tamamla</div>
     <div><span class="s">★★</span>Hiç can kaybetme</div>
     <div><span class="s">★★★</span>Can kaybetmeden ${L.p3} mükemmel</div>`
@@ -1162,6 +1190,7 @@ function update(dt){
     G.tilt += (G.tiltDir - G.tilt) * Math.min(1, dt*1.5);
     G.wind += G.tilt * G.L.tilt;
   }
+  if (G.L && G.L.quake && G.state === 'play' && G.score >= 2) quakeTick(dt, G.L.quake, 6, 3);   // patron depremi
   if (G.calmT > 0){ G.calmT -= dt; G.wind = 0; if (G.calmT <= 0) updatePw(); }
   if (G.tut) updateTutorial(dt);
   if (G.aimT > 0 && G.state === 'play'){ G.aimT -= dt; if (G.aimT <= 0) updatePw(); }
@@ -1223,6 +1252,7 @@ function update(dt){
       if (G.unstable > .7) collapse(s);
     } else G.unstable = Math.max(0, G.unstable - dt*2);
     if (G.L && G.state === 'play'){ if (G.L.t) G.timeLeft -= dt; checkLevel(); }
+    if (G.mode) modeTick(dt);
   }
 
   for (const f of G.falling){ f.vy -= 1500*dt; f.x += f.vx*dt; f.y += f.vy*dt; f.r += f.vr*dt; }
@@ -1660,6 +1690,14 @@ function drawHUD(){
     ctx.fillText(`${G.P.icon} Seviye ${G.li % 10 + 1}`, 16, top + 40);
     ctx.textAlign = 'center';
   }
+  else if (G.mode === 'ta'){
+    ctx.font = '800 15px system-ui'; ctx.fillStyle = G.timeLeft < 10 && Math.sin(G.t*10) > 0 ? '#ff6b6b' : '#fff';
+    ctx.fillText(`⏱ ${Math.ceil(G.timeLeft)} sn · En iyi: ${save.ta} kat`, W/2, top + 86);
+  }
+  else if (G.mode === 'sv'){
+    ctx.font = '800 15px system-ui'; ctx.fillStyle = '#fff';
+    ctx.fillText(`🌋 ${Math.floor(G.svT)} sn · En iyi: ${save.sv} sn`, W/2, top + 86);
+  }
   else if (G.wk){
     ctx.fillText(`Haftalık en iyin: ${Math.max(save.wk.best, G.score)} kat`, W/2, top + 84);
     ctx.textAlign = 'left'; ctx.fillText(`🏁 ${G.wk.num}. Hafta`, 16, top + 40); ctx.textAlign = 'center';
@@ -1667,6 +1705,15 @@ function drawHUD(){
   else if (G.zone < 2){ const Z = ZONES[G.zone + 1]; ctx.fillText(`${Z.icon} ${Z.name}: ${Z.at - G.score} kat`, W/2, top + 84); }
   else ctx.fillText('🚀 Uzaydasın!', W/2, top + 84);
 
+  // Deprem uyarısı
+  if (G.qPhase && G.state === 'play'){
+    const warn = G.qPhase === 'warn';
+    ctx.globalAlpha = warn ? (Math.sin(G.t*14) > 0 ? 1 : .35) : 1;
+    const qt = warn ? '⚠️ DEPREM GELİYOR!' : '🌋 DEPREM!';
+    ctx.font = '900 22px system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(50,20,10,.75)';
+    ctx.strokeText(qt, W/2, H*.34); ctx.fillStyle = warn ? '#ffe066' : '#ff8a5b'; ctx.fillText(qt, W/2, H*.34);
+    ctx.globalAlpha = 1;
+  }
   // Halka Dünya: yerçekimi yönü
   if (G.L && G.L.tilt && G.score >= 3 && G.state === 'play'){
     const warn = G.tiltWarn;
@@ -1679,7 +1726,8 @@ function drawHUD(){
   // Fırtına uyarısı
   if (G.gustPhase === 'warn' || G.gustPhase === 'blow'){
     ctx.globalAlpha = G.gustPhase === 'warn' ? (Math.sin(G.t*14) > 0 ? 1 : .35) : 1;
-    const gtxt = G.gustPhase === 'warn' ? `⚠️ ${(G.P && G.P.gustTxt) || 'FIRTINA'} GELİYOR!` : `🌪️ FIRTINA ${G.gustDir > 0 ? '→' : '←'}`;
+    const boss = G.L && G.L.boss === 'wind';
+    const gtxt = G.gustPhase === 'warn' ? (boss ? '👹 DEV RÜZGÂR GELİYOR!' : `⚠️ ${(G.P && G.P.gustTxt) || 'FIRTINA'} GELİYOR!`) : `${boss ? '👹 DEV RÜZGÂR' : '🌪️ FIRTINA'} ${G.gustDir > 0 ? '→' : '←'}`;
     ctx.font = '900 20px system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(60,20,10,.7)';
     ctx.strokeText(gtxt, W/2, H*.3);
     ctx.fillStyle = G.gustPhase === 'warn' ? '#ffe066' : '#fff';
@@ -2156,9 +2204,50 @@ function watchForCoins(){
   showRewardedAd(() => { save.adCoins++; save.coins += AD_COINS; persist(); toast('📺 +' + AD_COINS + ' ' + tx('jeton'), tx('Teşekkürler!')); renderShop(); });
 }
 
+// ---------- Deprem (patron seviyeleri ve Hayatta Kalma modu) ----------
+// Ara ara önce uyarı, sonra birkaç saniye yer sallanır: kule sağa sola itilir.
+function quakeTick(dt, amp, every, dur){
+  G.qT = (G.qT ?? every) - dt;
+  if (G.qT <= 0){
+    if (G.qPhase === 'warn'){ G.qPhase = 'shake'; G.qT = dur; vib([60, 30, 60, 30, 60]); beep(60, .6, 'sawtooth', .16, -20); }
+    else if (G.qPhase === 'shake'){ G.qPhase = null; G.qT = every; }
+    else { G.qPhase = 'warn'; G.qT = 1.4; beep(300, .12, 'square', .08); setTimeout(() => beep(300, .12, 'square', .08), 220); }
+  }
+  if (G.qPhase === 'shake'){ G.wind += Math.sin(G.t*11)*amp*1.6; G.shake = Math.max(G.shake, 3 + amp*6); }
+}
+
+// ---------- Oyun modları ----------
+// ta: Zamana Karşı (60 saniyede en yüksek kule) · sv: Hayatta Kalma (sürekli deprem, ne kadar dayanırsın?)
+const MODES = {
+  ta:{icon:'⏱️', name:'Zamana Karşı', desc:'60 saniyede en yüksek kuleyi yap!'},
+  sv:{icon:'🌋', name:'Hayatta Kalma', desc:'Yer sürekli sallanıyor ve deprem güçleniyor. Ne kadar dayanabilirsin?'},
+};
+function startMode(m){
+  makeGame('play'); G.mode = m;
+  if (m === 'ta') G.timeLeft = 60;
+  if (m === 'sv'){ G.svT = 0; G.qT = 4; }
+  spawn(); qProg('games', 1); show(null);
+}
+function modeTick(dt){
+  if (G.state !== 'play') return;
+  if (G.mode === 'ta'){ G.timeLeft -= dt; if (G.timeLeft <= 0){ G.timeLeft = 0; gameOver('Süre doldu!'); } }
+  if (G.mode === 'sv'){ G.svT += dt; quakeTick(dt, Math.min(1.5, .4 + G.svT/50), Math.max(2.5, 5 - G.svT/30), 2.5 + Math.min(2, G.svT/40)); }
+}
+function renderModes(){
+  const box = $('modeList'); box.innerHTML = '';
+  for (const k in MODES){
+    const M = MODES[k], d = document.createElement('div'); d.className = 'item modecard';
+    const best = k === 'ta' ? `${save.ta} kat` : `${save.sv} sn`;
+    d.innerHTML = `<div class="picon">${M.icon}</div><div class="info"><b>${M.name}</b><br><small>${M.desc}</small><br><span class="lvl">En iyi: ${best}</span></div>`;
+    const b = document.createElement('button'); b.className = 'btn small gold'; b.textContent = 'Oyna';
+    b.onclick = () => { initAudio(); beep(440, .05); startMode(k); };
+    d.appendChild(b); box.appendChild(d);
+  }
+}
+
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && G.wk));
@@ -2174,6 +2263,7 @@ function show(id){
   if (id === 'quests') renderQuests();
   if (id === 'weekly') renderWeekly();
   if (id === 'achs') renderAch();
+  if (id === 'modes') renderModes();
   for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
   if (id === 'shop') renderShop();
   if (id === 'daily') renderDaily();
@@ -2253,8 +2343,8 @@ const tapBtn = (id, fn) => $(id).addEventListener('click', () => { initAudio(); 
 tapBtn('bPlay', startGame);
 tapBtn('bShop', () => show('shop'));
 tapBtn('bBack', () => show('menu'));
-tapBtn('bAgain', () => G.L ? startLevel(G.li) : G.wk ? startWeekly() : startGame());
-tapBtn('bMenu', () => { if (G.L) openLevels(planetOf(G.li)); else if (G.wk){ makeGame('menu'); show('weekly'); } else { makeGame('menu'); show('menu'); } });
+tapBtn('bAgain', () => G.L ? startLevel(G.li) : G.wk ? startWeekly() : G.mode ? startMode(G.mode) : startGame());
+tapBtn('bMenu', () => { if (G.L) openLevels(planetOf(G.li)); else if (G.wk){ makeGame('menu'); show('weekly'); } else if (G.mode){ makeGame('menu'); show('modes'); } else { makeGame('menu'); show('menu'); } });
 tapBtn('bLevels', () => openLevels());
 tapBtn('lvBack', () => show('menu'));
 tapBtn('pPrev', () => { viewPlanet--; renderLevels(); });
@@ -2285,6 +2375,9 @@ tapBtn('bSfx', () => { save.sfx = save.sfx === false; persist(); show('settings'
 tapBtn('bVib', () => { save.vib = save.vib === false; persist(); show('settings'); if (save.vib) vib(40); });
 tapBtn('bTut', () => { save.tut = false; persist(); startTutorial(); });
 tapBtn('bSettings', () => show('settings'));
+tapBtn('bModes', () => show('modes'));
+tapBtn('modeWeekly', () => show('weekly'));
+tapBtn('modeBack', () => show('menu'));
 tapBtn('setBack', () => show('menu'));
 for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim']])
   $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); usePower(kind); });
