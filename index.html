@@ -143,11 +143,7 @@ small{opacity:.75}
     <div class="btnwrap"><button id="bQuests" class="btn">📋 Görevler</button><span id="questBadge" class="badge hidden">!</span></div>
     <div class="btnwrap"><button id="bDaily" class="btn">🎁 Ödül</button><span id="dailyBadge" class="badge hidden">!</span></div>
   </div>
-  <button id="bMusic" class="btn small">🎵 Müzik: Açık</button>
-  <div class="row small">
-    <button id="bLang" class="btn small">🌐 English</button>
-    <button id="bNotif" class="btn small">🔔 Bildirim: Kapalı</button>
-  </div>
+  <button id="bSettings" class="btn small">⚙️ Ayarlar</button>
   <p class="tip">Ekrana dokununca blok düşer. 6. kattan sonra rüzgâr başlar. Ağırlığı ortada tut, yoksa kule yıkılır!</p>
 </div>
 
@@ -175,6 +171,18 @@ small{opacity:.75}
 </div>
 
 <div id="toast"></div>
+
+<div id="settings" class="ui hidden scroll">
+  <h2>⚙️ Ayarlar</h2>
+  <div class="item"><div class="info"><b>🎵 Müzik</b></div><button id="bMusic" class="btn small">Açık</button></div>
+  <div class="item"><div class="info"><b>🔊 Ses efektleri</b></div><button id="bSfx" class="btn small">Açık</button></div>
+  <div class="item"><div class="info"><b>📳 Titreşim</b></div><button id="bVib" class="btn small">Açık</button></div>
+  <div class="item"><div class="info"><b>🔔 Bildirimler</b><br><small>Günlük ödül hazır olunca</small></div><button id="bNotif" class="btn small">Kapalı</button></div>
+  <div class="item"><div class="info"><b>🌐 Dil / Language</b></div><button id="bLang" class="btn small">Türkçe</button></div>
+  <div class="item"><div class="info"><b>🎓 Nasıl oynanır?</b><br><small>Eğitimi tekrar oyna</small></div><button id="bTut" class="btn small">Oyna</button></div>
+  <div class="note" style="margin-top:4px">Kule Dengesi · test sürümü</div>
+  <button id="setBack" class="btn">Menü</button>
+</div>
 
 <div id="ad" class="ui hidden" style="background:#05070ef2;z-index:9">
   <div class="sub">📺 Reklam (test)</div>
@@ -346,7 +354,9 @@ const EXACT = {
   'Bildirimler açık':'Notifications on', 'Günlük ödülün hazır olunca haber vereceğiz':"We'll let you know when your daily reward is ready",
   'Günlük ödülün hazır! 🎁':'Your daily reward is ready! 🎁', '🔔 Bildirim: Açık':'🔔 Notifications: On', '🔕 Bildirim: Kapalı':'🔕 Notifications: Off',
   '📺 Reklam (test)':'📺 Ad (test)', 'Burada gerçek oyunda':'In the real game,', 'kısa bir reklam videosu oynayacak':'a short ad video will play here',
-  '🎁 Ödülü al':'🎁 Get reward', 'Kapat (ödül yok)':'Close (no reward)', '(Kısa bir reklam izleyerek)':'(By watching a short ad)', 'Cam kırıldı!':'The glass broke!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
+  '🎁 Ödülü al':'🎁 Get reward', 'Kapat (ödül yok)':'Close (no reward)', '(Kısa bir reklam izleyerek)':'(By watching a short ad)', 'Cam kırıldı!':'The glass broke!', '⚙️ Ayarlar':'⚙️ Settings', '🎵 Müzik':'🎵 Music', '🔊 Ses efektleri':'🔊 Sound effects',
+  '📳 Titreşim':'📳 Vibration', '🔔 Bildirimler':'🔔 Notifications', 'Günlük ödül hazır olunca':'When the daily reward is ready', '🎓 Nasıl oynanır?':'🎓 How to play?',
+  'Eğitimi tekrar oyna':'Replay the tutorial', 'Oyna':'Play', 'Kule Dengesi · test sürümü':'Tower Balance · test version', 'Türkçe':'Türkçe', 'English':'English', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
   [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
@@ -663,14 +673,14 @@ function initAudio(){
   if (AC && AC.state === 'suspended') AC.resume();
 }
 function beep(f, d=.08, type='sine', v=.15, slide=0){
-  if (!AC) return;
+  if (!AC || save.sfx === false) return;   // Ayarlar: ses efektleri kapalı
   const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
   o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d);
 }
-function vib(p){ if (navigator.vibrate) navigator.vibrate(p); }
+function vib(p){ if (navigator.vibrate && save.vib !== false) navigator.vibrate(p); }
 
 // ---------- Yardımcılar ----------
 function shade(hex, a){
@@ -2099,11 +2109,11 @@ function scheduleDailyNotification(){
   //   body:'Günlük ödülün hazır! 🎁', schedule:{ on:{ hour:10, minute:0 }, repeats:true } }] });
 }
 async function toggleNotif(){
-  if (save.notif){ save.notif = false; persist(); show('menu'); return; }
+  if (save.notif){ save.notif = false; persist(); show('settings'); return; }
   if (!('Notification' in window)){ toast('🔔 ' + tx('Bildirim'), tx('Bu tarayıcı bildirimleri desteklemiyor')); return; }
   const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
   if (perm !== 'granted'){ toast('🔕 ' + tx('Bildirim'), tx('İzin verilmedi')); return; }
-  save.notif = true; persist(); scheduleDailyNotification(); show('menu');
+  save.notif = true; persist(); scheduleDailyNotification(); show('settings');
   toast('🔔 ' + tx('Bildirimler açık'), tx('Günlük ödülün hazır olunca haber vereceğiz'));
 }
 function notifyCheck(){
@@ -2148,14 +2158,14 @@ function watchForCoins(){
 
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && G.wk));
   if (id === null) updatePw();
-  $('bMusic').textContent = '🎵 Müzik: ' + (save.music ? 'Açık' : 'Kapalı');
-  $('bLang').textContent = LANG === 'en' ? '🌐 Türkçe' : '🌐 English';
-  $('bNotif').textContent = (save.notif ? '🔔 Bildirim: Açık' : '🔕 Bildirim: Kapalı');
+  const onOff = (id, on) => { $(id).textContent = on ? 'Açık' : 'Kapalı'; $(id).classList.toggle('gold', !!on); };
+  onOff('bMusic', save.music); onOff('bSfx', save.sfx !== false); onOff('bVib', save.vib !== false); onOff('bNotif', save.notif);
+  $('bLang').textContent = LANG === 'en' ? 'English' : 'Türkçe';
   if (id === 'menu'){
     $('mBest').textContent = save.best; $('mCoins').textContent = save.coins;
     $('dailyBadge').classList.toggle('hidden', !dailyInfo().canClaim);
@@ -2270,7 +2280,12 @@ tapBtn('qBack', () => show('menu'));
 $('qChest').addEventListener('click', () => { initAudio(); openChest(); });
 tapBtn('bNotif', toggleNotif);
 tapBtn('bLang', () => { save.lang = LANG === 'en' ? 'tr' : 'en'; persist(); location.reload(); });
-tapBtn('bMusic', () => { save.music = !save.music; persist(); show('menu'); });
+tapBtn('bMusic', () => { save.music = !save.music; persist(); show('settings'); });
+tapBtn('bSfx', () => { save.sfx = save.sfx === false; persist(); show('settings'); });
+tapBtn('bVib', () => { save.vib = save.vib === false; persist(); show('settings'); if (save.vib) vib(40); });
+tapBtn('bTut', () => { save.tut = false; persist(); startTutorial(); });
+tapBtn('bSettings', () => show('settings'));
+tapBtn('setBack', () => show('menu'));
 for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim']])
   $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); usePower(kind); });
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); shopTab = t.dataset.tab; renderShop(); }));
