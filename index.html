@@ -55,6 +55,14 @@ small{opacity:.75}
 .pbtn.ad .cnt{background:#5ec8a6}
 .pbtn.on{background:#ffd54a}
 .pbtn:disabled{opacity:.4}
+/* Ana menü satırı ve haftalık */
+.row{display:flex;gap:10px}
+.row .btn{min-width:0;width:145px;padding:12px 10px}
+.wkcard{background:#ffffff14;border-radius:14px;padding:12px 16px;max-width:300px}
+.wkgoals{display:grid;grid-template-columns:repeat(4,70px);gap:8px}
+.wkgoal{background:#ffffff14;border-radius:12px;padding:8px 4px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.wkgoal span{color:#ffd54a;font-weight:800}
+.wkgoal.got{background:#5ec8a633}.wkgoal.got span{color:#5ec8a6}
 /* Günlük görevler */
 .quest b{display:block;font-size:15px;margin:2px 0 6px}
 .quest.got{opacity:.5}
@@ -99,9 +107,12 @@ small{opacity:.75}
   <div class="stats">⭐ <b id="mStars">0</b> · En iyi: <b id="mBest">0</b> kat · Jeton: <b id="mCoins">0</b></div>
   <button id="bLevels" class="btn big">🚀 Seviyeler</button>
   <button id="bPlay" class="btn">♾️ Sonsuz Kule</button>
+  <button id="bWeekly" class="btn">🏁 Haftalık Meydan Okuma</button>
   <button id="bShop" class="btn">Mağaza</button>
-  <div class="btnwrap"><button id="bQuests" class="btn">📋 Görevler</button><span id="questBadge" class="badge hidden">!</span></div>
-  <div class="btnwrap"><button id="bDaily" class="btn">🎁 Günlük Ödül</button><span id="dailyBadge" class="badge hidden">!</span></div>
+  <div class="row">
+    <div class="btnwrap"><button id="bQuests" class="btn">📋 Görevler</button><span id="questBadge" class="badge hidden">!</span></div>
+    <div class="btnwrap"><button id="bDaily" class="btn">🎁 Ödül</button><span id="dailyBadge" class="badge hidden">!</span></div>
+  </div>
   <button id="bMusic" class="btn small">🎵 Müzik: Açık</button>
   <p class="tip">Ekrana dokununca blok düşer. 6. kattan sonra rüzgâr başlar. Ağırlığı ortada tut, yoksa kule yıkılır!</p>
 </div>
@@ -126,6 +137,18 @@ small{opacity:.75}
   <div id="claimNote" class="note">(İleride burada ödüllü reklam olacak)</div>
   <button id="bClaim" class="btn big">Al</button>
   <button id="bDailyBack" class="btn">Kapat</button>
+</div>
+
+<div id="weekly" class="ui hidden">
+  <div class="sub">🏁 Haftalık Meydan Okuma</div>
+  <h2 id="wkTitle"></h2>
+  <div class="wkcard"><div id="wkMod" class="goal"></div><div id="wkDesc" class="pdesc" style="max-width:none"></div></div>
+  <div class="tip" style="margin-top:0">Bu hafta herkes aynı bloklarla ve aynı rüzgârla oynar. Geliştirmeler ve güçlendirmeler kapalı.</div>
+  <div class="stats">Bu haftaki en iyin: <b id="wkBest">0</b> kat</div>
+  <div id="wkGoals" class="wkgoals"></div>
+  <div id="wkTimer" class="note" style="margin-top:0"></div>
+  <button id="wkStart" class="btn big">Başla</button>
+  <button id="wkBack" class="btn">Menü</button>
 </div>
 
 <div id="quests" class="ui hidden scroll">
@@ -196,7 +219,7 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wk:{id:'', best:0, got:[]}},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
 
@@ -315,11 +338,12 @@ const SKIES = {
 const curSkin = () => BLOCK_SKINS[save.blockSkin] || BLOCK_SKINS.classic;
 const skinColor = type => type === 'base' ? curSkin().base : (curSkin().colors[type] || TYPES[type].c);
 
+const rand = () => (G && G.rng) ? G.rng() : Math.random();   // haftalıkta herkes aynı sırayı görür
 function pickType(n){
   if (n < 3) return 'normal';
   if (G && G.L){   // seviyede sadece o seviyenin blokları gelir
     const lp = G.L.pool.map(t => [t, WEIGHTS[t]]);
-    let r = Math.random() * lp.reduce((s, p) => s + p[1], 0);
+    let r = rand() * lp.reduce((s, p) => s + p[1], 0);
     for (const [t, wgt] of lp){ if ((r -= wgt) < 0) return t; }
     return 'normal';
   }
@@ -329,7 +353,8 @@ function pickType(n){
   if (n >= 10) pool.push(['balloon', 8]);
   if (n >= 12) pool.push(['ice', 9]);
   if (n >= 15) pool.push(['bomb', 8]);
-  let r = Math.random() * pool.reduce((s, p) => s + p[1], 0);
+  if (G && G.wk && G.wk.mod.pool) G.wk.mod.pool(pool, n);
+  let r = rand() * pool.reduce((s, p) => s + p[1], 0);
   for (const [t, wgt] of pool){ if ((r -= wgt) < 0) return t; }
   return 'normal';
 }
@@ -388,7 +413,7 @@ const skyObj = () => G.P ? G.P.sky : (SKIES[save.sky] || SKIES.day);
 const topBlock = () => G.blocks[G.blocks.length - 1];
 const topY = () => { const b = topBlock(); return b.y + b.h; };
 const hookOff = () => Math.max(120, Math.min(200, H*.55 - 150));
-const windStrength = () => G.L
+const windStrength = () => G.wk && G.wk.mod.wind ? G.wk.mod.wind(G.score) : G.L
   ? (G.score >= 3 ? (G.L.wind || 0) : 0)   // seviyede rüzgâr 3. kattan sonra başlar
   : (G.score < 6 ? 0 : Math.min(1.6, .15 + (G.score - 6) * .04));
 
@@ -402,8 +427,8 @@ function spawn(){
   G.cur = {
     type, w:T.w, h:T.h, m:T.m, c:T.c, label:T.label,
     x:W/2, y:topY() + hookOff(), phase:'swing', vy:0,
-    spd:Math.min(3.4, 1.5 + G.score*.035) * (1 - save.slow*.08),
-    amp:Math.min(W/2 - T.w/2 - 8, 125), ph:Math.random()*6.28,
+    spd:Math.min(3.4, 1.5 + G.score*.035) * (G.wk ? (G.wk.mod.spd || 1) : 1 - save.slow*.08),
+    amp:Math.min(W/2 - T.w/2 - 8, 125), ph:rand()*6.28,
   };
   if (type === 'bomb'){ G.cur.timer = 4.5; G.cur.label = '4'; G.cur.lastSec = 5; }
   if (type === 'balloon') G.cur.side = G.balloonSide = -(G.balloonSide || 1);
@@ -487,6 +512,9 @@ function land(){
       [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .25, 'triangle', .12), k*120));
       vib([30, 30, 60]);
     }
+    if (G.wk){ const k = WK_GOALS.findIndex(g => g.n === G.score);
+      if (k >= 0 && !save.wk.got.includes(k)){ save.wk.got.push(k); gain += WK_GOALS[k].r; persist();
+        G.banner = {txt:`🏁 ${G.score}. KAT!`, sub:`Haftalık ödül · +${WK_GOALS[k].r} jeton`, t:3}; } }
     if (G.score % 10 === 0){ gain += 5; addText(`${G.score}. KAT! +5`, W/2, c.y + 80, '#ffd54a', 26); beep(880,.25,'triangle',.12,200); }
     G.coins += gain;
     if (perfect){ addText(G.combo > 1 ? `Mükemmel! x${G.combo}` : 'Mükemmel!', c.x, c.y + 50, '#fff7a8'); beep(520 + G.combo*80, .12, 'triangle'); burst(c.x, c.y, '#fff7a8', 18); }
@@ -517,7 +545,8 @@ function collapse(s){
 function gameOver(msg){
   G.state = 'over';
   const gained = G.coins; save.coins += gained; G.coins = 0; qProg('coins', gained);
-  const record = !G.L && G.score > save.best; if (record) save.best = G.score;
+  const record = !G.L && !G.wk && G.score > save.best; if (record) save.best = G.score;
+  const wkRecord = G.wk && G.score > save.wk.best; if (wkRecord) save.wk.best = G.score;
   persist();
   setTimeout(() => {
     $('oMsg').textContent = msg;
@@ -525,14 +554,18 @@ function gameOver(msg){
       $('oScore').textContent = `Seviye ${G.li % 10 + 1}`;
       $('oInfo').innerHTML = `Hedef: ${goalText(G.L)}<br>${progressText()}<br>+${gained} jeton`;
       $('bMenu').textContent = 'Harita';
+    } else if (G.wk){
+      $('oScore').textContent = G.score + ' kat';
+      $('oInfo').innerHTML = (wkRecord ? '🏁 Yeni haftalık rekor!<br>' : `Bu haftaki en iyin: ${save.wk.best} kat<br>`) + `+${gained} jeton`;
+      $('bMenu').textContent = 'Geri';
     } else {
       $('oScore').textContent = G.score + ' kat';
       $('oInfo').innerHTML = (record ? '🏆 Yeni rekor!<br>' : `En iyi: ${save.best} kat<br>`) + `+${gained} jeton`;
       $('bMenu').textContent = 'Menü';
     }
     if (questReady()) $('oInfo').innerHTML += '<br><span class="qhint">📋 Ödülü bekleyen görevin var!</span>';
-    $('bCont').classList.toggle('hidden', G.continued);
-    $('contNote').classList.toggle('hidden', G.continued);
+    $('bCont').classList.toggle('hidden', G.continued || !!G.wk);   // haftalıkta devam yok (herkese eşit)
+    $('contNote').classList.toggle('hidden', G.continued || !!G.wk);
     show('over');
   }, 1100);
 }
@@ -1108,6 +1141,10 @@ function drawHUD(){
     ctx.fillText(`${G.P.icon} Seviye ${G.li % 10 + 1}`, 16, top + 40);
     ctx.textAlign = 'center';
   }
+  else if (G.wk){
+    ctx.fillText(`Haftalık en iyin: ${Math.max(save.wk.best, G.score)} kat`, W/2, top + 84);
+    ctx.textAlign = 'left'; ctx.fillText(`🏁 ${G.wk.num}. Hafta`, 16, top + 40); ctx.textAlign = 'center';
+  }
   else if (G.zone < 2){ const Z = ZONES[G.zone + 1]; ctx.fillText(`${Z.icon} ${Z.name}: ${Z.at - G.score} kat`, W/2, top + 84); }
   else ctx.fillText('🚀 Uzaydasın!', W/2, top + 84);
 
@@ -1283,12 +1320,65 @@ function openChest(){
   renderQuests();
 }
 
+// ---------- Haftalık meydan okuma ----------
+// Her hafta (pazartesi başlar) herkes aynı blok sırasıyla ve aynı haftalık kuralla oynar.
+// Eşit olsun diye mağaza geliştirmeleri, güçlendirmeler ve "Devam et" kapalıdır.
+const WK_MODS = [
+  {name:'🌪️ Fırtına Haftası', desc:'Rüzgâr 3. kattan başlar ve daha serttir.', wind:sc => sc < 3 ? 0 : Math.min(1.9, .3 + (sc - 3)*.05)},
+  {name:'🏋️ Ağır Hafta',      desc:'Ağır bloklar çok daha sık gelir.',          pool:(p, n) => { if (n >= 4) p.push(['heavy', 30]); }},
+  {name:'🧊 Buz Haftası',      desc:'Kaygan buz bloklar 4. kattan itibaren sık gelir.', pool:(p, n) => { if (n >= 4) p.push(['ice', 28]); }},
+  {name:'⚡ Hızlı Vinç',       desc:'Vinç %25 daha hızlı sallanır.',             spd:1.25},
+  {name:'❤️ Tek Can',          desc:'Sadece 1 canın var, hata yok!',            hearts:1},
+  {name:'💣 Bomba Haftası',    desc:'Bombalar 8. kattan itibaren sık gelir.',    pool:(p, n) => { if (n >= 8) p.push(['bomb', 22]); }},
+];
+const WK_GOALS = [{n:10, r:20}, {n:20, r:40}, {n:30, r:70}, {n:40, r:120}];
+function seeded(str){
+  let h = [...str].reduce((a, ch) => (a*31 + ch.charCodeAt(0)) >>> 0, 2166136261);
+  return () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function weekInfo(){
+  const now = new Date(), mon = new Date(now); mon.setHours(0, 0, 0, 0);
+  mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);   // bu haftanın pazartesisi
+  const id = dateStr(mon), next = new Date(mon); next.setDate(mon.getDate() + 7);
+  const num = Math.round((mon - new Date(2026, 0, 5)) / 6048e5) + 1;   // 5 Ocak 2026 = 1. hafta
+  return {id, next, num, mod:WK_MODS[Math.floor(seeded(id + 'mod')()*WK_MODS.length)]};
+}
+function ensureWeek(){ const id = weekInfo().id; if (save.wk.id !== id){ save.wk = {id, best:0, got:[]}; persist(); } }
+function startWeekly(){
+  ensureWeek();
+  const info = weekInfo();
+  makeGame('play');
+  G.wk = info; G.rng = seeded(info.id);
+  G.blocks[0].w = 150;                         // herkes aynı temel
+  G.hearts = info.mod.hearts || 3;
+  G.next = pickType(0);
+  spawn(); qProg('games', 1); show(null);
+}
+function renderWeekly(){
+  ensureWeek();
+  const info = weekInfo();
+  $('wkTitle').textContent = `${info.num}. Hafta`;
+  $('wkMod').textContent = info.mod.name;
+  $('wkDesc').textContent = info.mod.desc;
+  $('wkBest').textContent = save.wk.best;
+  const box = $('wkGoals'); box.innerHTML = '';
+  WK_GOALS.forEach((g, k) => {
+    const got = save.wk.got.includes(k), el = document.createElement('div');
+    el.className = 'wkgoal' + (got ? ' got' : '');
+    el.innerHTML = `<b>${g.n}. kat</b><span>${got ? '✓' : '● ' + g.r}</span>`;
+    box.appendChild(el);
+  });
+  const ms = info.next - new Date(), d = Math.floor(ms/864e5), h = Math.floor(ms/36e5) % 24;
+  $('wkTimer').textContent = `Bitmesine: ${d} gün ${h} saat`;
+}
+
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
-  $('pw').classList.toggle('hidden', id !== null);
+  $('pw').classList.toggle('hidden', id !== null || !!(G && G.wk));
   if (id === null) updatePw();
   $('bMusic').textContent = '🎵 Müzik: ' + (save.music ? 'Açık' : 'Kapalı');
   if (id === 'menu'){
@@ -1297,6 +1387,7 @@ function show(id){
     $('questBadge').classList.toggle('hidden', !questReady());
   }
   if (id === 'quests') renderQuests();
+  if (id === 'weekly') renderWeekly();
   if (id === 'shop') renderShop();
   if (id === 'daily') renderDaily();
 }
@@ -1378,8 +1469,8 @@ const tapBtn = (id, fn) => $(id).addEventListener('click', () => { initAudio(); 
 tapBtn('bPlay', startGame);
 tapBtn('bShop', () => show('shop'));
 tapBtn('bBack', () => show('menu'));
-tapBtn('bAgain', () => G.L ? startLevel(G.li) : startGame());
-tapBtn('bMenu', () => { if (G.L) openLevels(planetOf(G.li)); else { makeGame('menu'); show('menu'); } });
+tapBtn('bAgain', () => G.L ? startLevel(G.li) : G.wk ? startWeekly() : startGame());
+tapBtn('bMenu', () => { if (G.L) openLevels(planetOf(G.li)); else if (G.wk){ makeGame('menu'); show('weekly'); } else { makeGame('menu'); show('menu'); } });
 tapBtn('bLevels', () => openLevels());
 tapBtn('lvBack', () => show('menu'));
 tapBtn('pPrev', () => { viewPlanet--; renderLevels(); });
@@ -1392,6 +1483,9 @@ tapBtn('wNext', () => G.L.g === 'rocket' ? openLevels(planetOf(G.li) + 1) : show
 tapBtn('bCont', continueGame);
 tapBtn('bDaily', () => show('daily'));
 tapBtn('bQuests', () => show('quests'));
+tapBtn('bWeekly', () => show('weekly'));
+tapBtn('wkStart', startWeekly);
+tapBtn('wkBack', () => show('menu'));
 tapBtn('qBack', () => show('menu'));
 $('qChest').addEventListener('click', () => { initAudio(); openChest(); });
 tapBtn('bMusic', () => { save.music = !save.music; persist(); show('menu'); });

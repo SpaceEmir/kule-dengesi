@@ -2,6 +2,37 @@
 
 Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fikir aklına gelince buraya yaz.
 
+## 📌 Emir'in sırası (bu sırayla yapılacak)
+1. [x] Haftalık meydan okuma
+2. [ ] Sıralama tablosu
+3. [ ] Başarımlar ve rozetler
+4. [ ] Mağazada gerçek para bölümü (aşağıdaki "Mağaza planı")
+5. [ ] Kule yıkılırken ağır çekim
+6. [ ] Yeni güçlendirme: 5 saniye yardım çizgisi
+7. [ ] Yeni gezegenler
+8. [ ] Yeni blok görünümleri ve gökyüzleri (premium ₺24,99)
+9. [ ] İlk açılışta kısa eğitim
+10. [ ] İngilizce dil desteği
+11. [ ] Bildirim ("Günlük ödülün hazır!")
+12. [ ] Ödüllü reklamlar
+13. [ ] Yeni bloklar (Yapışkan blok: üstüne konan blok hep mükemmel olur, yapıştırıcı gibi)
+14. [ ] Ayarlar ekranı: ses efekti ve müzik ayrı ayrı açma/kapama
+15. [ ] Zamana karşı modu
+16. [ ] Patron seviyeleri ve hayatta kalma modu
+17. [ ] Haftalık görevler
+18. [ ] Sezon kartı
+19. [ ] İlerlemeyi buluta kaydetme
+20. Seviye zorluklarını gerçek oyuncularla test edip ayarlamak (en sona, şimdilik yok)
+
+### 💰 Mağaza planı (gerçek para)
+- **Jetonlar:** 100 jeton ₺5,99 · 200 jeton ₺10,99 · 500 jeton ₺20,99 · 1000 jeton ₺39,99
+- **Reklamsız:** ₺19,99 / ay
+- **Premium görünümler (her biri ₺24,99):** Elmas, Lego, Altın, Kuzey Işıkları
+- **Paketler:**
+  - Starter ₺35 / ay: 500 jeton + reklamsız
+  - Pro ₺159,99 / ay: her gün 500 jeton + reklamsız + Kuzey Işıkları
+  - Master ₺319,99 / ay: her gün 1000 jeton + reklamsız + bütün premium görünümler
+
 ## ✅ Yapılanlar
 - [x] Temel oyun: vinç, sallanan blok, denge, rüzgâr
 - [x] Günlük ödül (7 günlük takvim)
