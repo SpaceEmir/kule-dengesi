@@ -20,7 +20,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fi
 15. [x] Zamana karşı modu
 16. [x] Patron seviyeleri ve hayatta kalma modu
 17. [x] Haftalık görevler
-18. [ ] Sezon kartı
+18. [x] Sezon kartı
 19. [ ] İlerlemeyi buluta kaydetme
 20. Seviye zorluklarını gerçek oyuncularla test edip ayarlamak (en sona, şimdilik yok)
 

@@ -68,6 +68,18 @@ small{opacity:.75}
 .node.boss{background:#ff5d5d;color:#fff;width:74px;height:74px}
 .node.boss.done{background:#f6c453;color:#1b2a4a}
 .node.boss.locked{background:#6a3a4a}
+/* Sezon kartı */
+.sslevel{font-size:20px;font-weight:800}
+.ssrow{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;width:300px;max-width:90vw;align-items:center}
+.sstier{width:30px;height:30px;border-radius:50%;background:#3a4566;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.ssrow.open .sstier{background:#5ec8a6;color:#1b2a4a}
+.sscell{font:inherit;font-size:13px;font-weight:700;color:#fff;background:#ffffff14;border:0;border-radius:10px;padding:9px 4px;cursor:pointer}
+.sscell.prem{background:#f6c4531f}
+.sscell.can{background:#5ec8a6;color:#1b2a4a;animation:pulse .8s infinite alternate}
+.sscell.got{opacity:.45}
+.sscell:disabled{cursor:default}
+.sshead .sscell{background:none;opacity:.7;cursor:default;font-size:12px}
+.sshead .sstier{background:none}
 /* Reklam */
 .adbox{width:260px;height:150px;border-radius:14px;background:repeating-linear-gradient(45deg,#ffffff10 0 12px,#ffffff06 12px 24px);display:flex;align-items:center;justify-content:center;font-size:14px;opacity:.85}
 /* Premium mağaza */
@@ -150,8 +162,10 @@ small{opacity:.75}
     <div class="btnwrap"><button id="bQuests" class="btn">📋 Görevler</button><span id="questBadge" class="badge hidden">!</span></div>
     <div class="btnwrap"><button id="bDaily" class="btn">🎁 Ödül</button><span id="dailyBadge" class="badge hidden">!</span></div>
   </div>
-  <button id="bSettings" class="btn small">⚙️ Ayarlar</button>
-  <p class="tip">Ekrana dokununca blok düşer. 6. kattan sonra rüzgâr başlar. Ağırlığı ortada tut, yoksa kule yıkılır!</p>
+  <div class="row">
+    <div class="btnwrap"><button id="bSeason" class="btn">🎟️ Sezon</button><span id="seasonBadge" class="badge hidden">!</span></div>
+    <button id="bSettings" class="btn">⚙️ Ayarlar</button>
+  </div>
 </div>
 
 <div id="shop" class="ui hidden scroll">
@@ -178,6 +192,20 @@ small{opacity:.75}
 </div>
 
 <div id="toast"></div>
+
+<div id="season" class="ui hidden scroll">
+  <div class="sub">🎟️ Sezon Kartı</div>
+  <h2 id="ssTitle"></h2>
+  <div class="sslevel">Seviye <b id="ssLevel">0</b></div>
+  <div class="qbar" style="width:260px;height:12px"><i id="ssBar" style="width:0%"></i></div>
+  <div id="ssXp" class="note" style="margin-top:0"></div>
+  <div id="ssDays" class="note" style="margin-top:-8px"></div>
+  <button id="ssBuy" class="btn gold">💎 Premium Kart · ₺49,99</button>
+  <div class="ssrow sshead"><div class="sstier">#</div><div class="sscell">Ücretsiz</div><div class="sscell prem">💎 Premium</div></div>
+  <div id="ssList" style="display:flex;flex-direction:column;gap:6px"></div>
+  <div class="note">XP: blok yerleştir, mükemmel yap, seviye geç, görev tamamla</div>
+  <button id="ssBack" class="btn">Menü</button>
+</div>
 
 <div id="modes" class="ui hidden">
   <h2>🎮 Modlar</h2>
@@ -304,7 +332,7 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0, ss:null},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
 // ---------- Dil (Türkçe / English) ----------
@@ -376,7 +404,10 @@ const EXACT = {
   'Yer sürekli sallanıyor ve deprem güçleniyor. Ne kadar dayanabilirsin?':'The ground keeps shaking and the quakes get stronger. How long can you last?',
   '⚠️ DEPREM GELİYOR!':'⚠️ EARTHQUAKE INCOMING!', '🌋 DEPREM!':'🌋 EARTHQUAKE!', '👹 DEV RÜZGÂR GELİYOR!':'👹 GIANT WIND INCOMING!',
   '👹 Dev rüzgâr':'👹 Giant wind', '👹 Deprem':'👹 Earthquake',
-  '📋 Görevler':'📋 Quests', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
+  '📋 Görevler':'📋 Quests', '🎟️ Sezon':'🎟️ Season', 'Seviye':'Level', '🎟️ Sezon Kartı':'🎟️ Season Pass', 'Sezon seviyesi':'Season level', 'Ödülünü Sezon Kartından al':'Claim it from the Season Pass',
+  'Sezon tamamlandı! 🎉':'Season complete! 🎉', '💎 Premium Kart · ₺49,99':'💎 Premium Pass · ₺49,99', 'Ücretsiz':'Free',
+  'XP: blok yerleştir, mükemmel yap, seviye geç, görev tamamla':'XP: place blocks, make perfects, beat levels, complete quests',
+  '🐉 Ejderha blokları':'🐉 Dragon blocks', 'Ejderha':'Dragon', '🎟️ Sezon kartı ödülü':'🎟️ Season pass reward', 'Premium Sezon Kartı':'Premium Season Pass', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
   [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
@@ -396,7 +427,8 @@ const PATTERNS = [
   [/^(.+) günlük jeton$/, '$1 daily coins'], [/^(.+) Paketi$/, '$1 Bundle'],
   [/(\d+)\. Hafta/, 'Week $1'], [/(\d+)\. KAT!/, 'FLOOR $1!'], [/(\d+)\. Gün/, 'Day $1'], [/(\d+)\. kat\b/, 'Floor $1'],
   [/Seviye (\d+)/, 'Level $1'], [/Başarım: /, 'Achievement: '], [/Sende: /, 'Owned: '], [/· Roket!/, '· Rocket!'], [/(\d+) sn\b/, '$1 s'],
-  [/ · paketinde/, ' · in your bundle'], [/Uzay (\d+)\. katta/, 'Space at floor $1'],
+  [/ · paketinde/, ' · in your bundle'], [/^(\S+) Sezonu$/, (m, g) => ({Ocak:'January', Şubat:'February', Mart:'March', Nisan:'April', Mayıs:'May', Haziran:'June', Temmuz:'July', Ağustos:'August', Eylül:'September', Ekim:'October', Kasım:'November', Aralık:'December'}[g] || g) + ' Season'],
+  [/^Bitmesine (\d+) gün$/, 'Ends in $1 days'], [/Uzay (\d+)\. katta/, 'Space at floor $1'],
 ];
 // Parça çeviriler: uzundan kısaya, kelime sınırlarına dikkat edilerek uygulanır
 const PHRASES = Object.entries({
@@ -646,6 +678,7 @@ const BLOCK_SKINS = {
   lego:   {name:'Lego',   premium:'₺24,99', pattern:'lego',  base:'#2e7d32', colors:{normal:'#e53935', wide:'#1e88e5', small:'#fdd835', heavy:'#43a047'}},
   stone:  {name:'Taş',    premium:'₺24,99', pattern:'stone', base:'#4a4a52', colors:{normal:'#9a9aa3', wide:'#8b8f99', small:'#b0aca6', heavy:'#6e6e78'}},
   crystal:{name:'Kristal',premium:'₺24,99', pattern:'crystal', base:'#4b2f86', colors:{normal:'#c58bff', wide:'#ff8be0', small:'#8bd6ff', heavy:'#9a6bff'}},
+  dragon: {name:'Ejderha', season:true, pattern:'dragon', base:'#3b1f1f', colors:{normal:'#d64545', wide:'#2f9e6e', small:'#e8a33d', heavy:'#6b3fa0'}},
   gold:   {name:'Altın',  premium:'₺24,99', pattern:'gold', base:'#7a5a12', colors:{normal:'#f2c230', wide:'#e8b923', small:'#ffd65c', heavy:'#c99a1a'}},
 };
 const SKIES = {
@@ -1302,6 +1335,11 @@ function paintBlock(c, w, h, type, label, skinId){
     }
     c.fillStyle = 'rgba(255,255,255,.35)';
     c.beginPath(); c.moveTo(-w/2, -h/2); c.lineTo(-w/2 + 9, 0); c.lineTo(-w/2 + 18, -h/2); c.fill();
+  } else if (P === 'dragon'){   // ejderha pulları
+    c.strokeStyle = shade(col, -.35); c.lineWidth = 1.2;
+    for (let y = -h/2 + 6, r = 0; y < h/2 + 4; y += 7, r++)
+      for (let x = -w/2 + (r % 2 ? 6 : 0); x < w/2 + 6; x += 12){ c.beginPath(); c.arc(x, y, 6, 0, Math.PI); c.stroke(); }
+    c.fillStyle = 'rgba(255,220,120,.35)'; c.fillRect(-w/2, -h/2, w, 3);
   } else if (P === 'stone'){   // taş tuğla derzleri ve benekler
     c.strokeStyle = shade(col, -.3); c.lineWidth = 1.3;
     c.beginPath(); c.moveTo(-w/2, 0); c.lineTo(w/2, 0);
@@ -1996,6 +2034,7 @@ const ACH = [
   {id:'rich',    icon:'💰', name:'Zengin',            desc:'Oyunlarda toplam 1000 jeton topla', k:'coins', n:1000, r:80},
 ];
 function stat(k, amt, isMax){
+  if (XP_MAP[k] && !isMax) addXP(XP_MAP[k]*amt);   // sezon kartı XP
   const st = save.st;
   st[k] = isMax ? Math.max(st[k] || 0, amt) : (st[k] || 0) + amt;
   for (const a of ACH){
@@ -2054,8 +2093,9 @@ function ownsSkin(kind, id){
   const sb = subActive();
   return !!(sb && def.premium && (sb.allPremium || (sb.skins || []).some(([k, i]) => k === kind && i === id)));
 }
-let pendingBuy = null;
+let pendingBuy = null, buyBack = 'shop';
 function buy(pid){
+  buyBack = pid === 'pass' ? 'season' : 'shop';
   const p = productInfo(pid);
   if (TEST_PURCHASES){
     pendingBuy = pid;
@@ -2069,6 +2109,7 @@ function productInfo(pid){
   const [t, a, b] = pid.split(':');
   if (t === 'coins'){ const c = COIN_PACKS.find(x => x.id === a); return {icon:c.icon, name:`${c.coins} Jeton`, price:c.price}; }
   if (t === 'noads') return {icon:'🚫', name:'Reklamsız', price:'₺19,99 / ay'};
+  if (t === 'pass') return {icon:'🎟️', name:'Premium Sezon Kartı', price:'₺49,99'};
   if (t === 'sub'){ const sb = SUBS[a]; return {icon:sb.icon, name:sb.name + ' Paketi', price:sb.price}; }
   const def = (a === 'blocks' ? BLOCK_SKINS : SKIES)[b]; return {icon:'💎', name:def.name, price:def.premium};
 }
@@ -2076,6 +2117,7 @@ function grant(pid){
   const [t, a, b] = pid.split(':');
   if (t === 'coins') save.coins += COIN_PACKS.find(x => x.id === a).coins;
   if (t === 'noads') save.noAds = true;
+  if (t === 'pass'){ ensureSeason(); save.ss.pass = true; }
   if (t === 'sub'){
     const until = new Date(); until.setDate(until.getDate() + 30);
     save.sub = {plan:a, until:until.toISOString()};
@@ -2266,9 +2308,69 @@ function renderModes(){
   }
 }
 
+// ---------- Sezon kartı ----------
+// Her ay yeni bir sezon. Oynadıkça XP kazanırsın, her 100 XP bir seviye (30 seviye).
+// Ücretsiz sıra herkese açık; Premium sıra sezon kartı alınca açılır (30. seviyede özel Ejderha blokları).
+const SS_TIERS = 30, SS_XP = 100;
+const XP_MAP = {place:1, perfect:1, level:15, quest:25, games:2, bomb:3};
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const PW_CYCLE = ['glue', 'calm', 'aim'];
+function ssReward(tier, prem){   // tier: 1..30
+  if (prem && tier === SS_TIERS) return {skin:'dragon', txt:'🐉 Ejderha blokları'};
+  if (tier % 5 === 0){ const k = PW_CYCLE[(tier/5) % 3], n = prem ? 2 : 1; return {pw:k, n, txt:`${POWERS[k].name.split(' ')[0]} x${n}`}; }
+  const c = prem ? 40 + tier*4 : 15 + tier*2; return {coins:c, txt:`● ${c}`};
+}
+function ensureSeason(){
+  const d = new Date(), id = d.getFullYear() + '-' + (d.getMonth() + 1);
+  if (!save.ss || save.ss.id !== id){ save.ss = {id, xp:0, f:[], p:[], pass:false}; persist(); }
+}
+const ssTier = () => Math.min(SS_TIERS, Math.floor(save.ss.xp / SS_XP));
+function addXP(n){
+  ensureSeason();
+  const before = ssTier(); save.ss.xp += n;
+  if (ssTier() > before) toast(`🎟️ ${tx('Sezon seviyesi')} ${ssTier()}!`, tx('Ödülünü Sezon Kartından al'));
+}
+function claimSS(tier, prem){
+  ensureSeason(); const S = save.ss, list = prem ? S.p : S.f;
+  if (tier > ssTier() || list.includes(tier) || (prem && !S.pass)) return;
+  const r = ssReward(tier, prem); list.push(tier);
+  if (r.coins) save.coins += r.coins;
+  if (r.pw) save.pw[r.pw] = (save.pw[r.pw] || 0) + r.n;
+  if (r.skin && !save.ownedBlocks.includes(r.skin)) save.ownedBlocks.push(r.skin);
+  persist(); beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 100); vib(30);
+  renderSeason();
+}
+const ssReady = () => { ensureSeason(); const t = ssTier(), S = save.ss;
+  for (let i = 1; i <= t; i++) if (!S.f.includes(i) || (S.pass && !S.p.includes(i))) return true; return false; };
+function renderSeason(){
+  ensureSeason();
+  const S = save.ss, t = ssTier(), d = new Date();
+  $('ssTitle').textContent = `${MONTHS[d.getMonth()]} Sezonu`;
+  $('ssLevel').textContent = t;
+  $('ssBar').style.width = (t >= SS_TIERS ? 100 : (S.xp % SS_XP)) + '%';
+  $('ssXp').textContent = t >= SS_TIERS ? 'Sezon tamamlandı! 🎉' : `${S.xp % SS_XP} / ${SS_XP} XP`;
+  const end = new Date(d.getFullYear(), d.getMonth() + 1, 1), days = Math.ceil((end - d)/864e5);
+  $('ssDays').textContent = `Bitmesine ${days} gün`;
+  $('ssBuy').classList.toggle('hidden', S.pass);
+  const box = $('ssList'); box.innerHTML = '';
+  for (let i = 1; i <= SS_TIERS; i++){
+    const row = document.createElement('div'); row.className = 'ssrow' + (i <= t ? ' open' : '');
+    row.innerHTML = `<div class="sstier">${i}</div>`;
+    for (const prem of [false, true]){
+      const r = ssReward(i, prem), got = (prem ? S.p : S.f).includes(i), can = i <= t && !got && (!prem || S.pass);
+      const b = document.createElement('button');
+      b.className = 'sscell' + (prem ? ' prem' : '') + (got ? ' got' : '') + (can ? ' can' : '');
+      b.innerHTML = (got ? '✓ ' : prem && !S.pass ? '🔒 ' : '') + r.txt;
+      b.disabled = !can; b.onclick = () => { initAudio(); claimSS(i, prem); };
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
+}
+
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && G.wk));
@@ -2280,11 +2382,13 @@ function show(id){
     $('mBest').textContent = save.best; $('mCoins').textContent = save.coins;
     $('dailyBadge').classList.toggle('hidden', !dailyInfo().canClaim);
     $('questBadge').classList.toggle('hidden', !questReady());
+    $('seasonBadge').classList.toggle('hidden', !ssReady());
   }
   if (id === 'quests') renderQuests();
   if (id === 'weekly') renderWeekly();
   if (id === 'achs') renderAch();
   if (id === 'modes') renderModes();
+  if (id === 'season') renderSeason();
   for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
   if (id === 'shop') renderShop();
   if (id === 'daily') renderDaily();
@@ -2310,11 +2414,12 @@ function skinItem(kind, id, def){
   }));
   const info = document.createElement('div'); info.className = 'info';
   const viaSub = owned && def.premium && !(kind === 'blocks' ? save.ownedBlocks : save.ownedSky).includes(id);
-  info.innerHTML = `<b>${def.name}</b>${def.premium ? `<br><span class="prem">💎 Premium${viaSub ? ' · paketinde' : ''}</span>` : ''}`;
+  info.innerHTML = `<b>${def.name}</b>${def.season ? '<br><span class="prem">🎟️ Sezon kartı ödülü</span>' : ''}${def.premium ? `<br><span class="prem">💎 Premium${viaSub ? ' · paketinde' : ''}</span>` : ''}`;
   d.appendChild(info);
   const b = document.createElement('button'); b.className = 'btn small';
   if (selected){ b.textContent = 'Seçili'; b.disabled = true; }
   else if (owned) b.textContent = 'Seç';
+  else if (def.season){ b.textContent = '🎟️ Sezon'; b.disabled = true; }
   else if (def.premium) b.textContent = def.premium;
   else { b.textContent = def.price + ' ●'; b.disabled = save.coins < def.price; }
   b.onclick = () => {
@@ -2382,8 +2487,8 @@ tapBtn('bWeekly', () => show('weekly'));
 tapBtn('bAch', () => show('achs'));
 tapBtn('adGet', () => closeAd(true));
 tapBtn('adSkip', () => closeAd(false));
-tapBtn('buyOk', () => { const p = pendingBuy; pendingBuy = null; show('shop'); if (p) grant(p); renderShop(); });
-tapBtn('buyNo', () => { pendingBuy = null; show('shop'); });
+tapBtn('buyOk', () => { const p = pendingBuy; pendingBuy = null; show(buyBack); if (p) grant(p); if (buyBack === 'shop') renderShop(); else renderSeason(); });
+tapBtn('buyNo', () => { pendingBuy = null; show(buyBack); });
 tapBtn('achBack', () => show('menu'));
 tapBtn('wkStart', startWeekly);
 tapBtn('wkBack', () => show('menu'));
@@ -2398,6 +2503,9 @@ tapBtn('bVib', () => { save.vib = save.vib === false; persist(); show('settings'
 tapBtn('bTut', () => { save.tut = false; persist(); startTutorial(); });
 tapBtn('bSettings', () => show('settings'));
 tapBtn('bModes', () => show('modes'));
+tapBtn('bSeason', () => show('season'));
+tapBtn('ssBack', () => show('menu'));
+tapBtn('ssBuy', () => buy('pass'));
 tapBtn('modeWeekly', () => show('weekly'));
 tapBtn('modeBack', () => show('menu'));
 tapBtn('setBack', () => show('menu'));
