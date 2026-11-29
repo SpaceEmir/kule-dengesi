@@ -579,10 +579,13 @@ function land(){
   }
 }
 
+// Kule yıkılırken ağır çekim: zaman yavaşlar, kamera biraz yakınlaşır, kenarlar kararır
+const SLOW_DUR = 1.8;
 function collapse(s){
   const fallen = G.blocks.splice(s.fail);
   fallen.forEach((b, k) => G.falling.push({...b, vx:s.dir*(40 + Math.random()*60 + k*6), vy:0, vr:s.dir*(1 + Math.random()*1.5), r:0}));
   G.cur = null; G.shake = 16; G.unstable = 0;
+  G.slowT = SLOW_DUR; G.slowY = fallen.length ? fallen[0].y : topY();   // ağır çekim başlar
   beep(90, .6, 'sawtooth', .18, -50); vib([60, 40, 140]);
   gameOver('Kule yıkıldı!');
 }
@@ -613,7 +616,7 @@ function gameOver(msg){
     $('bCont').classList.toggle('hidden', G.continued || !!G.wk);   // haftalıkta devam yok (herkese eşit)
     $('contNote').classList.toggle('hidden', G.continued || !!G.wk);
     show('over');
-  }, 1100);
+  }, G.slowT > 0 ? 2300 : 1100);   // ağır çekimde yıkılışı izlemek için biraz bekle
 }
 
 // ---------- Güçlendirmeler ----------
@@ -1086,6 +1089,9 @@ function render(){
   paintSky(ctx, W, H, f, skyObj());
   ctx.save();
   if (G.shake > 0) ctx.translate((Math.random() - .5)*G.shake, (Math.random() - .5)*G.shake);
+  const slowK = G.slowT > 0 ? Math.sin(Math.min(1, G.slowT/SLOW_DUR)*Math.PI) : 0;   // 0 → 1 → 0
+  if (slowK > 0){ const zx = W/2, zy = Math.min(H*.75, Math.max(H*.3, sy(G.slowY))), z = 1 + .14*slowK;
+    ctx.translate(zx, zy); ctx.scale(z, z); ctx.translate(-zx, -zy); }
 
   // Bulutlar (parallax)
   ctx.fillStyle = `rgba(255,255,255,${skyObj().cloud*Math.max(0, 1 - f*1.15)})`;   // uzayda bulut olmaz
@@ -1195,6 +1201,11 @@ function render(){
       ctx.fillStyle = '#fff'; ctx.fillText(txt, W/2, H*.33); ctx.restore();
     }
     return;
+  }
+  if (slowK > 0){
+    const vg = ctx.createRadialGradient(W/2, H/2, H*.25, W/2, H/2, H*.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${.55*slowK})`);
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }
   if (G.state !== 'menu') drawHUD();
 }
@@ -1758,7 +1769,9 @@ if (save.best) stat('height', save.best, true);   // ödül hazırsa açılışt
 let last = performance.now();
 function loop(now){
   const dt = Math.min(.033, (now - last)/1000); last = now;
-  update(dt); render();
+  let ts = 1;
+  if (G.slowT > 0){ G.slowT -= dt; ts = .25 + .75*(1 - Math.sin(Math.min(1, Math.max(0, G.slowT)/SLOW_DUR)*Math.PI)); }
+  update(dt*ts); render();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
