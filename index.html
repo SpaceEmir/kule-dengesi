@@ -436,6 +436,8 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  'İki Kişilik':'Two Players', 'Aynı telefonda sırayla blok koyun. Bloğu düşüren ya da kuleyi yıkan kaybeder!':'Take turns on the same phone. Whoever drops a block or knocks the tower down loses!',
+  '🔴 2. Oyuncu kazandı!':'🔴 Player 2 wins!', '🔵 1. Oyuncu kazandı!':'🔵 Player 1 wins!', "🔴 2. Oyuncu'nun sırası":"🔴 Player 2's turn", "🔵 1. Oyuncu'nun sırası":"🔵 Player 1's turn",
   '🎨 Blok Tasarla':'🎨 Design Blocks', 'Normal':'Normal', 'Geniş':'Wide', 'Küçük':'Small', 'Ağır':'Heavy', 'Temel':'Base', 'Desen':'Pattern', 'Düz':'Plain', 'Benekli':'Dotted',
   'Çizgili':'Striped', 'Dama':'Checkered', 'Tahta':'Wood', 'Şeker':'Candy', 'Buz':'Ice', 'Neon':'Neon', 'Kaydet ve kullan':'Save and use', 'Benim Tasarımım':'My Design',
   'Tasarımın kaydedildi!':'Your design is saved!', '🎨 Tasarla':'🎨 Design', 'Renkleri ve deseni sen seç':'You pick the colors and pattern',
@@ -551,6 +553,7 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^🔵 (\d+) · 🔴 (\d+) galibiyet$/, '🔵 $1 · 🔴 $2 wins'],
   [/^Aç ve kullan · (\d+) ●$/, 'Unlock and use · $1 ●'],
   [/^🔥 KOMBO x(\d+)!$/, '🔥 COMBO x$1!'],
   [/^🧩 Bulmaca (\d+)$/, '🧩 Puzzle $1'], [/^🧩 Kalan blok: (\d+) · ⭐ (\d+)$/, '🧩 Blocks left: $1 · ⭐ $2'], [/^(\d+) mükemmel$/, '$1 perfect'],
@@ -949,6 +952,7 @@ function spawn(){
     if (G.pzI >= G.pz.seq.length){ G.cur = null; G.pzDone = true; return; }
     G.pzI++;
   }
+  if (G.mode === 'duo') G.turn = G.placed % 2;   // iki kişilik: sıra değişir
   const type = G.next; G.next = G.pz ? (G.pz.seq[G.pzI] || null) : pickType(G.score + 1);
   const T = TYPES[type];
   G.cur = {
@@ -977,6 +981,7 @@ function explode(){
 
 // Kaygan blok kenardan kaydı ve düştü (kendisi ve üstündekiler)
 function slideOff(i){
+  if (G.mode === 'duo') G.duoBlame = G.lastPlacer ?? G.turn;
   G.peak = G.blocks.slice();
   const fallen = G.blocks.splice(i);
   fallen.forEach(b => G.falling.push({...b, vx:(b.vx || 0) + Math.sign(b.vx || 1)*40, vy:0, vr:Math.sign(b.vx || 1)*2.5, r:0}));
@@ -1066,6 +1071,7 @@ function land(){
     const nb = {x:c.x, y:c.y, w:c.w, h:c.h, m:c.m, c:c.c, type:c.type, label:c.label, side:c.side};
     G.blocks.push(nb);
     G.score++;
+    if (G.mode === 'duo'){ G.placed++; G.lastPlacer = G.turn; }
     const rb = recBase();
     if (rb >= 3 && !G.flagged && G.score === rb + 1){   // rekor geçildi: bayrak dik, havai fişek
       G.flagged = true; nb.flag = true;
@@ -1125,6 +1131,7 @@ function land(){
 // Kule yıkılırken ağır çekim: zaman yavaşlar, kamera biraz yakınlaşır, kenarlar kararır
 const SLOW_DUR = 1.8;
 function collapse(s){
+  if (G.mode === 'duo') G.duoBlame = G.lastPlacer ?? G.turn;
   G.peak = G.blocks.slice();   // fotoğraf için yıkılmadan önceki kule
   const fallen = G.blocks.splice(s.fail);
   fallen.forEach((b, k) => G.falling.push({...b, vx:s.dir*(40 + Math.random()*60 + k*6), vy:0, vr:s.dir*(1 + Math.random()*1.5), r:0}));
@@ -1150,6 +1157,13 @@ function gameOver(msg){
       $('oScore').textContent = `Seviye ${G.li % 10 + 1}`;
       $('oInfo').innerHTML = `Hedef: ${goalText(G.L)}<br>${progressText()}<br>+${gained} jeton`;
       $('bMenu').textContent = 'Harita';
+    } else if (G.mode === 'duo'){
+      const loser = G.duoBlame ?? G.turn, win = 1 - loser;
+      save.duo = save.duo || {0:0, 1:0}; save.duo[win] = (save.duo[win] || 0) + 1; persist();
+      $('oMsg').textContent = win ? '🔴 2. Oyuncu kazandı!' : '🔵 1. Oyuncu kazandı!';
+      $('oScore').textContent = `${G.score} kat`;
+      $('oInfo').innerHTML = `${msg}<br>🔵 ${save.duo[0]} · 🔴 ${save.duo[1]}`;
+      $('bMenu').textContent = 'Geri';
     } else if (G.mode === 'pz'){
       $('oScore').textContent = `🧩 ${G.pzIdx + 1}`;
       $('oInfo').innerHTML = `${G.pz.name}<br>${G.score}/${G.pz.seq.length} blok`;
@@ -1171,8 +1185,8 @@ function gameOver(msg){
     if (questReady()) $('oInfo').innerHTML += '<br><span class="qhint">📋 Ödülü bekleyen görevin var!</span>';
     if ((record || wkRecord) && !save.nick) $('oInfo').innerHTML += '<br><span class="qhint">🏆 Sıralamaya girmek için menüden takma ad seç!</span>';
     if (record) lbRankAfterGame('e'); else if (wkRecord) lbRankAfterGame('w');
-    $('bCont').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz');   // haftalıkta ve zamana karşıda devam yok
-    $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz');
+    $('bCont').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');   // haftalıkta ve zamana karşıda devam yok
+    $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');
     show('over');
   }, G.slowT > 0 ? 2300 : 1100);   // ağır çekimde yıkılışı izlemek için biraz bekle
 }
@@ -1996,6 +2010,10 @@ function render(){
         ctx.restore();
       }
     }
+    if (G.mode === 'duo' && c.phase === 'swing'){
+      ctx.save(); ctx.translate(c.x, sy(c.y + c.h/2)); ctx.strokeStyle = G.turn ? '#ff5a6a' : '#5b8cff'; ctx.lineWidth = 4;
+      rr(-c.w/2 - 4, -c.h/2 - 4, c.w + 8, c.h + 8, 9); ctx.stroke(); ctx.restore();
+    }
     if (c.type === 'ghost' && c.phase === 'swing'){ ctx.save(); ctx.globalAlpha = .06 + Math.max(0, Math.sin(G.t*2.3))*.14; drawBlock(c); ctx.restore(); }
     else drawBlock(c);
     if (G.glue){   // yapıştırıcı aktifken bal damlaları
@@ -2098,6 +2116,12 @@ function drawHUD(){
     ctx.textAlign = 'left'; ctx.font = '700 12px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.85)';
     ctx.fillText(`${G.P.icon} Seviye ${G.li % 10 + 1}`, 16, top + 40);
     ctx.textAlign = 'center';
+  }
+  else if (G.mode === 'duo'){
+    const p2 = G.turn === 1;
+    ctx.fillStyle = p2 ? 'rgba(230,57,70,.9)' : 'rgba(67,120,255,.9)'; rr(W/2 - 105, top + 70, 210, 26, 13); ctx.fill();
+    ctx.font = '900 15px system-ui'; ctx.fillStyle = '#fff';
+    ctx.fillText(p2 ? "🔴 2. Oyuncu'nun sırası" : "🔵 1. Oyuncu'nun sırası", W/2, top + 88);
   }
   else if (G.mode === 'pz'){
     ctx.font = '800 15px system-ui'; ctx.fillStyle = '#fff';
@@ -2896,11 +2920,13 @@ const MODES = {
   ta:{icon:'⏱️', name:'Zamana Karşı', desc:'60 saniyede en yüksek kuleyi yap!'},
   sv:{icon:'🌋', name:'Hayatta Kalma', desc:'Yer sürekli sallanıyor ve deprem güçleniyor. Ne kadar dayanabilirsin?'},
   pz:{icon:'🧩', name:'Bulmaca', desc:'Blokların sırası belli, tek hata bile kaybettirir!'},
+  duo:{icon:'👥', name:'İki Kişilik', desc:'Aynı telefonda sırayla blok koyun. Bloğu düşüren ya da kuleyi yıkan kaybeder!'},
 };
 function startMode(m){
   makeGame('play'); G.mode = m;
   if (m === 'ta') G.timeLeft = 60;
   if (m === 'sv'){ G.svT = 0; G.qT = 4; }
+  if (m === 'duo'){ G.hearts = 1; G.noPw = true; G.turn = 0; G.placed = 0; }
   spawn(); qProg('games', 1); show(null);
 }
 function modeTick(dt){
@@ -2913,7 +2939,7 @@ function renderModes(){
   const box = $('modeList'); box.innerHTML = '';
   for (const k in MODES){
     const M = MODES[k], d = document.createElement('div'); d.className = 'item modecard';
-    const best = k === 'ta' ? `${save.ta} kat` : k === 'sv' ? `${save.sv} sn` : `${Object.keys(save.pz || {}).length}/${PUZZLES.length} · ⭐ ${Object.values(save.pz || {}).reduce((a, b) => a + b, 0)}`;
+    const best = k === 'duo' ? `🔵 ${(save.duo || {})[0] || 0} · 🔴 ${(save.duo || {})[1] || 0} galibiyet` : k === 'ta' ? `${save.ta} kat` : k === 'sv' ? `${save.sv} sn` : `${Object.keys(save.pz || {}).length}/${PUZZLES.length} · ⭐ ${Object.values(save.pz || {}).reduce((a, b) => a + b, 0)}`;
     d.innerHTML = `<div class="picon">${M.icon}</div><div class="info"><b>${M.name}</b><br><small>${M.desc}</small><br><span class="lvl">En iyi: ${best}</span></div>`;
     const b = document.createElement('button'); b.className = 'btn small gold'; b.textContent = 'Oyna';
     b.onclick = () => { initAudio(); beep(440, .05); if (k === 'pz') show('pzlist'); else startMode(k); };
