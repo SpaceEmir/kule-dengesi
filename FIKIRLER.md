@@ -43,7 +43,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 4. [x] **Şans çarkı**: Günde bir ücretsiz çevirme (jeton, güçlendirme, görünüm parçası), reklam izleyince bir çevirme daha
 5. [x] **Geri al güçlendirmesi**: Son konan bloğu geri alır (kule yıkılmadan önce)
 6. [x] **Maskot**: Kulenin tepesinde duran küçük bir kedi ya da robot. Kostümleri mağazadan alınır
-7. [ ] **Kule fotoğrafı**: Oyun bitince kulenin resmini kaydet ve arkadaşlarına gönder (oyunun reklamı da olur)
+7. [x] **Kule fotoğrafı**: Oyun bitince kulenin resmini kaydet ve arkadaşlarına gönder (oyunun reklamı da olur)
 8. [ ] **Ana ekrana ekle (PWA)**: Oyun telefonda uygulama gibi açılır, internet olmadan da oynanır
 9. [ ] **Bulmaca seviyeleri**: "Sadece 8 blokla 10 kat çık" gibi kısıtlı seviyeler
 10. [ ] **Kombo şov**: x5 ve üstü mükemmelde ekran parlar, özel ses ve ekstra jeton

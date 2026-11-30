@@ -354,7 +354,7 @@ small{opacity:.75}
   <button id="bCont" class="btn gold">▶ Devam et</button>
   <div id="contNote" class="note">(İleride burada ödüllü reklam olacak)</div>
   <button id="bAgain" class="btn big">Tekrar</button>
-  <button id="bMenu" class="btn">Menü</button>
+  <div class="row small"><button id="bPhoto" class="btn">📸 Fotoğraf</button><button id="bMenu" class="btn">Menü</button></div>
 </div>
 
 <script>
@@ -384,6 +384,7 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '📸 Fotoğraf':'📸 Photo', 'Benim kulemi geçebilir misin?':'Can you beat my tower?', 'Fotoğraf kaydedildi':'Photo saved', 'İndirilenler klasörüne bak':'Check your Downloads folder',
   'Maskot':'Mascot', 'Maskot yok':'No mascot', 'Kedi':'Cat', 'Kurbağa':'Frog', 'Penguen':'Penguin', 'Robot':'Robot', 'Şapkalar':'Hats', 'Şapka yok':'No hat',
   'Parti şapkası':'Party hat', 'Noel Baba şapkası':'Santa hat', 'Astronot kaskı':'Space helmet', 'Taç':'Crown',
   'Geri Al':'Undo', '↩️ Geri Al':'↩️ Undo', 'Son konan bloğu geri alır':'Removes the last placed block', 'Geri alınacak blok yok':'No block to undo', '↩️ Geri alındı':'↩️ Undone',
@@ -900,6 +901,7 @@ function explode(){
 
 // Kaygan blok kenardan kaydı ve düştü (kendisi ve üstündekiler)
 function slideOff(i){
+  G.peak = G.blocks.slice();
   const fallen = G.blocks.splice(i);
   fallen.forEach(b => G.falling.push({...b, vx:(b.vx || 0) + Math.sign(b.vx || 1)*40, vy:0, vr:Math.sign(b.vx || 1)*2.5, r:0}));
   G.score -= fallen.length; G.hearts--; G.combo = 0; G.shake = 8;
@@ -1039,6 +1041,7 @@ function land(){
 // Kule yıkılırken ağır çekim: zaman yavaşlar, kamera biraz yakınlaşır, kenarlar kararır
 const SLOW_DUR = 1.8;
 function collapse(s){
+  G.peak = G.blocks.slice();   // fotoğraf için yıkılmadan önceki kule
   const fallen = G.blocks.splice(s.fail);
   fallen.forEach((b, k) => G.falling.push({...b, vx:s.dir*(40 + Math.random()*60 + k*6), vy:0, vr:s.dir*(1 + Math.random()*1.5), r:0}));
   G.cur = null; G.shake = 16; G.unstable = 0;
@@ -1084,6 +1087,54 @@ function gameOver(msg){
     $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta');
     show('over');
   }, G.slowT > 0 ? 2300 : 1100);   // ağır çekimde yıkılışı izlemek için biraz bekle
+}
+
+
+// ---------- Kule fotoğrafı ----------
+// Oyun bitince kulenin bir resmini yapar: telefonda paylaşma menüsü açılır, bilgisayarda resim indirilir.
+function towerPhoto(){
+  const PW2 = 720, PH2 = 1080, c = document.createElement('canvas'); c.width = PW2; c.height = PH2;
+  const x = c.getContext('2d');
+  paintSky(x, PW2, PH2, .08, skyObj());
+  const blocks = (G.peak && G.peak.length > G.blocks.length ? G.peak : G.blocks);
+  const top = blocks.reduce((m, b) => Math.max(m, b.y + b.h), 0) + 50;
+  const groundY = PH2 - 150, s2 = Math.min(2.2, (PH2*.52)/top);
+  const gc = G.P ? G.P.ground : ['#3f8f5a', '#56b072'];
+  x.fillStyle = gc[0]; x.fillRect(0, groundY, PW2, PH2 - groundY); x.fillStyle = gc[1]; x.fillRect(0, groundY, PW2, 12);
+  for (const b of blocks){
+    x.save(); x.translate(PW2/2 + (b.x - W/2)*s2, groundY - (b.y + b.h/2)*s2); x.scale(s2, s2);
+    paintBlock(x, b.w, b.h, b.type, b.type === 'bomb' ? '' : b.label, save.blockSkin); x.restore();
+  }
+  const tb = blocks[blocks.length - 1];
+  if (save.mascot !== 'none'){ x.save(); x.translate(PW2/2 + (tb.x - W/2)*s2, groundY - (tb.y + tb.h)*s2); x.scale(s2*1.25, s2*1.25); paintMascot(x, 0, 0, save.mascot, save.hat, 1); x.restore(); }
+  // yazılar
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 12;
+  x.fillStyle = '#fff'; x.font = '900 52px system-ui'; x.fillText('Kule Dengesi', PW2/2, 92);
+  const floors = G.mode === 'sv' ? `${Math.floor(G.svT)} sn` : `${blocks.length - 1} kat`;
+  x.font = '900 110px system-ui'; x.fillStyle = '#ffd54a'; x.fillText(floors, PW2/2, 215);
+  const sub = G.L ? `${G.P.icon} ${G.P.name} · Seviye ${G.li % 10 + 1}` : G.wk ? `🏁 ${G.wk.num}. Hafta` : G.mode ? `${MODES[G.mode].icon} ${MODES[G.mode].name}` : '♾️ Sonsuz Kule';
+  x.font = '800 34px system-ui'; x.fillStyle = '#fff'; x.fillText(sub, PW2/2, 268);
+  if (G.flagged){ x.font = '900 30px system-ui'; x.fillStyle = '#ffe28a'; x.fillText('🚩 YENİ REKOR!', PW2/2, 314); }
+  x.shadowBlur = 0;
+  x.font = '700 26px system-ui'; x.fillStyle = 'rgba(255,255,255,.92)';
+  if (save.nick) x.fillText(save.nick, PW2/2, PH2 - 84);
+  x.font = '700 24px system-ui'; x.fillStyle = 'rgba(255,255,255,.8)'; x.fillText('spaceemir.github.io/kule-dengesi', PW2/2, PH2 - 40);
+  return c;
+}
+function sharePhoto(){
+  const c = towerPhoto();
+  c.toBlob(async blob => {
+    const file = new File([blob], 'kule-dengesi.png', {type:'image/png'});
+    try {
+      if (navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file], title:tx('Kule Dengesi'), text:tx('Benim kulemi geçebilir misin?') + ' https://spaceemir.github.io/kule-dengesi/'});
+        return;
+      }
+    } catch (e){ if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kule-dengesi.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('📸 ' + tx('Fotoğraf kaydedildi'), tx('İndirilenler klasörüne bak'));
+  }, 'image/png');
 }
 
 // ---------- Güçlendirmeler ----------
@@ -3259,6 +3310,7 @@ tapBtn('iBack', () => openLevels(planetOf(introLi)));
 tapBtn('wAgain', () => startLevel(G.li));
 tapBtn('wMap', () => openLevels(planetOf(G.li)));
 tapBtn('wNext', () => G.L.g === 'rocket' ? openLevels(planetOf(G.li) + 1) : showIntro(G.li + 1));
+tapBtn('bPhoto', sharePhoto);
 tapBtn('bCont', () => showRewardedAd(continueGame));
 tapBtn('bDaily', () => show('daily'));
 tapBtn('bQuests', () => show('quests'));
