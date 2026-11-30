@@ -459,6 +459,8 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  'Sıralama':'Leaderboard', 'Sezon':'Season', 'Ayarlar':'Settings', 'Haftalık':'Weekly', 'Mağaza':'Shop', 'Görevler':'Quests', 'Ödül':'Reward',
+  'En iyin:':'Best:', 'kat · 🎟️ Hak:':'floors · 🎟️ Tries:',
   '👥 Arkadaşlar':'👥 Friends', 'Senin arkadaş kodun':'Your friend code', 'Kopyala':'Copy', 'Arkadaş ekle':'Add friend', 'Arkadaş kodu 6 harf ve rakamdır':'Friend codes have 6 letters and digits',
   'Bu senin kodun':'That is your code', 'Arkadaşının kodunu yaz':"Type your friend's code", 'Zaten arkadaşın':'Already your friend', 'Arkadaş listen dolu':'Your friend list is full',
   'Arkadaş eklendi!':'Friend added!', 'Sen':'You', 'Arkadaşı listeden çıkar?':'Remove this friend?', 'Kodunu arkadaşlarına gönder, onların kodunu ekle!':'Send your code to friends and add theirs!',
@@ -587,6 +589,8 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^En iyi: ⏳ Cumartesi başlıyor$/, 'Best: ⏳ Starts on Saturday'], [/^En iyi: 🟢 Şimdi açık · en iyin (\d+) kat$/, '🟢 Open now · best $1 floors'],
+  [/^En iyi: 🔵 (\d+) · 🔴 (\d+) galibiyet$/, 'Wins: 🔵 $1 · 🔴 $2'],
   [/^🟢 Turnuva sürüyor · bitmesine (\d+) gün (\d+) saat$/, '🟢 Tournament on · ends in $1 d $2 h'], [/^⏳ Başlamasına (\d+) gün (\d+) saat \(cumartesi\)$/, '⏳ Starts in $1 d $2 h (Saturday)'],
   [/^Turnuvada en iyin: (\d+) kat$/, 'Tournament best: $1 floors'], [/^🎟️ Kalan hak: (\d+)$/, '🎟️ Tries left: $1'], [/^🟢 Şimdi açık · en iyin (\d+) kat$/, '🟢 Open now · best $1 floors'],
   [/^🔵 (\d+) · 🔴 (\d+) galibiyet$/, '🔵 $1 · 🔴 $2 wins'],
