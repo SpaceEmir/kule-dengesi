@@ -134,6 +134,8 @@ small{opacity:.75}
 .swatches{display:grid;grid-template-columns:repeat(8,30px);gap:7px}
 .sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;box-shadow:0 2px 0 #0005;cursor:pointer;padding:0}
 .sw.on{border-color:#fff;transform:scale(1.12)}
+body.bigtext .ui{zoom:1.12}
+body.bigtext .ui.scroll{zoom:1.08}
 .qtab{position:relative}.qtab.dot::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff4d6d}
 .quest b{display:block;font-size:15px;margin:2px 0 6px}
 .quest.got{opacity:.5}
@@ -258,6 +260,8 @@ small{opacity:.75}
   <div class="item"><div class="info"><b>☁️ Bulut kaydı</b><br><small id="cloudInfo">Bağlanıyor…</small></div>
     <div style="display:flex;flex-direction:column;gap:6px"><button id="bExport" class="btn small">Kodu al</button><button id="bImport" class="btn small">Kod gir</button></div></div>
   <div class="note" style="max-width:300px;margin-top:-4px">Yeni telefonda Kod gir'e bas ve bu kodu yaz, ilerlemen geri gelir</div>
+  <div class="item"><div class="info"><b>🔠 Büyük yazılar</b></div><button id="bBigText" class="btn small">Kapalı</button></div>
+  <div class="item"><div class="info"><b>🎨 Renk körü modu</b><br><small>Bloklarda yazı, mavi-turuncu renkler</small></div><button id="bCB" class="btn small">Kapalı</button></div>
   <div class="item"><div class="info"><b>📲 Ana ekrana ekle</b><br><small>Uygulama gibi açılır, internetsiz de oynanır</small></div><button id="bInstall" class="btn small">Ekle</button></div>
   <div class="item"><div class="info"><b>🎓 Nasıl oynanır?</b><br><small>Eğitimi tekrar oyna</small></div><button id="bTut" class="btn small">Oyna</button></div>
   <div class="note" style="margin-top:4px">Kule Dengesi · test sürümü</div>
@@ -436,6 +440,8 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '🔠 Büyük yazılar':'🔠 Large text', '🎨 Renk körü modu':'🎨 Color-blind mode', 'Bloklarda yazı, mavi-turuncu renkler':'Labels on blocks, blue-orange colors',
+  'MANTAR':'MUSHROOM', 'TAŞ':'ROCK', 'HEDİYE':'GIFT', 'HAYALET':'GHOST',
   'İki Kişilik':'Two Players', 'Aynı telefonda sırayla blok koyun. Bloğu düşüren ya da kuleyi yıkan kaybeder!':'Take turns on the same phone. Whoever drops a block or knocks the tower down loses!',
   '🔴 2. Oyuncu kazandı!':'🔴 Player 2 wins!', '🔵 1. Oyuncu kazandı!':'🔵 Player 1 wins!', "🔴 2. Oyuncu'nun sırası":"🔴 Player 2's turn", "🔵 1. Oyuncu'nun sırası":"🔵 Player 1's turn",
   '🎨 Blok Tasarla':'🎨 Design Blocks', 'Normal':'Normal', 'Geniş':'Wide', 'Küçük':'Small', 'Ağır':'Heavy', 'Temel':'Base', 'Desen':'Pattern', 'Düz':'Plain', 'Benekli':'Dotted',
@@ -1597,6 +1603,7 @@ function update(dt){
 
 // ---------- Çizim ----------
 // Bir bloğu (0,0) merkezli çizer. Oyunda ve mağaza önizlemesinde aynı fonksiyon kullanılır.
+const CB_LABEL = {mush:'MANTAR', rock:'TAŞ', gift:'HEDİYE', ghost:'HAYALET'};
 function paintBlock(c, w, h, type, label, skinId){
   const S = BLOCK_SKINS[skinId] || BLOCK_SKINS.classic;
   const col = type === 'base' ? S.base : (S.colors[type] || TYPES[type].c);
@@ -1747,6 +1754,7 @@ function paintBlock(c, w, h, type, label, skinId){
     c.fillStyle = P === 'neon' ? col : shade(col, .15);
     for (let i = -w/2 + 14; i < w/2 - 6; i += 22) c.fillRect(i, -4, 12, 8);
   }
+  if (!label && save.cb && CB_LABEL[type]) label = CB_LABEL[type];   // renk körü modu
   if (label){
     c.fillStyle = ink; c.font = type === 'bomb' ? '900 18px system-ui' : '800 10px system-ui';
     c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -1984,7 +1992,7 @@ function render(){
   }
   if (G.unstable > 0){
     const t = topBlock();
-    ctx.fillStyle = `rgba(255,60,60,${.15 + .15*Math.sin(G.t*20)})`;
+    ctx.fillStyle = save.cb ? `rgba(255,140,0,${.18 + .15*Math.sin(G.t*20)})` : `rgba(255,60,60,${.15 + .15*Math.sin(G.t*20)})`;
     ctx.fillRect(0, sy(t.y + t.h), W, gy - sy(t.y + t.h));
   }
   for (const fb of G.falling) drawBlock(fb, 0, fb.r);
@@ -2190,7 +2198,7 @@ function drawHUD(){
   // Denge çubuğu
   const bw = 180, bx = W/2 - bw/2, by = H - 36, d = Math.min(1, G.danger);
   ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(bx, by, bw, 10, 5); ctx.fill();
-  ctx.fillStyle = `hsl(${(1 - d)*120},85%,55%)`; rr(bx, by, Math.max(10, bw*d), 10, 5); ctx.fill();
+  ctx.fillStyle = save.cb ? `hsl(${210 - d*180},90%,55%)` : `hsl(${(1 - d)*120},85%,55%)`; rr(bx, by, Math.max(10, bw*d), 10, 5); ctx.fill();
   ctx.textAlign = 'center'; ctx.font = '600 11px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.85)';
   ctx.fillText(d > .85 ? 'DİKKAT! DENGE' : 'DENGE', W/2, by - 6);
 
@@ -3297,6 +3305,18 @@ async function installApp(){
   else toast('📲 ' + tx('Tarayıcı menüsünü aç (⋮)'), tx('"Ana ekrana ekle" ya da "Uygulamayı yükle"yi seç'));
 }
 
+
+// ---------- Erişilebilirlik ----------
+// Büyük yazılar: menüler biraz büyür, oyundaki bütün yazılar %18 büyük çizilir.
+const FONT_DESC = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
+function applyBigText(){
+  document.body.classList.toggle('bigtext', !!save.bigText);
+  if (save.bigText) Object.defineProperty(ctx, 'font', {configurable:true, get(){ return FONT_DESC.get.call(this); },
+    set(v){ FONT_DESC.set.call(this, String(v).replace(/(\d+(?:\.\d+)?)px/, (m, n) => (n*1.18).toFixed(1) + 'px')); }});
+  else delete ctx.font;
+}
+applyBigText();
+
 // ---------- Menüler ----------
 function show(id){
   for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design']) $(s).classList.toggle('hidden', s !== id);
@@ -3305,6 +3325,7 @@ function show(id){
   $('pw').classList.toggle('hidden', id !== null || !!(G && (G.wk || G.noPw)));
   if (id === null) updatePw();
   const onOff = (id, on) => { $(id).textContent = on ? 'Açık' : 'Kapalı'; $(id).classList.toggle('gold', !!on); };
+  onOff('bBigText', save.bigText); onOff('bCB', save.cb);
   onOff('bMusic', save.music); onOff('bSfx', save.sfx !== false); onOff('bVib', save.vib !== false); onOff('bNotif', save.notif);
   $('bLang').textContent = LANG === 'en' ? 'English' : 'Türkçe';
   if (id === 'menu'){
@@ -3642,6 +3663,8 @@ tapBtn('pzwList', () => { makeGame('menu'); show('pzlist'); });
 tapBtn('dsSave', saveDesign);
 tapBtn('dsBack', () => { shopTab = 'blocks'; show('shop'); });
 document.querySelectorAll('#dsParts .tab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); dsPart = t.dataset.p; renderDesign(); }));
+tapBtn('bBigText', () => { save.bigText = !save.bigText; persist(); applyBigText(); show('settings'); });
+tapBtn('bCB', () => { save.cb = !save.cb; persist(); show('settings'); });
 tapBtn('bWheel', () => show('wheel'));
 tapBtn('whSpin', spinWheel);
 tapBtn('whBack', () => { if (!whBusy) show('menu'); });

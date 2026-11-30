@@ -53,7 +53,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 12. [ ] **Hafta sonu turnuvası**: Cumartesi ve pazar, ilk 10'a büyük ödül
 13. [x] **Kendi bloğunu tasarla**: Renk ve desen seçerek kendi görünümünü yap
 14. [x] **İki kişilik mod**: Aynı telefonda sırayla blok koyma, kuleyi kim yıkarsa kaybeder
-15. [ ] **Renk körü modu ve büyük yazılar** (daha çok kişi oynayabilsin)
+15. [x] **Renk körü modu ve büyük yazılar** (daha çok kişi oynayabilsin)
 
 **Para kazanmak için büyük adımlar**
 16. [ ] **Telefon uygulaması (Capacitor)**: Google Play'e çıkış (bunun için bir Google Play geliştirici hesabı gerekiyor, tek seferlik yaklaşık 25 dolar)
