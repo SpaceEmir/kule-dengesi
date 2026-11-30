@@ -159,7 +159,10 @@ small{opacity:.75}
     <button id="pGlue" class="pbtn">🍯<span id="cGlue" class="cnt">0</span><small>Yapıştırıcı</small></button>
     <button id="pAim" class="pbtn">📏<span id="cAim" class="cnt">0</span><small>Yardım Çizgisi</small></button>
   </div>
-  <button id="pCalm" class="pbtn">🌬️<span id="cCalm" class="cnt">0</span><small>Rüzgâr Dur</small></button>
+  <div class="pwl">
+    <button id="pCalm" class="pbtn">🌬️<span id="cCalm" class="cnt">0</span><small>Rüzgâr Dur</small></button>
+    <button id="pUndo" class="pbtn">↩️<span id="cUndo" class="cnt">0</span><small>Geri Al</small></button>
+  </div>
 </div>
 
 <div id="menu" class="ui">
@@ -380,6 +383,7 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  'Geri Al':'Undo', '↩️ Geri Al':'↩️ Undo', 'Son konan bloğu geri alır':'Removes the last placed block', 'Geri alınacak blok yok':'No block to undo', '↩️ Geri alındı':'↩️ Undone',
   '🎡 Şans Çarkı':'🎡 Lucky Wheel', 'Çark':'Wheel', 'Çevir!':'Spin!', 'Çevir! (ücretsiz)':'Spin! (free)', '▶ Reklam izle, bir daha çevir':'▶ Watch an ad, spin again',
   '🎡 Bir daha çevir':'🎡 Spin again', 'Yarın yine gel!':'Come back tomorrow!', 'Her gün 1 ücretsiz çevirme hakkın var':'You get 1 free spin every day',
   '🌈 Gökkuşağı blokları sende!':'🌈 You have the Rainbow blocks!', 'Gökkuşağı':'Rainbow', 'Şans çarkı':'Lucky wheel', 'Güçlendirme kazandın!':'You won a power-up!',
@@ -572,8 +576,10 @@ const POWERS = {
   glue: {name:'🍯 Yapıştırıcı', desc:'Sıradaki blok tam ortaya yapışır', price:60},
   calm: {name:'🌬️ Rüzgârı Durdur', desc:'5 saniye rüzgâr durur', price:80},
   aim:  {name:'📏 Yardım Çizgisi', desc:'5 saniye bloğun düşeceği yeri gösterir', price:50},
+  undo: {name:'↩️ Geri Al', desc:'Son konan bloğu geri alır', price:70},
 };
-if (save.pw.aim == null){ save.pw.aim = 1; }   // eski kayıtlara 1 hediye
+if (save.pw.aim == null){ save.pw.aim = 1; }
+if (save.pw.undo == null){ save.pw.undo = 1; }   // eski kayıtlara 1 hediye
 // Bölgeler: kat sayısına göre. Seviyeler gelince bu yükseklikler ayarlanacak.
 const ZONES = [
   {at:0,  name:'Yer',              icon:'🌳', bonus:0},
@@ -842,7 +848,7 @@ function makeGame(state){
     cur:null, next:pickType(0), t:0, score:0, coins:0, combo:0,
     hearts:3 + save.heart, falling:[], parts:[], texts:[], camY:0,
     state, wind:0, danger:0, unstable:0, spawnT:0, shake:0, continued:false,
-    glue:false, calmT:0, adUsed:{glue:false, calm:false, aim:false}, aimT:0, zone:0, banner:null,
+    glue:false, calmT:0, adUsed:{glue:false, calm:false, aim:false, undo:false}, aimT:0, zone:0, banner:null,
     // Seviye modu alanları (Sonsuz Kule'de L ve P boş kalır)
     L:null, P:null, li:-1, perf:0, timeLeft:0, blocksLeft:0, startHearts:0,
     gustPhase:'idle', gustT:5, gustDir:1, rk:null, result:null,
@@ -1081,6 +1087,7 @@ function gameOver(msg){
 function usePower(kind){
   if (G.state !== 'play') return;
   if ((kind === 'glue' && G.glue) || (kind === 'calm' && G.calmT > 0) || (kind === 'aim' && G.aimT > 0)) return;   // zaten aktif
+  if (kind === 'undo' && !canUndo()){ addText('Geri alınacak blok yok', W/2, topY() + 60, '#ffd0d0', 18); beep(200, .1, 'square', .06); return; }
   if (save.pw[kind] > 0){ save.pw[kind]--; persist(); }
   else if (!G.adUsed[kind]){   // hiç kalmadıysa: oyun başına bir kez reklam izleyerek
     showRewardedAd(() => { G.adUsed[kind] = true; activatePower(kind); });
@@ -1088,7 +1095,20 @@ function usePower(kind){
   } else return;
   activatePower(kind);
 }
+// Geri al: kule dururken son konan bloğu kaldırır
+const canUndo = () => G.state === 'play' && G.blocks.length > 1 && !(G.cur && G.cur.phase === 'drop') && !G.blocks.some(b => b.vx);
+function doUndo(){
+  const b = G.blocks.pop();
+  G.score = Math.max(0, G.score - 1); G.combo = 0; G.unstable = 0;
+  if (b.flag) G.flagged = false;
+  if (G.L && G.L.g === 'limit') G.blocksLeft++;
+  burst(b.x, b.y + b.h/2, '#ffffff', 14); burst(b.x, b.y + b.h/2, skinColor(b.type), 10);
+  addText('↩️ Geri alındı', W/2, topY() + 60, '#d6f5ff', 20);
+  beep(880, .08, 'triangle', .1, -500); setTimeout(() => beep(520, .1, 'triangle', .1, -200), 70);
+  if (G.cur && G.cur.phase === 'swing') G.cur.y = topY() + hookOff();
+}
 function activatePower(kind){
+  if (kind === 'undo'){ doUndo(); vib(20); qProg('power', 1); updatePw(); return; }
   if (kind === 'glue'){ G.glue = true; addText('Yapıştırıcı hazır!', W/2, topY() + 60, '#ffb300', 20); }
   else if (kind === 'aim'){ G.aimT = 5; addText('Yardım çizgisi: 5 sn', W/2, topY() + 60, '#d6f5ff', 20); }
   else { G.calmT = 5; addText('Rüzgâr durdu!', W/2, topY() + 60, '#bfe9ff', 20); }
@@ -1097,8 +1117,8 @@ function activatePower(kind){
   updatePw();
 }
 function updatePw(){
-  for (const [kind, id] of [['glue', 'Glue'], ['calm', 'Calm'], ['aim', 'Aim']]){
-    const btn = $('p' + id), cnt = $('c' + id), n = save.pw[kind];
+  for (const [kind, id] of [['glue', 'Glue'], ['calm', 'Calm'], ['aim', 'Aim'], ['undo', 'Undo']]){
+    const btn = $('p' + id), cnt = $('c' + id), n = save.pw[kind] || 0;
     const active = kind === 'glue' ? G.glue : kind === 'aim' ? G.aimT > 0 : G.calmT > 0;
     const adOk = n === 0 && !G.adUsed[kind];
     cnt.textContent = n > 0 ? n : adOk ? '▶' : '0';
@@ -3138,7 +3158,7 @@ tapBtn('ssBuy', () => buy('pass'));
 tapBtn('modeWeekly', () => show('weekly'));
 tapBtn('modeBack', () => show('menu'));
 tapBtn('setBack', () => show('menu'));
-for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim']])
+for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim'], ['pUndo', 'undo']])
   $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); usePower(kind); });
 document.querySelectorAll('.tab[data-tab]').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); shopTab = t.dataset.tab; renderShop(); }));
 tapBtn('bDailyBack', () => show('menu'));

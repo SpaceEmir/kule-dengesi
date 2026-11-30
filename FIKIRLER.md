@@ -41,7 +41,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 2. [x] **Ateş Taşı'nda lav fışkırması**: Yerden ara ara lav topu fışkırır, kuleye çarparsa sallar
 3. [x] **Rekor bayrağı**: Rekor kırınca kulenin tepesine bayrak dikilir, havai fişek patlar
 4. [x] **Şans çarkı**: Günde bir ücretsiz çevirme (jeton, güçlendirme, görünüm parçası), reklam izleyince bir çevirme daha
-5. [ ] **Geri al güçlendirmesi**: Son konan bloğu geri alır (kule yıkılmadan önce)
+5. [x] **Geri al güçlendirmesi**: Son konan bloğu geri alır (kule yıkılmadan önce)
 6. [ ] **Maskot**: Kulenin tepesinde duran küçük bir kedi ya da robot. Kostümleri mağazadan alınır
 7. [ ] **Kule fotoğrafı**: Oyun bitince kulenin resmini kaydet ve arkadaşlarına gönder (oyunun reklamı da olur)
 8. [ ] **Ana ekrana ekle (PWA)**: Oyun telefonda uygulama gibi açılır, internet olmadan da oynanır
@@ -66,7 +66,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 - [x] Günlük ödül (7 günlük takvim)
 - [x] Görünümler (blok ve gökyüzü)
 - [x] Yeni bloklar: Buz, Balon, Bomba
-- [x] Güçlendirmeler (Yapıştırıcı, Rüzgâr Dur) ve bölgeler
+- [x] Güçlendirmeler (Yapıştırıcı, Rüzgâr Dur, Yardım Çizgisi, Geri Al) ve bölgeler
 - [x] Seviyeler, yıldızlar, roketle gezegene uçuş (Yeşilova → Kızıl Kum)
 - [x] Yardımcı çizgi kaldırıldı (göz kararı oynanış)
 - [x] Günlük görevler + bonus sandık
