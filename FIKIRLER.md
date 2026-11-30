@@ -61,6 +61,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 18. [ ] **Hile koruması**: Sıralamadaki skorların sunucuda kontrol edilmesi
 
 ## ✅ Yapılanlar
+### 🏗️ Temel oyun
 - [x] Temel oyun: vinç, sallanan blok, denge, rüzgâr
 - [x] Günlük ödül (7 günlük takvim)
 - [x] Görünümler (blok ve gökyüzü)
@@ -70,40 +71,48 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 - [x] Yardımcı çizgi kaldırıldı (göz kararı oynanış)
 - [x] Günlük görevler + bonus sandık
 
-## 🪐 Yeni gezegenler
-Her gezegenin son seviyesinde uzaya çıkılır, uzay her gezegende biraz daha yüksekte.
+### 🪐 Gezegenler
 - [x] **Buzul**: Buz bloklar çok gelir, zemin kaygan
-- [x] **Ateş Taşı**: Bazı bloklar ısınıp küçülür, havada kıvılcımlar uçar (gerçek lav fışkırması henüz yok, aşağıdaki yeni fikirlere eklendi)
+- [x] **Ateş Taşı**: Bazı bloklar ısınıp küçülür, havada kıvılcımlar uçar (gerçek lav fışkırması henüz yok, yeni fikirlerde 2. madde)
 - [x] **Mantarya**: Zıplayan mantar bloklar, düşük yerçekimi
 - [x] **Halka Dünya**: Yerçekimi yön değiştirir, kule yana çekilir
 - [x] **Kristal Çekirdek**: Son gezegen, her şeyin karışık geldiği zor final
 
-## 🧱 Yeni blok fikirleri
+### 🧱 Bloklar
 - [x] **Yapışkan blok**: Üstüne konan blok kaymaz
 - [x] **Mıknatıs**: Düşen bloğu biraz kendine çeker
 - [x] **Cam blok**: Çok ağır blok konursa kırılır
 - [x] **Yaylı blok**: Üstüne konan blok bir kez zıplar
 - [x] **Hayalet blok**: Yarı görünmez, yeri tahmin edilmeli
 
-## 🎮 Oyun modları
+### 🎮 Oyun modları
 - [x] **Haftalık meydan okuma**: Herkese aynı kule ve aynı rüzgâr, en yüksek skor kazanır
 - [x] **Zamana karşı**: 60 saniyede en yüksek kule
 - [x] **Patron seviyeleri**: Her gezegenin 5. seviyesinde dev bir rüzgâr ya da deprem
 - [x] **Hayatta kalma**: Yere sürekli deprem gelir, kuleyi ayakta tut
 
-## 🏆 Oyuncuyu geri getiren şeyler
+### 🏆 Oyuncuyu geri getiren şeyler
 - [x] **Başarımlar** (ör. "100 mükemmel koyuş", "ilk bomba", "uzaya ilk çıkış") ve rozetler
 - [x] **Haftalık görevler**: Günlük görevlerden daha büyük ödüllü
 - [x] **Sezon kartı**: Oynadıkça seviye atlayan ödül yolu (ücretsiz + ücretli sıra)
 - [x] **Sıralama tablosu**: Sonsuz Kule ve haftalık tablo
-- [~] **Bildirim**: "Günlük ödülün hazır!" (ayarı hazır, telefonda gerçekten çalışması uygulama olunca)
 
-## 🎨 Görünüm ve his
+### 🎨 Görünüm ve his
 - [x] Yeni blok görünümleri: Şeker, Lego, Taş, Kristal, Elmas, Ejderha
 - [x] Yeni gökyüzleri: Kuzey Işıkları, Yağmurlu, Deniz Altı
 - [x] Kule yıkılırken ağır çekim
-- [ ] Kulenin tepesine bayrak dikme animasyonu (rekorda)
 - [x] Ses efekti ve müzik açma/kapatma ayrı ayrı
+
+### 🔧 Teknik işler
+- [x] İlerlemeyi buluta kaydetme (telefon değişince kaybolmasın)
+- [x] İlk açılışta kısa eğitim (nasıl oynanır)
+- [x] İngilizce dil desteği (daha çok oyuncu)
+
+## 🏆 Oyuncuyu geri getiren şeyler
+- [~] **Bildirim**: "Günlük ödülün hazır!" (ayarı hazır, telefonda gerçekten çalışması uygulama olunca)
+
+## 🎨 Görünüm ve his
+- [ ] Kulenin tepesine bayrak dikme animasyonu (rekorda)
 
 ## 💰 Para kazanma (telefon uygulaması olunca)
 - [~] Ödüllü reklamlar: Devam et, 2 kat günlük ödül, ücretsiz güçlendirme (test reklamıyla çalışıyor, gerçek reklam uygulama olunca)
@@ -114,6 +123,3 @@ Her gezegenin son seviyesinde uzaya çıkılır, uzay her gezegende biraz daha y
 
 ## 🔧 Teknik işler
 - [ ] Seviye zorluklarını gerçek oyuncularla test edip ayarlamak
-- [x] İlerlemeyi buluta kaydetme (telefon değişince kaybolmasın)
-- [x] Oyun ilk açılışta kısa bir eğitim (nasıl oynanır)
-- [x] İngilizce dil desteği (daha çok oyuncu)
