@@ -1,0 +1,37 @@
+rules_version = '2';
+// Kule Dengesi güvenlik kuralları.
+// Firebase konsolu → Firestore Database → Rules sekmesine bu dosyanın tamamını yapıştır ve "Publish" de.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Bulut kaydı: 8 harfli kodu bilen okuyabilir ve güncelleyebilir. Kodlar listelenemez (tahmin edilemez).
+    match /saves/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && validSave(code) && request.resource.data.uid == request.auth.uid;
+      allow update: if request.auth != null && validSave(code);
+    }
+
+    // Sıralama tablosu: herkes okur, her oyuncu yalnızca kendi skorunu yazar ve skor düşemez.
+    match /boards/{board}/scores/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && (board == 'endless' || board.matches('w[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+        && request.resource.data.keys().hasOnly(['name', 'score', 't'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 30
+        && request.resource.data.score is int
+        && request.resource.data.score > 0 && request.resource.data.score <= 999
+        && request.resource.data.t == request.time
+        && (resource == null || request.resource.data.score >= resource.data.score);
+    }
+  }
+
+  function validSave(code) {
+    return code.matches('[A-Z2-9]{8}')
+      && request.resource.data.keys().hasOnly(['save', 'uid', 't'])
+      && request.resource.data.save is string
+      && request.resource.data.save.size() < 200000
+      && request.resource.data.uid is string
+      && request.resource.data.t == request.time;
+  }
+}

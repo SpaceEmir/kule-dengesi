@@ -103,6 +103,14 @@ small{opacity:.75}
 #toast.on{transform:translate(-50%,0)}
 #toast span{color:#ffd54a;font-weight:800;font-size:14px}
 /* Görevler */
+.lblist{display:flex;flex-direction:column;gap:4px;width:300px;max-width:88vw}
+.lbrow{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:10px;padding:8px 12px;font-size:15px}
+.lbrow .r{min-width:30px;font-weight:800;opacity:.85;text-align:left}
+.lbrow .n{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow .s{font-weight:800;color:#ffd54a}
+.lbrow.me{background:#f6c45340;outline:2px solid #f6c453}
+.lbgap{opacity:.5;font-size:14px}
+#lbNick{font:inherit;font-size:16px;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:0;-webkit-user-select:text;user-select:text}
 .qtab{position:relative}.qtab.dot::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff4d6d}
 .quest b{display:block;font-size:15px;margin:2px 0 6px}
 .quest.got{opacity:.5}
@@ -153,7 +161,10 @@ small{opacity:.75}
     <button id="bPlay" class="btn">♾️ Sonsuz Kule</button>
     <button id="bModes" class="btn">🎮 Modlar</button>
   </div>
-  <button id="bWeekly" class="btn">🏁 Haftalık Meydan Okuma</button>
+  <div class="row">
+    <button id="bWeekly" class="btn">🏁 Haftalık</button>
+    <button id="bLB" class="btn">🏆 Sıralama</button>
+  </div>
   <div class="row">
     <button id="bShop" class="btn">🛒 Mağaza</button>
     <button id="bAch" class="btn">🏅 Başarımlar</button>
@@ -221,8 +232,9 @@ small{opacity:.75}
   <div class="item"><div class="info"><b>📳 Titreşim</b></div><button id="bVib" class="btn small">Açık</button></div>
   <div class="item"><div class="info"><b>🔔 Bildirimler</b><br><small>Günlük ödül hazır olunca</small></div><button id="bNotif" class="btn small">Kapalı</button></div>
   <div class="item"><div class="info"><b>🌐 Dil / Language</b></div><button id="bLang" class="btn small">Türkçe</button></div>
-  <div class="item"><div class="info"><b>💾 İlerlemeyi taşı</b><br><small>Yeni telefona geçerken kayıt kodunu kullan</small></div>
+  <div class="item"><div class="info"><b>☁️ Bulut kaydı</b><br><small id="cloudInfo">Bağlanıyor…</small></div>
     <div style="display:flex;flex-direction:column;gap:6px"><button id="bExport" class="btn small">Kodu al</button><button id="bImport" class="btn small">Kod gir</button></div></div>
+  <div class="note" style="max-width:300px;margin-top:-4px">Yeni telefonda Kod gir'e bas ve bu kodu yaz, ilerlemen geri gelir</div>
   <div class="item"><div class="info"><b>🎓 Nasıl oynanır?</b><br><small>Eğitimi tekrar oyna</small></div><button id="bTut" class="btn small">Oyna</button></div>
   <div class="note" style="margin-top:4px">Kule Dengesi · test sürümü</div>
   <button id="setBack" class="btn">Menü</button>
@@ -262,7 +274,18 @@ small{opacity:.75}
   <div id="wkGoals" class="wkgoals"></div>
   <div id="wkTimer" class="note" style="margin-top:0"></div>
   <button id="wkStart" class="btn big">Başla</button>
+  <button id="wkLB" class="btn">🏆 Sıralama</button>
   <button id="wkBack" class="btn">Menü</button>
+</div>
+
+<div id="lb" class="ui hidden scroll">
+  <h2>🏆 Sıralama</h2>
+  <div class="tabs"><button class="tab lbtab" data-lb="e">♾️ Sonsuz Kule</button><button class="tab lbtab" data-lb="w">🏁 Haftalık</button></div>
+  <div id="lbSub" class="sub"></div>
+  <div id="lbNickBox" class="item hidden"><div class="info"><b>Takma adını seç</b><br><small>Sıralamada herkes bu adı görür</small><input id="lbNick" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button id="lbNickOk" class="btn small gold">Kaydet</button></div>
+  <div id="lbMe" class="note" style="margin-top:0"></div>
+  <div id="lbList" class="lblist"></div>
+  <button id="lbBack" class="btn">Menü</button>
 </div>
 
 <div id="quests" class="ui hidden scroll">
@@ -336,12 +359,25 @@ const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
   pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0, ss:null},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
-function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); }
+function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (typeof cloudSoon === 'function') cloudSoon(); }
 // ---------- Dil (Türkçe / English) ----------
 // Oyun Türkçe yazıldı. İngilizce seçilince ekrana yazılan her yazı aşağıdaki tablolarla çevrilir.
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '🏁 Haftalık':'🏁 Weekly', '🏆 Sıralama':'🏆 Leaderboard', '♾️ Sonsuz Kule':'♾️ Endless Tower', 'Takma adını seç':'Pick a nickname',
+  'Sıralamada herkes bu adı görür':'Everyone sees this name on the leaderboard', 'Kaydet':'Save', 'Takma ad':'Nickname',
+  'Sonsuz Kule rekorları · en yüksek kat':'Endless Tower records · highest floor', 'Bu haftanın rekorları · en yüksek kat':"This week's records · highest floor",
+  'Yükleniyor…':'Loading…', 'Henüz kimse yok. İlk sen ol!':'Nobody here yet. Be the first!', 'İnternet yok ya da bağlanılamadı':'No internet or could not connect',
+  'Takma adın:':'Your nickname:', '✏️ Değiştir':'✏️ Change', 'Henüz bir rekorun yok, oynayıp sıralamaya gir!':"No record yet, play to get on the board!",
+  '☁️ Bulut kaydı':'☁️ Cloud save', 'Bağlanıyor…':'Connecting…', 'Kodun:':'Your code:', 'İnternet yok · ilerleme bu telefonda duruyor':'No internet · progress is kept on this phone',
+  "Yeni telefonda Kod gir'e bas ve bu kodu yaz, ilerlemen geri gelir":'On a new phone tap Enter code and type this code to get your progress back',
+  'Kod kopyalandı':'Code copied', 'Kayıt kodunu yaz:':'Type the save code:', 'Kod 8 harf ve rakamdan oluşur':'The code has 8 letters and digits',
+  'Kod bulunamadı':'Code not found', 'Harfleri kontrol et':'Check the letters', 'Bağlanılamadı':'Could not connect', 'İnternet bağlantını kontrol et':'Check your internet connection',
+  'Bu zaten bu telefonun kodu':'This is already the code of this phone', 'Ad 3–12 harf olmalı':'Name must be 3–12 characters', 'Sadece harf, rakam, boşluk ve _ kullan':'Use only letters, digits, space and _',
+  'Bu ad uygun değil':'This name is not allowed', 'Başka bir ad dene':'Try another name', 'Takma ad kaydedildi':'Nickname saved',
+  'Bu cihazdaki ilerleme silinip buluttaki ilerleme yüklenecek. Emin misin?':'Progress on this device will be replaced with the cloud progress. Are you sure?',
+  '🏆 Sıralamaya girmek için menüden takma ad seç!':'🏆 Pick a nickname in the menu to join the leaderboard!',
   'Kule Dengesi':'Tower Balance', 'Dokun, bırak, dengede tut!':'Tap, drop, keep it balanced!',
   'Ekrana dokununca blok düşer. 6. kattan sonra rüzgâr başlar. Ağırlığı ortada tut, yoksa kule yıkılır!':'Tap the screen to drop a block. Wind starts after floor 6. Keep the weight centered or the tower falls!',
   '(İleride burada ödüllü reklam olacak)':'(A rewarded ad will play here later)', '(Reklamsız: reklam izlemeden)':'(Ad-free: no ad needed)',
@@ -416,6 +452,8 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^Son kayıt: az önce$/, 'Saved: just now'], [/^Son kayıt: (\d+) dk önce$/, 'Saved: $1 min ago'], [/^Son kayıt: (\d+) sa önce$/, 'Saved: $1 h ago'], [/^Son kayıt: (\d+) gün önce$/, 'Saved: $1 days ago'],
+  [/^Senin sıran: (\d+)\.$/, 'Your rank: $1'], [/^🏆 Sıralamada (\d+)\. sıradasın!$/, '🏆 You are #$1 on the leaderboard!'],
   [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
   [/^Sadece (\d+) blokla (\d+) kata çık$/, 'Reach $2 floors with only $1 blocks'], [/^(\d+) saniyede (\d+) kata çık$/, 'Reach $2 floors in $1 seconds'],
   [/^🚀 (\d+) kata çık ve uzaya ulaş!$/, '🚀 Reach $1 floors and get to space!'], [/^Sonsuz Kule'de (\d+)\. kata çık$/, 'Reach floor $1 in Endless Tower'],
@@ -485,7 +523,7 @@ if (LANG === 'en'){
     CanvasRenderingContext2D.prototype[fn] = function(t, ...a){ return orig.call(this, tx(String(t)), ...a); };
   }
   // Sayfa yazıları: hem ilk açılışta hem sonradan eklenenler
-  const doNode = n => { if (n.nodeType === 3){ if (n.__en !== n.data){ n.data = tx(n.data); n.__en = n.data; } } else if (n.childNodes && n.nodeName !== 'SCRIPT' && n.nodeName !== 'STYLE') n.childNodes.forEach(doNode); };
+  const doNode = n => { if (n.nodeType === 3){ if (n.parentElement && n.parentElement.closest('.notx')) return; if (n.__en !== n.data){ n.data = tx(n.data); n.__en = n.data; } } else if (n.childNodes && n.nodeName !== 'SCRIPT' && !(n.classList && n.classList.contains('notx')) && n.nodeName !== 'STYLE') n.childNodes.forEach(doNode); };
   doNode(document.body);
   new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') doNode(m.target); else m.addedNodes.forEach(doNode); }))
     .observe(document.body, {childList:true, subtree:true, characterData:true});
@@ -965,6 +1003,8 @@ function gameOver(msg){
       $('bMenu').textContent = 'Menü';
     }
     if (questReady()) $('oInfo').innerHTML += '<br><span class="qhint">📋 Ödülü bekleyen görevin var!</span>';
+    if ((record || wkRecord) && !save.nick) $('oInfo').innerHTML += '<br><span class="qhint">🏆 Sıralamaya girmek için menüden takma ad seç!</span>';
+    if (record) lbRankAfterGame('e'); else if (wkRecord) lbRankAfterGame('w');
     $('bCont').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta');   // haftalıkta ve zamana karşıda devam yok
     $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta');
     show('over');
@@ -2383,21 +2423,198 @@ function exportSave(){
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => prompt(tx('Bu kodu kopyala:'), code));
   else prompt(tx('Bu kodu kopyala:'), code);
 }
-function importSave(){
-  const code = (prompt(tx('Kayıt kodunu yapıştır:')) || '').trim();
+function importSave(given){
+  const code = (given || prompt(tx('Kayıt kodunu yapıştır:')) || '').trim();
   if (!code) return;
   try {
     if (!code.startsWith('KD1:')) throw 0;
     const data = JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
     if (typeof data !== 'object' || data.coins === undefined) throw 0;
     if (!confirm(tx('Bu cihazdaki ilerleme silinip koddaki ilerleme yüklenecek. Emin misin?'))) return;
+    cloudLocked = true; delete data.cc; data.lbs = {};
     localStorage.setItem('kd_save', JSON.stringify(data)); location.reload();
   } catch (e){ toast('⚠️ ' + tx('Kod hatalı'), tx('Kodu eksiksiz yapıştırdığından emin ol')); }
 }
 
+
+// ---------- Bulut: sıralama tablosu ve bulut kaydı (Firebase) ----------
+// Oyuncular şifresiz (anonim) giriş yapar. Kayıt "saves/KOD" belgesinde, skorlar "boards/TABLO/scores/OYUNCU" belgelerinde durur.
+// Kurallar firestore.rules dosyasında: Firebase konsolu → Firestore → Rules kısmına yapıştırılır.
+const FB_CONFIG = {
+  apiKey:'AIzaSyBV55OynZuGnq8Ek5xCKKPYky20zJq6Kn8', authDomain:'kule-dengesi.firebaseapp.com', projectId:'kule-dengesi',
+  storageBucket:'kule-dengesi.firebasestorage.app', messagingSenderId:'5667193204', appId:'1:5667193204:web:7a6de441064b9ee8a1ac21'};
+const FB_URL = 'https://www.gstatic.com/firebasejs/13.4.0/firebase-';
+let fbPromise = null, cloudState = 'wait';
+function cloud(){   // Firebase'i ilk lazım olunca yükler; internet yoksa hata verir, sonra tekrar dener
+  if (!fbPromise) fbPromise = (async () => {
+    cloudState = 'wait';
+    const [A, U, F] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(FB_URL + m + '.js')));
+    const app = A.initializeApp(FB_CONFIG), auth = U.getAuth(app);
+    await auth.authStateReady();
+    if (!auth.currentUser) await U.signInAnonymously(auth);
+    cloudState = 'ok';
+    return {F, db:F.getFirestore(app), uid:auth.currentUser.uid};
+  })().catch(e => { console.warn('Bulut:', e); fbPromise = null; cloudState = 'err'; renderCloud(); throw e; });
+  return fbPromise;
+}
+
+// ----- Bulut kaydı -----
+const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // karışan harfler (O/0, I/1) yok
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => CODE_ABC[b & 31]).join('');
+const fmtCode = c => c.slice(0, 4) + '-' + c.slice(4);
+let lastUp = '', upTimer = 0, uploading = false, cloudLocked = false, upErr = false;
+function cloudSoon(ms = 15000){ if (!upTimer && !cloudLocked) upTimer = setTimeout(() => cloudUpload().catch(() => {}), ms); }
+async function cloudUpload(){
+  clearTimeout(upTimer); upTimer = 0;
+  if (uploading || cloudLocked) return;
+  const {F, db, uid} = await cloud();
+  uploading = true;
+  try {
+    if (!save.cc){   // ilk kez: bu telefona yeni bir kod ver
+      let c; do c = newCode(); while ((await F.getDoc(F.doc(db, 'saves', c))).exists());
+      save.cc = c; localStorage.setItem('kd_save', JSON.stringify(save));
+    }
+    const data = JSON.stringify(save);
+    if (data !== lastUp && !cloudLocked){
+      await F.setDoc(F.doc(db, 'saves', save.cc), {save:data, uid, t:F.serverTimestamp()});
+      lastUp = data; localStorage.setItem('kd_cloudT', Date.now());
+    }
+    upErr = false;
+  } catch (e){ upErr = true; console.warn('Bulut kaydı:', e); throw e;
+  } finally { uploading = false; renderCloud(); }
+}
+function renderCloud(){
+  const el = $('cloudInfo'); if (!el) return;
+  const t = +localStorage.getItem('kd_cloudT') || 0, m = Math.floor((Date.now() - t) / 60000);
+  const ago = m < 1 ? 'Son kayıt: az önce' : m < 60 ? `Son kayıt: ${m} dk önce` : m < 1440 ? `Son kayıt: ${Math.floor(m/60)} sa önce` : `Son kayıt: ${Math.floor(m/1440)} gün önce`;
+  el.innerHTML = '';
+  if (save.cc){
+    el.append('Kodun: ');
+    const b = document.createElement('b'); b.className = 'notx'; b.textContent = fmtCode(save.cc); el.append(b);
+    if (t){ el.append(document.createElement('br')); el.append(ago); }
+  } else el.append(cloudState === 'err' || upErr ? 'İnternet yok · ilerleme bu telefonda duruyor' : 'Bağlanıyor…');
+}
+function copyCode(){
+  if (!save.cc) return exportSave();   // bulut yoksa eski uzun kod
+  const code = fmtCode(save.cc), done = () => toast('☁️ ' + tx('Kod kopyalandı'), code);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, done);
+  else done();
+}
+async function cloudLoad(){
+  const raw = (prompt(tx('Kayıt kodunu yaz:')) || '').trim();
+  if (!raw) return;
+  if (raw.startsWith('KD1:')) return importSave(raw);
+  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 8) return toast('⚠️ ' + tx('Kod hatalı'), tx('Kod 8 harf ve rakamdan oluşur'));
+  if (code === save.cc) return toast('☁️ ' + tx('Bu zaten bu telefonun kodu'), fmtCode(code));
+  try {
+    const {F, db} = await cloud();
+    const snap = await F.getDoc(F.doc(db, 'saves', code));
+    if (!snap.exists()) return toast('⚠️ ' + tx('Kod bulunamadı'), tx('Harfleri kontrol et'));
+    const data = JSON.parse(snap.data().save);
+    if (typeof data !== 'object' || data.coins === undefined) throw 0;
+    if (!confirm(tx('Bu cihazdaki ilerleme silinip buluttaki ilerleme yüklenecek. Emin misin?'))) return;
+    cloudLocked = true; clearTimeout(upTimer);
+    data.cc = code; data.lbs = {};
+    localStorage.setItem('kd_save', JSON.stringify(data)); location.reload();
+  } catch (e){ toast('⚠️ ' + tx('Bağlanılamadı'), tx('İnternet bağlantını kontrol et')); }
+}
+addEventListener('visibilitychange', () => { if (document.hidden && cloudState === 'ok') cloudUpload().catch(() => {}); });
+
+// ----- Sıralama tablosu -----
+// İki tablo: Sonsuz Kule (en iyi kat, hiç sıfırlanmaz) ve Haftalık (her pazartesi yeni tablo).
+const LB_MAX = 999;
+let lbTab = 'e', lbSeq = 0, lbFrom = 'menu';
+const lbBoard = k => k === 'e' ? 'endless' : 'w' + weekInfo().id;
+const lbScore = k => { if (k === 'w') ensureWeek(); return Math.min(LB_MAX, (k === 'e' ? save.best : save.wk.best) | 0); };
+const NICK_BAD_WORDS = ['amk', 'aq', 'oc', 'sik', 'got', 'pic', 'mal', 'sex', 'ass', 'yarak', 'amq'];
+const NICK_BAD_PARTS = ['orospu', 'yarrak', 'pezevenk', 'kahpe', 'ibne', 'gavat', 'yavsak', 'amcik', 'amina', 'surtuk', 'kaltak', 'siktir',
+  'sikerim', 'sikik', 'sikis', 'dalyarak', 'gotveren', 'kerhane', 'fuck', 'shit', 'bitch', 'dick', 'cunt', 'nigg', 'fagg', 'porn', 'whore', 'slut',
+  'penis', 'vagin', 'hitler', 'nazi', 'rape', 'tecavuz', 'seks'];
+function nickProblem(raw){
+  const n = raw.trim().replace(/\s+/g, ' ');
+  if ([...n].length < 3 || [...n].length > 12) return 'Ad 3–12 harf olmalı';
+  if (!/^[\p{L}\p{N} _]+$/u.test(n)) return 'Sadece harf, rakam, boşluk ve _ kullan';
+  const flat = n.toLocaleLowerCase('tr').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u')
+    .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
+  const words = flat.split(/[ _]+/), joined = flat.replace(/[^a-z]/g, '');
+  if (words.some(w => NICK_BAD_WORDS.includes(w)) || NICK_BAD_PARTS.some(p => joined.includes(p))) return 'Bu ad uygun değil';
+  return null;
+}
+async function lbSubmit(k){
+  if (!save.nick) return;
+  const score = lbScore(k), b = lbBoard(k), sig = b + ':' + score + ':' + save.nick;
+  save.lbs = save.lbs || {};
+  if (score <= 0 || save.lbs[k] === sig) return;
+  const {F, db, uid} = await cloud();
+  await F.setDoc(F.doc(db, 'boards', b, 'scores', uid), {name:save.nick, score, t:F.serverTimestamp()});
+  save.lbs[k] = sig; persist();
+}
+function lbRow(rank, name, score, me){
+  const r = document.createElement('div'); r.className = 'lbrow' + (me ? ' me' : '');
+  const a = document.createElement('div'); a.className = 'r'; a.textContent = ['🥇', '🥈', '🥉'][rank - 1] || rank + '.';
+  const n = document.createElement('div'); n.className = 'n notx'; n.textContent = name;
+  const s = document.createElement('div'); s.className = 's'; s.textContent = score;
+  r.append(a, n, s); return r;
+}
+async function renderLB(){
+  document.querySelectorAll('.lbtab').forEach(t => t.classList.toggle('on', t.dataset.lb === lbTab));
+  $('lbSub').textContent = lbTab === 'e' ? 'Sonsuz Kule rekorları · en yüksek kat' : 'Bu haftanın rekorları · en yüksek kat';
+  $('lbNickBox').classList.toggle('hidden', !!save.nick);
+  $('lbNick').placeholder = tx('Takma ad');
+  const me = $('lbMe'); me.innerHTML = '';
+  if (save.nick){
+    me.append('Takma adın: ');
+    const b = document.createElement('b'); b.className = 'notx'; b.textContent = save.nick; me.append(b, ' ');
+    const e = document.createElement('button'); e.className = 'tab'; e.textContent = '✏️ Değiştir';
+    e.onclick = () => { $('lbNick').value = save.nick; $('lbNickBox').classList.remove('hidden'); $('lbNick').focus(); };
+    me.append(e);
+  }
+  const box = $('lbList'); box.innerHTML = '<div class="lbgap">Yükleniyor…</div>';
+  const seq = ++lbSeq, k = lbTab, mine = lbScore(k);
+  try {
+    await lbSubmit(k).catch(e => console.warn('Skor gönderilemedi:', e));
+    const {F, db, uid} = await cloud();
+    const col = F.collection(db, 'boards', lbBoard(k), 'scores');
+    const snap = await F.getDocs(F.query(col, F.orderBy('score', 'desc'), F.limit(50)));
+    if (seq !== lbSeq) return;
+    box.innerHTML = '';
+    let found = false;
+    snap.docs.forEach((d, i) => { const v = d.data(), isMe = d.id === uid; found = found || isMe; box.appendChild(lbRow(i + 1, v.name, v.score, isMe)); });
+    if (!snap.size) box.innerHTML = '<div class="lbgap">Henüz kimse yok. İlk sen ol!</div>';
+    if (!found && save.nick && mine > 0){
+      const above = (await F.getCountFromServer(F.query(col, F.where('score', '>', mine)))).data().count;
+      if (seq !== lbSeq) return;
+      const g = document.createElement('div'); g.className = 'lbgap'; g.textContent = '⋯'; box.appendChild(g);
+      box.appendChild(lbRow(above + 1, save.nick, mine, true));
+    }
+    if (save.nick && mine <= 0){ const g = document.createElement('div'); g.className = 'lbgap'; g.textContent = 'Henüz bir rekorun yok, oynayıp sıralamaya gir!'; box.appendChild(g); }
+  } catch (e){
+    console.warn('Sıralama:', e);
+    if (seq === lbSeq) box.innerHTML = '<div class="lbgap">İnternet yok ya da bağlanılamadı</div>';
+  }
+}
+function saveNick(){
+  const raw = $('lbNick').value, err = nickProblem(raw);
+  if (err) return toast('⚠️ ' + tx(err), tx('Başka bir ad dene'));
+  save.nick = raw.trim().replace(/\s+/g, ' '); save.lbs = {}; persist();
+  $('lbNick').blur(); toast('🏆 ' + tx('Takma ad kaydedildi'), save.nick);
+  renderLB();
+}
+async function lbRankAfterGame(k){   // oyun bitince: rekor varsa gönder ve sırayı göster
+  if (!save.nick) return;
+  try {
+    await lbSubmit(k);
+    const {F, db} = await cloud(), score = lbScore(k);
+    const above = (await F.getCountFromServer(F.query(F.collection(db, 'boards', lbBoard(k), 'scores'), F.where('score', '>', score)))).data().count;
+    if (G.state === 'over' && !$('over').classList.contains('hidden'))
+      $('oInfo').insertAdjacentHTML('beforeend', `<br><span class="qhint">🏆 Sıralamada ${above + 1}. sıradasın!</span>`);
+  } catch (e){ console.warn('Sıralama:', e); }
+}
+
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && G.wk));
@@ -2416,6 +2633,8 @@ function show(id){
   if (id === 'achs') renderAch();
   if (id === 'modes') renderModes();
   if (id === 'season') renderSeason();
+  if (id === 'lb') renderLB();
+  if (id === 'settings') renderCloud();
   for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
   if (id === 'shop') renderShop();
   if (id === 'daily') renderDaily();
@@ -2527,8 +2746,14 @@ tapBtn('bLang', () => { save.lang = LANG === 'en' ? 'tr' : 'en'; persist(); loca
 tapBtn('bMusic', () => { save.music = !save.music; persist(); show('settings'); });
 tapBtn('bSfx', () => { save.sfx = save.sfx === false; persist(); show('settings'); });
 tapBtn('bVib', () => { save.vib = save.vib === false; persist(); show('settings'); if (save.vib) vib(40); });
-tapBtn('bExport', exportSave);
-tapBtn('bImport', importSave);
+tapBtn('bExport', copyCode);
+tapBtn('bImport', cloudLoad);
+tapBtn('bLB', () => { lbFrom = 'menu'; lbTab = 'e'; show('lb'); });
+tapBtn('wkLB', () => { lbFrom = 'weekly'; lbTab = 'w'; show('lb'); });
+tapBtn('lbBack', () => show(lbFrom));
+tapBtn('lbNickOk', saveNick);
+$('lbNick').addEventListener('keydown', e => { if (e.key === 'Enter') saveNick(); });
+document.querySelectorAll('.lbtab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); lbTab = t.dataset.lb; renderLB(); }));
 tapBtn('bTut', () => { save.tut = false; persist(); startTutorial(); });
 tapBtn('bSettings', () => show('settings'));
 tapBtn('bModes', () => show('modes'));
@@ -2559,6 +2784,7 @@ checkSubDaily();
 stat('stars', totalStars(), true);
 if (!save.st.rocket && LEVELS.some((L, i) => L.g === 'rocket' && save.lv[i])) stat('rocket', 1);
 if (save.best) stat('height', save.best, true);   // ödül hazırsa açılışta göster
+setTimeout(() => cloudUpload().catch(() => {}), 2500);   // açılışta buluta bağlan ve kaydet
 let last = performance.now();
 function loop(now){
   const dt = Math.min(.033, (now - last)/1000); last = now;

@@ -4,7 +4,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fi
 
 ## 📌 Emir'in sırası (bu sırayla yapılacak)
 1. [x] Haftalık meydan okuma
-2. [ ] Sıralama tablosu (⏳ sunucu hesabı gerekiyor: Firebase gibi bir servise hesap açılınca yapılacak)
+2. [x] Sıralama tablosu (Firebase: Sonsuz Kule ve haftalık tablo, takma ad)
 3. [x] Başarımlar ve rozetler
 4. [x] Mağazada gerçek para bölümü (aşağıdaki "Mağaza planı")
 5. [x] Kule yıkılırken ağır çekim
@@ -21,7 +21,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yeni fi
 16. [x] Patron seviyeleri ve hayatta kalma modu
 17. [x] Haftalık görevler
 18. [x] Sezon kartı
-19. [~] İlerlemeyi buluta kaydetme (✅ şimdilik Ayarlar'da "kayıt kodu" ile yeni telefona taşıma var; ⏳ otomatik bulut kaydı için Firebase hesabı gerekiyor)
+19. [x] İlerlemeyi buluta kaydetme (Firebase: otomatik kayıt, 8 harflik kodla yeni telefona taşıma)
 20. Seviye zorluklarını gerçek oyuncularla test edip ayarlamak (en sona, şimdilik yok)
 
 ### 💰 Mağaza planı (gerçek para)
@@ -68,7 +68,7 @@ Her gezegenin son seviyesinde uzaya çıkılır, uzay her gezegende biraz daha y
 - [ ] **Başarımlar** (ör. "100 mükemmel koyuş", "ilk bomba", "uzaya ilk çıkış") ve rozetler
 - [ ] **Haftalık görevler**: Günlük görevlerden daha büyük ödüllü
 - [ ] **Sezon kartı**: Oynadıkça seviye atlayan ödül yolu (ücretsiz + ücretli sıra)
-- [ ] **Sıralama tablosu**: Arkadaşlarla en yüksek kule (sunucu gerekir)
+- [x] **Sıralama tablosu**: Arkadaşlarla en yüksek kule
 - [ ] **Bildirim**: "Günlük ödülün hazır!" (telefon uygulaması olunca)
 
 ## 🎨 Görünüm ve his
@@ -87,6 +87,6 @@ Her gezegenin son seviyesinde uzaya çıkılır, uzay her gezegende biraz daha y
 
 ## 🔧 Teknik işler
 - [ ] Seviye zorluklarını gerçek oyuncularla test edip ayarlamak
-- [ ] İlerlemeyi buluta kaydetme (telefon değişince kaybolmasın)
+- [x] İlerlemeyi buluta kaydetme (telefon değişince kaybolmasın)
 - [ ] Oyun ilk açılışta kısa bir eğitim (nasıl oynanır)
 - [ ] İngilizce dil desteği (daha çok oyuncu)

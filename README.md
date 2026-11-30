@@ -10,7 +10,8 @@ Telefonda oynanan bir kule dengesi oyunu. Vinçten sallanan blokları bırak, ku
 - Güçlendirmeler: Yapıştırıcı, Rüzgârı Durdur, Yardım Çizgisi
 - 📋 Günlük ve haftalık görevler, 🏅 başarımlar, 🎟️ sezon kartı, 🎁 günlük ödül
 - 🛒 Mağaza: yükseltmeler, görünümler, premium bölüm (şimdilik test modu, gerçek para alınmaz)
-- ⚙️ Ayarlar: müzik, ses, titreşim, bildirim, Türkçe / English, kayıt kodu ile ilerleme taşıma
+- 🏆 Sıralama tablosu (Sonsuz Kule ve haftalık) ve ☁️ bulut kaydı (Firebase, kurallar: `firestore.rules`)
+- ⚙️ Ayarlar: müzik, ses, titreşim, bildirim, Türkçe / English, 8 harflik kodla ilerlemeyi yeni telefona taşıma
 - İlk açılışta kısa eğitim, kule yıkılırken ağır çekim
 
 ## Nasıl oynanır
