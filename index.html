@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1b2a4a">
+<meta name="apple-mobile-web-app-title" content="Kule Dengesi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Kule Dengesi</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -245,6 +250,7 @@ small{opacity:.75}
   <div class="item"><div class="info"><b>☁️ Bulut kaydı</b><br><small id="cloudInfo">Bağlanıyor…</small></div>
     <div style="display:flex;flex-direction:column;gap:6px"><button id="bExport" class="btn small">Kodu al</button><button id="bImport" class="btn small">Kod gir</button></div></div>
   <div class="note" style="max-width:300px;margin-top:-4px">Yeni telefonda Kod gir'e bas ve bu kodu yaz, ilerlemen geri gelir</div>
+  <div class="item"><div class="info"><b>📲 Ana ekrana ekle</b><br><small>Uygulama gibi açılır, internetsiz de oynanır</small></div><button id="bInstall" class="btn small">Ekle</button></div>
   <div class="item"><div class="info"><b>🎓 Nasıl oynanır?</b><br><small>Eğitimi tekrar oyna</small></div><button id="bTut" class="btn small">Oyna</button></div>
   <div class="note" style="margin-top:4px">Kule Dengesi · test sürümü</div>
   <button id="setBack" class="btn">Menü</button>
@@ -384,6 +390,9 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '📲 Ana ekrana ekle':'📲 Add to home screen', 'Uygulama gibi açılır, internetsiz de oynanır':'Opens like an app and works offline', 'Ekle':'Add', 'Ekli ✓':'Added ✓',
+  'Ana ekrana eklendi!':'Added to home screen!', 'Artık simgesinden açabilirsin':'You can now open it from its icon', "Safari'de Paylaş düğmesine bas":'In Safari tap the Share button',
+  'Sonra "Ana Ekrana Ekle"yi seç':'Then choose "Add to Home Screen"', 'Tarayıcı menüsünü aç (⋮)':'Open the browser menu (⋮)', '"Ana ekrana ekle" ya da "Uygulamayı yükle"yi seç':'Choose "Add to Home screen" or "Install app"',
   '📸 Fotoğraf':'📸 Photo', 'Benim kulemi geçebilir misin?':'Can you beat my tower?', 'Fotoğraf kaydedildi':'Photo saved', 'İndirilenler klasörüne bak':'Check your Downloads folder',
   'Maskot':'Mascot', 'Maskot yok':'No mascot', 'Kedi':'Cat', 'Kurbağa':'Frog', 'Penguen':'Penguin', 'Robot':'Robot', 'Şapkalar':'Hats', 'Şapka yok':'No hat',
   'Parti şapkası':'Party hat', 'Noel Baba şapkası':'Santa hat', 'Astronot kaskı':'Space helmet', 'Taç':'Crown',
@@ -3055,6 +3064,27 @@ async function lbRankAfterGame(k){   // oyun bitince: rekor varsa gönder ve sı
   } catch (e){ console.warn('Sıralama:', e); }
 }
 
+
+// ---------- Ana ekrana ekleme (PWA) ----------
+// sw.js oyunu telefona kaydeder: internet yokken de açılır. Android'de "Ekle" düğmesi yükleme penceresini açar,
+// iPhone'da Safari'nin Paylaş menüsünden "Ana Ekrana Ekle" seçilir.
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW:', e)));
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+addEventListener('appinstalled', () => { installEvt = null; toast('📲 ' + tx('Ana ekrana eklendi!'), tx('Artık simgesinden açabilirsin')); });
+function renderInstall(){
+  const b = $('bInstall'); if (!b) return;
+  if (isStandalone()){ b.textContent = 'Ekli ✓'; b.disabled = true; } else { b.textContent = 'Ekle'; b.disabled = false; }
+}
+async function installApp(){
+  if (isStandalone()) return;
+  if (installEvt){ installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) toast('📲 ' + tx('Safari\'de Paylaş düğmesine bas'), tx('Sonra "Ana Ekrana Ekle"yi seç'));
+  else toast('📲 ' + tx('Tarayıcı menüsünü aç (⋮)'), tx('"Ana ekrana ekle" ya da "Uygulamayı yükle"yi seç'));
+}
+
 // ---------- Menüler ----------
 function show(id){
   for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel']) $(s).classList.toggle('hidden', s !== id);
@@ -3080,7 +3110,7 @@ function show(id){
   if (id === 'season') renderSeason();
   if (id === 'lb') renderLB();
   if (id === 'wheel') renderWheel();
-  if (id === 'settings') renderCloud();
+  if (id === 'settings'){ renderCloud(); renderInstall(); }
   for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
   if (id === 'shop') renderShop();
   if (id === 'daily') renderDaily();
@@ -3333,6 +3363,7 @@ tapBtn('bSfx', () => { save.sfx = save.sfx === false; persist(); show('settings'
 tapBtn('bVib', () => { save.vib = save.vib === false; persist(); show('settings'); if (save.vib) vib(40); });
 tapBtn('bExport', copyCode);
 tapBtn('bImport', cloudLoad);
+tapBtn('bInstall', installApp);
 tapBtn('bWheel', () => show('wheel'));
 tapBtn('whSpin', spinWheel);
 tapBtn('whBack', () => { if (!whBusy) show('menu'); });
