@@ -37,7 +37,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yarım 
 Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 
 **Hemen yapılabilir**
-1. [ ] **Yılbaşı etkinliği** (Aralık): Karlı gökyüzü, hediye kutusu blokları, yılbaşı ağacı görünümü, sadece Aralık'ta açılan özel görevler
+1. [x] **Yılbaşı etkinliği** (Aralık): Karlı gökyüzü, hediye kutusu blokları, yılbaşı ağacı görünümü, sadece Aralık'ta açılan özel görevler
 2. [ ] **Ateş Taşı'nda lav fışkırması**: Yerden ara ara lav topu fışkırır, kuleye çarparsa sallar
 3. [x] **Rekor bayrağı**: Rekor kırınca kulenin tepesine bayrak dikilir, havai fişek patlar
 4. [ ] **Şans çarkı**: Günde bir ücretsiz çevirme (jeton, güçlendirme, görünüm parçası), reklam izleyince bir çevirme daha
