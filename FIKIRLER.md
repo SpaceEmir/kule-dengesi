@@ -49,8 +49,8 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 10. [x] **Kombo şov**: x5 ve üstü mükemmelde ekran parlar, özel ses ve ekstra jeton
 
 **Biraz daha düşünmemiz gerekenler**
-11. [ ] **Arkadaş sıralaması**: Arkadaş kodu ile sadece arkadaşlarının olduğu bir tablo
-12. [ ] **Hafta sonu turnuvası**: Cumartesi ve pazar, ilk 10'a büyük ödül
+11. [x] **Arkadaş sıralaması**: Arkadaş kodu ile sadece arkadaşlarının olduğu bir tablo
+12. [x] **Hafta sonu turnuvası**: Cumartesi ve pazar, ilk 10'a büyük ödül
 13. [x] **Kendi bloğunu tasarla**: Renk ve desen seçerek kendi görünümünü yap
 14. [x] **İki kişilik mod**: Aynı telefonda sırayla blok koyma, kuleyi kim yıkarsa kaybeder
 15. [x] **Renk körü modu ve büyük yazılar** (daha çok kişi oynayabilsin)
