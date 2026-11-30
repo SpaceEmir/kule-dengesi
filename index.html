@@ -365,6 +365,7 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '🚩 YENİ REKOR!':'🚩 NEW RECORD!',
   '🏁 Haftalık':'🏁 Weekly', '🏆 Sıralama':'🏆 Leaderboard', '♾️ Sonsuz Kule':'♾️ Endless Tower', 'Takma adını seç':'Pick a nickname',
   'Sıralamada herkes bu adı görür':'Everyone sees this name on the leaderboard', 'Kaydet':'Save', 'Takma ad':'Nickname',
   'Sonsuz Kule rekorları · en yüksek kat':'Endless Tower records · highest floor', 'Bu haftanın rekorları · en yüksek kat':"This week's records · highest floor",
@@ -452,6 +453,7 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^🚩 Rekor: (\d+)$/, '🚩 Record: $1'], [/^(\d+) katı geçtin!$/, 'You passed floor $1!'],
   [/^Son kayıt: az önce$/, 'Saved: just now'], [/^Son kayıt: (\d+) dk önce$/, 'Saved: $1 min ago'], [/^Son kayıt: (\d+) sa önce$/, 'Saved: $1 h ago'], [/^Son kayıt: (\d+) gün önce$/, 'Saved: $1 days ago'],
   [/^Senin sıran: (\d+)\.$/, 'Your rank: $1'], [/^🏆 Sıralamada (\d+)\. sıradasın!$/, '🏆 You are #$1 on the leaderboard!'],
   [/^Fırtınada (\d+) saniye dayan$/, 'Survive the storm for $1 seconds'], [/^(\d+) saniye dayan$/, 'Survive for $1 seconds'],
@@ -812,7 +814,7 @@ function makeGame(state){
     L:null, P:null, li:-1, perf:0, timeLeft:0, blocksLeft:0, startHearts:0,
     gustPhase:'idle', gustT:5, gustDir:1, rk:null, result:null,
     tilt:0, tiltDir:1, tiltT:6, tiltWarn:false,
-    spaceY:SKY_TOP_Y + 200, cloudY:CLOUD_SEA_Y,
+    spaceY:SKY_TOP_Y + 200, cloudY:CLOUD_SEA_Y, fw:[], flagged:false, flash:0,
   };
 }
 const skyObj = () => G.P ? G.P.sky : ((ownsSkin('sky', save.sky) && SKIES[save.sky]) || SKIES.day);
@@ -887,6 +889,28 @@ function stability(wind){
   return {fail, dir, worst};
 }
 
+// Rekor: Sonsuz Kule'de ve haftalıkta önceki en iyi kat (oyun bitene kadar save.best değişmez)
+const recBase = () => !G || G.L || G.mode ? 0 : G.wk ? save.wk.best : save.best;
+// Havai fişek: aşağıdan yükselir, tepede renkli patlar
+const FW_COLORS = ['#ffd54a', '#ff6b9a', '#7fe0ff', '#9dff7a', '#ffffff', '#c58bff', '#ff9f43'];
+function fireworks(n){
+  for (let i = 0; i < n; i++)
+    G.fw.push({x:40 + Math.random()*(W - 80), y:G.camY - GROUND, vy:520 + Math.random()*160, d:i*.28, c:FW_COLORS[i % FW_COLORS.length]});
+}
+function updateFireworks(dt){
+  for (const f of G.fw){
+    if (f.d > 0){ f.d -= dt; continue; }
+    f.y += f.vy*dt; f.vy -= 380*dt;
+    if (Math.random() < .6) G.parts.push({x:f.x + (Math.random() - .5)*3, y:f.y, vx:0, vy:-20, life:.25, c:'#ffe9b0'});
+    if (f.vy < 90){
+      f.done = true;
+      for (let k = 0; k < 34; k++){ const a = k/34*6.283, sp = 140 + Math.random()*90;
+        G.parts.push({x:f.x, y:f.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp + 60, life:1 + Math.random()*.5, c:k % 3 ? f.c : '#fff'}); }
+      beep(120 + Math.random()*80, .25, 'sawtooth', .07, -60); setTimeout(() => beep(1600 + Math.random()*600, .08, 'square', .03), 60);
+    }
+  }
+  G.fw = G.fw.filter(f => !f.done);
+}
 function addText(txt, x, y, c='#fff', size=22, life=1){ G.texts.push({txt, x, y, c, size, life}); }
 function burst(x, y, c, n=12){
   for (let i = 0; i < n; i++) G.parts.push({x, y, vx:(Math.random()-.5)*260, vy:Math.random()*200 + 40, life:.6 + Math.random()*.4, c});
@@ -922,6 +946,13 @@ function land(){
     const nb = {x:c.x, y:c.y, w:c.w, h:c.h, m:c.m, c:c.c, type:c.type, label:c.label, side:c.side};
     G.blocks.push(nb);
     G.score++;
+    const rb = recBase();
+    if (rb >= 3 && !G.flagged && G.score === rb + 1){   // rekor geçildi: bayrak dik, havai fişek
+      G.flagged = true; nb.flag = true;
+      G.banner = {txt:'🚩 YENİ REKOR!', sub:`${rb} katı geçtin!`, t:3};
+      fireworks(6);
+      [523, 659, 784, 1047, 1319].forEach((f, k) => setTimeout(() => beep(f, .22, 'triangle', .12), k*100)); vib([40, 30, 40, 30, 80]);
+    }
     qProg('place', 1);
     if (perfect){ qProg('perfect', 1); qProg('combo', G.combo, true); }
     if (!G.L) qProg('height', G.score, true);
@@ -1337,6 +1368,8 @@ function update(dt){
     if (G.mode) modeTick(dt);
   }
 
+  if (G.fw.length) updateFireworks(dt);
+  if (G.flash > 0) G.flash = Math.max(0, G.flash - dt*2.5);
   for (const f of G.falling){ f.vy -= 1500*dt; f.x += f.vx*dt; f.y += f.vy*dt; f.r += f.vr*dt; }
   G.falling = G.falling.filter(f => f.y > G.camY - 400);
   for (const p of G.parts){ p.vy -= 600*dt; p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; }
@@ -1495,6 +1528,17 @@ function drawBlock(b, ox=0, rot=0){
   ctx.save(); ctx.translate(b.x + ox, sy(b.y + b.h/2)); ctx.rotate(rot);
   if (b.type === 'balloon') drawBalloon(b);
   paintBlock(ctx, b.w, b.h, b.type, b.label, save.blockSkin);
+  if (b.flag){   // rekor bayrağı (rüzgârda dalgalanır)
+    const px = b.w/2 - 10, top = -b.h/2 - 38;
+    ctx.fillStyle = '#d9d9d9'; ctx.fillRect(px - 1.5, top, 3, 38);
+    ctx.fillStyle = '#ffd54a'; ctx.beginPath(); ctx.arc(px, top, 3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.moveTo(px + 1.5, top + 2);
+    for (let k = 0; k <= 6; k++){ const xx = px + 1.5 + k*4.5; ctx.lineTo(xx, top + 2 + Math.sin(G.t*6 + k*.9)*2.2 * k/6); }
+    for (let k = 6; k >= 0; k--){ const xx = px + 1.5 + k*4.5; ctx.lineTo(xx, top + 18 + Math.sin(G.t*6 + k*.9)*2.2 * k/6); }
+    ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 10px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('★', px + 15, top + 10 + Math.sin(G.t*6 + 3)*1.1);
+  }
   if (b.type === 'bomb' && b.label && b.timer < 1.6 && Math.sin(G.t*28) > 0){   // son saniyelerde kırmızı yanıp söner
     ctx.fillStyle = 'rgba(255,50,50,.55)'; rr(-b.w/2, -b.h/2, b.w, b.h, 6); ctx.fill();
   }
@@ -1656,6 +1700,19 @@ function render(){
     }
   }
 
+  // Önceki rekorun yüksekliği (Sonsuz Kule ve haftalık)
+  const rb = recBase();
+  if (rb >= 3 && !G.flagged && G.state === 'play'){
+    const ry = G.blocks.length > rb ? G.blocks[rb].y + G.blocks[rb].h : topY() + (rb - G.score)*FLOOR_H;
+    const ly = sy(ry);
+    if (ly > -20 && ly < H){
+      ctx.strokeStyle = 'rgba(255,213,74,.75)'; ctx.lineWidth = 2; ctx.setLineDash([4, 7]);
+      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke(); ctx.setLineDash([]);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.font = '800 12px system-ui'; ctx.fillStyle = '#ffe28a';
+      ctx.fillText(`🚩 Rekor: ${rb}`, 10, ly - 6);
+    }
+  }
+
   // Kule (rüzgârda hafifçe sallanır)
   const jitter = G.unstable > 0 ? 2.5 : 0;
   for (const b of G.blocks){
@@ -1743,6 +1800,7 @@ function render(){
     }
     return;
   }
+  if (G.flash > 0){ ctx.fillStyle = `rgba(255,250,220,${G.flash*.45})`; ctx.fillRect(0, 0, W, H); }
   if (slowK > 0){
     const vg = ctx.createRadialGradient(W/2, H/2, H*.25, W/2, H/2, H*.75);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${.55*slowK})`);

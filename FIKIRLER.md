@@ -39,7 +39,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 **Hemen yapılabilir**
 1. [ ] **Yılbaşı etkinliği** (Aralık): Karlı gökyüzü, hediye kutusu blokları, yılbaşı ağacı görünümü, sadece Aralık'ta açılan özel görevler
 2. [ ] **Ateş Taşı'nda lav fışkırması**: Yerden ara ara lav topu fışkırır, kuleye çarparsa sallar
-3. [ ] **Rekor bayrağı**: Rekor kırınca kulenin tepesine bayrak dikilir, havai fişek patlar
+3. [x] **Rekor bayrağı**: Rekor kırınca kulenin tepesine bayrak dikilir, havai fişek patlar
 4. [ ] **Şans çarkı**: Günde bir ücretsiz çevirme (jeton, güçlendirme, görünüm parçası), reklam izleyince bir çevirme daha
 5. [ ] **Geri al güçlendirmesi**: Son konan bloğu geri alır (kule yıkılmadan önce)
 6. [ ] **Maskot**: Kulenin tepesinde duran küçük bir kedi ya da robot. Kostümleri mağazadan alınır
@@ -102,6 +102,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 - [x] Yeni gökyüzleri: Kuzey Işıkları, Yağmurlu, Deniz Altı
 - [x] Kule yıkılırken ağır çekim
 - [x] Ses efekti ve müzik açma/kapatma ayrı ayrı
+- [x] Rekor bayrağı: rekor geçilince kulenin tepesine bayrak dikilir, havai fişek patlar, önceki rekor çizgiyle gösterilir
 
 ### 🔧 Teknik işler
 - [x] İlerlemeyi buluta kaydetme (telefon değişince kaybolmasın)
@@ -110,9 +111,6 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 
 ## 🏆 Oyuncuyu geri getiren şeyler
 - [~] **Bildirim**: "Günlük ödülün hazır!" (ayarı hazır, telefonda gerçekten çalışması uygulama olunca)
-
-## 🎨 Görünüm ve his
-- [ ] Kulenin tepesine bayrak dikme animasyonu (rekorda)
 
 ## 💰 Para kazanma (telefon uygulaması olunca)
 - [~] Ödüllü reklamlar: Devam et, 2 kat günlük ödül, ücretsiz güçlendirme (test reklamıyla çalışıyor, gerçek reklam uygulama olunca)
