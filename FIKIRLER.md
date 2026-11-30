@@ -46,7 +46,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 7. [x] **Kule fotoğrafı**: Oyun bitince kulenin resmini kaydet ve arkadaşlarına gönder (oyunun reklamı da olur)
 8. [x] **Ana ekrana ekle (PWA)**: Oyun telefonda uygulama gibi açılır, internet olmadan da oynanır
 9. [x] **Bulmaca seviyeleri**: "Sadece 8 blokla 10 kat çık" gibi kısıtlı seviyeler
-10. [ ] **Kombo şov**: x5 ve üstü mükemmelde ekran parlar, özel ses ve ekstra jeton
+10. [x] **Kombo şov**: x5 ve üstü mükemmelde ekran parlar, özel ses ve ekstra jeton
 
 **Biraz daha düşünmemiz gerekenler**
 11. [ ] **Arkadaş sıralaması**: Arkadaş kodu ile sadece arkadaşlarının olduğu bir tablo

@@ -533,6 +533,7 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^🔥 KOMBO x(\d+)!$/, '🔥 COMBO x$1!'],
   [/^🧩 Bulmaca (\d+)$/, '🧩 Puzzle $1'], [/^🧩 Kalan blok: (\d+) · ⭐ (\d+)$/, '🧩 Blocks left: $1 · ⭐ $2'], [/^(\d+) mükemmel$/, '$1 perfect'],
   [/^🧩 Parçalar: (\d)\/5 → Gökkuşağı blokları$/, '🧩 Pieces: $1/5 → Rainbow blocks'],
   [/^(\d+) hediye kutusu bloğu yerleştir$/, 'Place $1 gift box blocks'], [/^🎅 Büyük hediye · ● (\d+)$/, '🎅 Big gift · ● $1'],
@@ -1072,8 +1073,15 @@ function land(){
       if (k >= 0 && !save.wk.got.includes(k)){ save.wk.got.push(k); gain += WK_GOALS[k].r; persist();
         G.banner = {txt:`🏁 ${G.score}. KAT!`, sub:`Haftalık ödül · +${WK_GOALS[k].r} jeton`, t:3}; } }
     if (G.score % 10 === 0){ gain += 5; addText(`${G.score}. KAT! +5`, W/2, c.y + 80, '#ffd54a', 26); beep(880,.25,'triangle',.12,200); }
+    if (perfect && G.combo >= 5 && G.combo % 5 === 0){   // kombo şov: her 5 mükemmelde
+      const cb = G.combo*2; gain += cb; G.flash = 1; G.shake = Math.max(G.shake, 4);
+      G.banner = {txt:`🔥 KOMBO x${G.combo}!`, sub:`+${cb} jeton`, t:2.4};
+      [523, 659, 784, 1047, 1319, 1568].forEach((f, k) => setTimeout(() => beep(f, .14, 'square', .07), k*55));
+      setTimeout(() => beep(2093, .35, 'triangle', .1), 360); vib([30, 20, 30, 20, 60]);
+      for (let k = 0; k < 6; k++) burst(c.x + (k - 2.5)*16, c.y + c.h, `hsl(${k*60},100%,65%)`, 8);
+    }
     G.coins += gain;
-    if (perfect){ addText(G.combo > 1 ? `Mükemmel! x${G.combo}` : 'Mükemmel!', c.x, c.y + 50, '#fff7a8'); beep(520 + G.combo*80, .12, 'triangle'); burst(c.x, c.y, '#fff7a8', 18); }
+    if (perfect){ addText(G.combo > 1 ? `Mükemmel! x${G.combo}` : 'Mükemmel!', c.x, c.y + 50, G.combo >= 5 ? `hsl(${(G.combo*47) % 360},100%,72%)` : '#fff7a8', G.combo >= 5 ? 28 : 22); beep(520 + G.combo*80, .12, 'triangle'); burst(c.x, c.y, '#fff7a8', 18); }
     else { beep(220, .08, 'square', .08); burst(c.x, c.y, skinColor(c.type), 8); }
     vib(perfect ? 25 : 12);
     G.cur = null;
@@ -2035,6 +2043,11 @@ function drawHUD(){
   ctx.font = '700 20px system-ui';
   ctx.textAlign = 'left'; ctx.fillStyle = '#ff6b81'; ctx.fillText('♥'.repeat(Math.max(0, G.hearts)), 16, top + 18);
   ctx.textAlign = 'right'; ctx.fillStyle = '#ffd54a'; ctx.fillText('● ' + (save.coins + G.coins), W - 16, top + 18);
+  if (G.combo >= 2 && G.state === 'play'){   // kombo sayacı
+    ctx.textAlign = 'left'; ctx.font = `900 ${G.combo >= 5 ? 22 : 17}px system-ui`;
+    ctx.fillStyle = G.combo >= 5 ? `hsl(${(G.t*120) % 360},100%,68%)` : '#ffb347';
+    ctx.fillText(`🔥 x${G.combo}`, 16, top + (G.L || G.wk || G.mode === 'pz' ? 62 : 46)); ctx.font = '700 20px system-ui'; ctx.textAlign = 'right';
+  }
   ctx.shadowBlur = 0;
 
   // Sıradaki blok
