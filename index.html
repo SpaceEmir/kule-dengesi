@@ -368,6 +368,7 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '⚠️ LAV':'⚠️ LAVA',
   '🎄 Yılbaşı':'🎄 New Year', 'Yılbaşı Ağacı':'Christmas Tree', 'Yılbaşı Gecesi':"New Year's Eve", '🎄 Yılbaşı etkinliği ödülü':'🎄 New Year event reward', '🎄 Etkinlik':'🎄 Event',
   '🎄 Yılbaşı etkinliği! Görevler → 🎄 Yılbaşı':'🎄 New Year event! Quests → 🎄 New Year', '🎄 YILBAŞI GÖREVİ TAMAM!':'🎄 NEW YEAR QUEST DONE!',
   'YENİ: Hediye kutusu, koyunca +5 jeton!':'NEW: Gift box, +5 coins when placed!', '🎅 Büyük hediye açıldı ✓':'🎅 Big gift opened ✓',
@@ -418,7 +419,7 @@ const EXACT = {
   '🧪 Bu bir test sürümü: gerçek para alınmaz. Gerçek ödeme, oyun Google Play ve App Store\'a çıkınca açılacak.':'🧪 This is a test version: no real money is charged. Real payments will open when the game is on Google Play and the App Store.',
   // Gezegenler
   'Çimenler, köy ve hafif rüzgâr.':'Grass, a village and a light breeze.', 'İki güneşli çöl. Ani kum fırtınalarına dikkat!':'A desert with two suns. Watch out for sudden sandstorms!',
-  'Her yer buz! Ortalamazsan bloklar kayar.':"Ice everywhere! Blocks slide if you don't center them.", 'Lav gezegeni. Sıcak bloklar soğuyunca küçülür!':'A lava planet. Hot blocks shrink as they cool!',
+  'Her yer buz! Ortalamazsan bloklar kayar.':"Ice everywhere! Blocks slide if you don't center them.", 'Lav gezegeni. Sıcak bloklar soğuyunca küçülür, yerden lav fışkırır!':'A lava planet. Hot blocks shrink as they cool and lava erupts from the ground!', '🌋 Lav topları':'🌋 Lava balls', '🌋 LAV!':'🌋 LAVA!',
   'Düşük yerçekimi. Mantarlara konan bloklar zıplar!':'Low gravity. Blocks bounce off mushrooms!', 'Yerçekimi ara ara yön değiştirir, kule yana çekilir!':'Gravity flips now and then and pulls the tower sideways!',
   'Son gezegen: her şey bir arada. Büyük final!':'The last planet: everything at once. The grand finale!',
   // Haftalık kurallar
@@ -578,9 +579,9 @@ const PLANETS = [
   {name:'Buzul', to:'a', of:'un', icon:'🧊', space:35, color:'#8fd3f4', desc:'Her yer buz! Ortalamazsan bloklar kayar.',
    sky:{top:[120,170,215], bot:[225,240,252], top2:[8,16,40], bot2:[40,70,120], stars:.1, cloud:.6},
    ground:['#cfe6f5', '#f4fbff'], slip:true, snow:true, gustTxt:'KAR FIRTINASI', streak:'235,245,255', music:1},
-  {name:'Ateş Taşı', to:'na', of:'nın', icon:'🌋', space:40, color:'#ff5a2a', desc:'Lav gezegeni. Sıcak bloklar soğuyunca küçülür!',
+  {name:'Ateş Taşı', to:'na', of:'nın', icon:'🌋', space:40, color:'#ff5a2a', desc:'Lav gezegeni. Sıcak bloklar soğuyunca küçülür, yerden lav fışkırır!',
    sky:{top:[60,18,22], bot:[200,70,30], top2:[10,4,8], bot2:[70,15,20], stars:.3, cloud:.1},
-   ground:['#3a2422', '#ff6a2b'], embers:true, music:3},
+   ground:['#3a2422', '#ff6a2b'], embers:true, lava:true, music:3},
   {name:'Mantarya', to:'ya', of:'nın', icon:'🍄', space:45, color:'#c86bff', desc:'Düşük yerçekimi. Mantarlara konan bloklar zıplar!',
    sky:{top:[90,60,150], bot:[150,220,170], top2:[20,10,40], bot2:[60,30,90], stars:.3, cloud:.4},
    ground:['#5a3d7a', '#8fd17a'], lowG:true, spores:true, music:0},
@@ -1221,6 +1222,7 @@ function showIntro(i){
   if (L.pool.includes('bomb')) notes.push('💣 Bombalar');
   if (L.boss === 'wind') notes.push('👹 Dev rüzgâr');
   if (L.boss === 'quake') notes.push('👹 Deprem');
+  if (P.lava) notes.push('🌋 Lav topları');
   $('iCrit').innerHTML = `<div><span class="s">★</span>Hedefi tamamla</div>
     <div><span class="s">★★</span>Hiç can kaybetme</div>
     <div><span class="s">★★★</span>Can kaybetmeden ${L.p3} mükemmel</div>`
@@ -1320,6 +1322,8 @@ function update(dt){
   }
   if (G.L && G.L.quake && G.state === 'play' && G.score >= 2) quakeTick(dt, G.L.quake, 6, 3);   // patron depremi
   if (G.calmT > 0){ G.calmT -= dt; G.wind = 0; if (G.calmT <= 0) updatePw(); }
+  if (G.P && G.P.lava && G.state === 'play' && G.score >= 3) lavaTick(dt);
+  if (G.lavaPush && G.lavaPush.t > 0){ G.lavaPush.t -= dt; G.wind += G.lavaPush.v * Math.max(0, G.lavaPush.t/.8); }
   if (G.tut) updateTutorial(dt);
   if (G.aimT > 0 && G.state === 'play'){ G.aimT -= dt; if (G.aimT <= 0) updatePw(); }
   if (G.banner && (G.banner.t -= dt) <= 0) G.banner = null;
@@ -1775,6 +1779,7 @@ function render(){
     ctx.fillRect(0, sy(t.y + t.h), W, gy - sy(t.y + t.h));
   }
   for (const fb of G.falling) drawBlock(fb, 0, fb.r);
+  if (G.lava) drawLava();
   if (G.rk) drawRocket(G.rk.x, sy(G.rk.y), G.rk.launched);
 
   // Vinç ve sallanan blok
@@ -2532,6 +2537,65 @@ function quakeTick(dt, amp, every, dur){
     else { G.qPhase = 'warn'; G.qT = 1.4; beep(300, .12, 'square', .08); setTimeout(() => beep(300, .12, 'square', .08), 220); }
   }
   if (G.qPhase === 'shake'){ G.wind += Math.sin(G.t*11)*amp*1.6; G.shake = Math.max(G.shake, 3 + amp*6); }
+}
+
+// ---------- Ateş Taşı: lav fışkırması ----------
+// Ara ara ekranın bir kenarında yer kızarır (uyarı), sonra bir lav topu fışkırır.
+// Kuleye çarparsa kuleyi o yöne iter. Seviye ilerledikçe lav daha sık ve daha güçlü gelir.
+const LAV_G = 900;
+function lavaTick(dt){
+  const k = G.li % 10, power = .55 + k*.06;
+  if (!G.lava){
+    G.lavaT = (G.lavaT ?? 5) - dt;
+    if (G.lavaT > 0) return;
+    const side = Math.random() < .5 ? -1 : 1;
+    G.lava = {phase:'warn', t:1.3, side, x:W/2 + side*(W/2 - 28)};
+    beep(180, .25, 'sawtooth', .07, 90); vib(20);
+    return;
+  }
+  const L = G.lava;
+  if (L.phase === 'warn'){
+    L.t -= dt;
+    if (L.t <= 0){   // fışkır: kuleye doğru kavisli atış
+      const y0 = Math.max(0, G.camY - GROUND - 10), top = topY();
+      const yt = Math.max(y0 + 60, top*(.45 + Math.random()*.45)), T = 1.05;
+      L.phase = 'fly'; L.y = y0; L.vx = (W/2 - L.x)/T; L.vy = (yt - y0 + .5*LAV_G*T*T)/T;
+      beep(90, .4, 'sawtooth', .14, 60); G.shake = Math.max(G.shake, 4);
+      for (let i = 0; i < 14; i++) G.parts.push({x:L.x, y:y0, vx:(Math.random() - .5)*160, vy:200 + Math.random()*250, life:.7, c:i % 2 ? '#ff6a2b' : '#ffd23f'});
+    }
+    return;
+  }
+  L.vy -= LAV_G*dt; L.x += L.vx*dt; L.y += L.vy*dt;
+  if (Math.random() < .7) G.parts.push({x:L.x, y:L.y, vx:(Math.random() - .5)*30, vy:-30, life:.35, c:Math.random() < .5 ? '#ff6a2b' : '#ffb347'});
+  for (let i = 1; i < G.blocks.length; i++){   // kuleye çarptı mı?
+    const b = G.blocks[i];
+    if (L.y >= b.y - 6 && L.y <= b.y + b.h + 6 && Math.abs(L.x - b.x) < b.w/2 + 8){
+      G.lavaPush = {v:-L.side*power*1.5, t:.8};
+      G.shake = Math.max(G.shake, 8); vib([40, 20, 40]);
+      burst(L.x, L.y, '#ff6a2b', 16); burst(L.x, L.y, '#ffd23f', 10);
+      addText('🌋 LAV!', b.x, b.y + 50, '#ff9f43', 20);
+      beep(1200, .2, 'sawtooth', .06, -1100);   // cızz
+      return lavaEnd();
+    }
+  }
+  if (L.y < Math.min(0, G.camY - GROUND) - 40 || Math.abs(L.x - W/2) > W) lavaEnd();
+}
+function lavaEnd(){ G.lava = null; G.lavaT = Math.max(3.5, 8 - (G.li % 10)*.35) + Math.random()*3; }
+function drawLava(){
+  const L = G.lava; if (!L) return;
+  if (L.phase === 'warn'){   // kızaran yer
+    const a = .45 + .4*Math.sin(G.t*18), y = Math.min(H, sy(0)) - 2;
+    const g = ctx.createRadialGradient(L.x, y, 0, L.x, y, 46);
+    g.addColorStop(0, `rgba(255,210,60,${a})`); g.addColorStop(.5, `rgba(255,90,30,${a*.7})`); g.addColorStop(1, 'rgba(255,60,20,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(L.x, y, 46, 0, 7); ctx.fill();
+    ctx.font = '900 16px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(60,10,0,.7)'; ctx.strokeText('⚠️ LAV', L.x - L.side*14, y - 40);
+    ctx.fillStyle = '#ffe066'; ctx.fillText('⚠️ LAV', L.x - L.side*14, y - 40);
+    return;
+  }
+  const x = L.x, y = sy(L.y), g = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, 12);
+  g.addColorStop(0, '#fff3a0'); g.addColorStop(.4, '#ffb347'); g.addColorStop(1, '#d9381e');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill();
 }
 
 // ---------- Oyun modları ----------

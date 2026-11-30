@@ -38,7 +38,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 
 **Hemen yapılabilir**
 1. [x] **Yılbaşı etkinliği** (Aralık): Karlı gökyüzü, hediye kutusu blokları, yılbaşı ağacı görünümü, sadece Aralık'ta açılan özel görevler
-2. [ ] **Ateş Taşı'nda lav fışkırması**: Yerden ara ara lav topu fışkırır, kuleye çarparsa sallar
+2. [x] **Ateş Taşı'nda lav fışkırması**: Yerden ara ara lav topu fışkırır, kuleye çarparsa sallar
 3. [x] **Rekor bayrağı**: Rekor kırınca kulenin tepesine bayrak dikilir, havai fişek patlar
 4. [ ] **Şans çarkı**: Günde bir ücretsiz çevirme (jeton, güçlendirme, görünüm parçası), reklam izleyince bir çevirme daha
 5. [ ] **Geri al güçlendirmesi**: Son konan bloğu geri alır (kule yıkılmadan önce)
@@ -73,7 +73,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 
 ### 🪐 Gezegenler
 - [x] **Buzul**: Buz bloklar çok gelir, zemin kaygan
-- [x] **Ateş Taşı**: Bazı bloklar ısınıp küçülür, havada kıvılcımlar uçar (gerçek lav fışkırması henüz yok, yeni fikirlerde 2. madde)
+- [x] **Ateş Taşı**: Bazı bloklar ısınıp küçülür, havada kıvılcımlar uçar, yerden lav topları fışkırır
 - [x] **Mantarya**: Zıplayan mantar bloklar, düşük yerçekimi
 - [x] **Halka Dünya**: Yerçekimi yön değiştirir, kule yana çekilir
 - [x] **Kristal Çekirdek**: Son gezegen, her şeyin karışık geldiği zor final
