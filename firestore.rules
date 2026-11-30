@@ -5,24 +5,37 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // Bulut kaydı: 8 harfli kodu bilen okuyabilir ve güncelleyebilir. Kodlar listelenemez (tahmin edilemez).
+    // Hile ve aşırı yazmaya karşı: aynı kayıt en fazla 5 saniyede bir yazılabilir.
     match /saves/{code} {
       allow get: if request.auth != null;
       allow create: if request.auth != null && validSave(code) && request.resource.data.uid == request.auth.uid;
-      allow update: if request.auth != null && validSave(code);
+      allow update: if request.auth != null && validSave(code)
+        && request.time > resource.data.t + duration.value(5, 's');
     }
 
-    // Sıralama tablosu: herkes okur, her oyuncu yalnızca kendi skorunu yazar ve skor düşemez.
+    // Sıralama tabloları: Sonsuz Kule (endless), haftalık (wYYYY-AA-GG), hafta sonu turnuvası (tYYYY-AA-GG).
+    // Herkes okur, her oyuncu yalnızca kendi skorunu yazar, skor düşemez, en fazla 10 saniyede bir yazılır.
     match /boards/{board}/scores/{uid} {
       allow read: if request.auth != null;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && (board == 'endless' || board.matches('w[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+        && (board == 'endless' || board.matches('[wt][0-9]{4}-[0-9]{2}-[0-9]{2}'))
         && request.resource.data.keys().hasOnly(['name', 'score', 't'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 30
         && request.resource.data.score is int
         && request.resource.data.score > 0 && request.resource.data.score <= 999
         && request.resource.data.t == request.time
-        && (resource == null || request.resource.data.score >= resource.data.score);
+        && (resource == null || (request.resource.data.score >= resource.data.score
+            && request.time > resource.data.t + duration.value(10, 's')));
+    }
+
+    // Arkadaş kodları: 6 harfli kod → oyuncu. Kodu bilen okuyabilir, herkes sadece kendi kodunu bir kez oluşturur.
+    match /fc/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && code.matches('[A-Z2-9]{6}')
+        && request.resource.data.keys().hasOnly(['uid', 't'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.t == request.time;
     }
   }
 

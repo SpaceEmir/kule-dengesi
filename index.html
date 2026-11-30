@@ -113,9 +113,11 @@ small{opacity:.75}
 .lbrow .r{min-width:30px;font-weight:800;opacity:.85;text-align:left}
 .lbrow .n{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbrow .s{font-weight:800;color:#ffd54a}
+.lbrow .x{font:inherit;background:none;border:0;color:#fff;opacity:.5;font-size:14px;padding:0 0 0 4px;cursor:pointer}
+.lbrow small{opacity:.7;font-size:11px}
 .lbrow.me{background:#f6c45340;outline:2px solid #f6c453}
 .lbgap{opacity:.5;font-size:14px}
-#lbNick{font:inherit;font-size:16px;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:0;-webkit-user-select:text;user-select:text}
+#lbNick,#fcIn{font:inherit;font-size:16px;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:0;-webkit-user-select:text;user-select:text}
 .evnote{background:#c0392b;color:#fff;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:800;box-shadow:0 3px 0 #0004}
 .evnote:empty{display:none}
 .grid3{display:grid;grid-template-columns:repeat(3,96px);gap:8px}
@@ -353,12 +355,29 @@ body.bigtext .ui.scroll{zoom:1.08}
   <button id="whBack" class="btn">Menü</button>
 </div>
 
+<div id="tour" class="ui hidden scroll">
+  <h2>🏆 Hafta Sonu Turnuvası</h2>
+  <div id="trStatus" class="sub"></div>
+  <div class="wkcard"><div id="trMod" class="goal"></div><div id="trDesc" class="pdesc" style="max-width:none"></div></div>
+  <div class="stats">En iyin: <b id="trBest">0</b> kat · 🎟️ Hak: <b id="trTries">3</b></div>
+  <div class="crit" style="font-size:14px;line-height:1.7"><div>🥇 1. · ● 1000</div><div>🥈🥉 2–3. · ● 600</div><div>🏅 4–10. · ● 300</div><div>🎖️ Katılan herkes · ● 50</div></div>
+  <button id="trStart" class="btn big">Başla</button>
+  <div id="trNote" class="note"></div>
+  <div class="sechead">İlk 10</div>
+  <div id="trList" class="lblist"></div>
+  <button id="trBack" class="btn">Geri</button>
+</div>
+
 <div id="lb" class="ui hidden scroll">
   <h2>🏆 Sıralama</h2>
-  <div class="tabs"><button class="tab lbtab" data-lb="e">♾️ Sonsuz Kule</button><button class="tab lbtab" data-lb="w">🏁 Haftalık</button></div>
+  <div class="tabs"><button class="tab lbtab" data-lb="e">♾️ Sonsuz Kule</button><button class="tab lbtab" data-lb="w">🏁 Haftalık</button><button class="tab lbtab" data-lb="f">👥 Arkadaşlar</button></div>
   <div id="lbSub" class="sub"></div>
   <div id="lbNickBox" class="item hidden"><div class="info"><b>Takma adını seç</b><br><small>Sıralamada herkes bu adı görür</small><input id="lbNick" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button id="lbNickOk" class="btn small gold">Kaydet</button></div>
   <div id="lbMe" class="note" style="margin-top:0"></div>
+  <div id="lbFriend" class="hidden" style="display:flex;flex-direction:column;gap:8px;align-items:center">
+    <div class="item"><div class="info"><b>Senin arkadaş kodun</b><br><span id="fcMine" class="notx" style="font-size:22px;font-weight:900;letter-spacing:2px">…</span></div><button id="fcCopy" class="btn small">Kopyala</button></div>
+    <div class="item"><div class="info"><b>Arkadaş ekle</b><input id="fcIn" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123"></div><button id="fcAdd" class="btn small gold">Ekle</button></div>
+  </div>
   <div id="lbList" class="lblist"></div>
   <button id="lbBack" class="btn">Menü</button>
 </div>
@@ -440,6 +459,15 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '👥 Arkadaşlar':'👥 Friends', 'Senin arkadaş kodun':'Your friend code', 'Kopyala':'Copy', 'Arkadaş ekle':'Add friend', 'Arkadaş kodu 6 harf ve rakamdır':'Friend codes have 6 letters and digits',
+  'Bu senin kodun':'That is your code', 'Arkadaşının kodunu yaz':"Type your friend's code", 'Zaten arkadaşın':'Already your friend', 'Arkadaş listen dolu':'Your friend list is full',
+  'Arkadaş eklendi!':'Friend added!', 'Sen':'You', 'Arkadaşı listeden çıkar?':'Remove this friend?', 'Kodunu arkadaşlarına gönder, onların kodunu ekle!':'Send your code to friends and add theirs!',
+  'Arkadaşlarınla Sonsuz Kule rekorları':'Endless Tower records with your friends',
+  '🏆 Hafta Sonu Turnuvası':'🏆 Weekend Tournament', 'Hafta Sonu Turnuvası':'Weekend Tournament', 'İlk 10':'Top 10', 'Cumartesi başlıyor':'Starts on Saturday', '▶ Reklam izle, bir hak daha':'▶ Watch an ad for one more try',
+  '🎟️ Bir hak daha':'🎟️ One more try', 'Hakların bitti':'No tries left', '🏆 Sıralamaya girmek için önce takma ad seç (Sıralama ekranı)':'🏆 Pick a nickname first to join (Leaderboard screen)',
+  'Turnuva cumartesi başlıyor':'The tournament starts on Saturday', '🏆 Yeni turnuva rekorun!':'🏆 New tournament record!', '🏆 Turnuva':'🏆 Tournament', 'Turnuva ödülü':'Tournament prize', 'oldun':'place',
+  "Cumartesi ve pazar: herkes aynı bloklarla, ilk 10'a büyük ödül!":'Saturday and Sunday: same blocks for everyone, big prizes for the top 10!', '⏳ Cumartesi başlıyor':'⏳ Starts on Saturday',
+  '🎖️ Katılan herkes · ● 50':'🎖️ Everyone who plays · ● 50',
   '🔠 Büyük yazılar':'🔠 Large text', '🎨 Renk körü modu':'🎨 Color-blind mode', 'Bloklarda yazı, mavi-turuncu renkler':'Labels on blocks, blue-orange colors',
   'MANTAR':'MUSHROOM', 'TAŞ':'ROCK', 'HEDİYE':'GIFT', 'HAYALET':'GHOST',
   'İki Kişilik':'Two Players', 'Aynı telefonda sırayla blok koyun. Bloğu düşüren ya da kuleyi yıkan kaybeder!':'Take turns on the same phone. Whoever drops a block or knocks the tower down loses!',
@@ -559,6 +587,8 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^🟢 Turnuva sürüyor · bitmesine (\d+) gün (\d+) saat$/, '🟢 Tournament on · ends in $1 d $2 h'], [/^⏳ Başlamasına (\d+) gün (\d+) saat \(cumartesi\)$/, '⏳ Starts in $1 d $2 h (Saturday)'],
+  [/^Turnuvada en iyin: (\d+) kat$/, 'Tournament best: $1 floors'], [/^🎟️ Kalan hak: (\d+)$/, '🎟️ Tries left: $1'], [/^🟢 Şimdi açık · en iyin (\d+) kat$/, '🟢 Open now · best $1 floors'],
   [/^🔵 (\d+) · 🔴 (\d+) galibiyet$/, '🔵 $1 · 🔴 $2 wins'],
   [/^Aç ve kullan · (\d+) ●$/, 'Unlock and use · $1 ●'],
   [/^🔥 KOMBO x(\d+)!$/, '🔥 COMBO x$1!'],
@@ -1021,7 +1051,7 @@ function stability(wind){
 }
 
 // Rekor: Sonsuz Kule'de ve haftalıkta önceki en iyi kat (oyun bitene kadar save.best değişmez)
-const recBase = () => !G || G.L || G.mode ? 0 : G.wk ? save.wk.best : save.best;
+const recBase = () => !G || G.L || G.mode ? 0 : G.wk ? (G.wk.tour ? save.tr.best : save.wk.best) : save.best;
 // Havai fişek: aşağıdan yükselir, tepede renkli patlar
 const FW_COLORS = ['#ffd54a', '#ff6b9a', '#7fe0ff', '#9dff7a', '#ffffff', '#c58bff', '#ff9f43'];
 function fireworks(n){
@@ -1104,7 +1134,7 @@ function land(){
       [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .25, 'triangle', .12), k*120));
       vib([30, 30, 60]);
     }
-    if (G.wk){ const k = WK_GOALS.findIndex(g => g.n === G.score);
+    if (G.wk && !G.wk.tour){ const k = WK_GOALS.findIndex(g => g.n === G.score);
       if (k >= 0 && !save.wk.got.includes(k)){ save.wk.got.push(k); gain += WK_GOALS[k].r; persist();
         G.banner = {txt:`🏁 ${G.score}. KAT!`, sub:`Haftalık ödül · +${WK_GOALS[k].r} jeton`, t:3}; } }
     if (G.score % 10 === 0){ gain += 5; addText(`${G.score}. KAT! +5`, W/2, c.y + 80, '#ffd54a', 26); beep(880,.25,'triangle',.12,200); }
@@ -1154,8 +1184,10 @@ function gameOver(msg){
   let modeRec = false;
   if (G.mode === 'ta' && G.score > save.ta){ save.ta = G.score; modeRec = true; }
   if (G.mode === 'sv' && Math.floor(G.svT) > save.sv){ save.sv = Math.floor(G.svT); modeRec = true; }
-  const wkRecord = G.wk && G.score > save.wk.best; if (wkRecord) save.wk.best = G.score;
-  if (G.wk) stat('wk', G.score, true);
+  const tour = G.wk && G.wk.tour;
+  const wkRecord = G.wk && !tour && G.score > save.wk.best; if (wkRecord) save.wk.best = G.score;
+  const trRecord = tour && G.score > save.tr.best; if (trRecord) save.tr.best = G.score;
+  if (G.wk && !tour) stat('wk', G.score, true);
   persist();
   setTimeout(() => {
     $('oMsg').textContent = msg;
@@ -1179,6 +1211,11 @@ function gameOver(msg){
       $('oScore').textContent = sv ? `${Math.floor(G.svT)} sn` : `${G.score} kat`;
       $('oInfo').innerHTML = (modeRec ? '🏆 Yeni rekor!<br>' : `En iyi: ${sv ? save.sv + ' sn' : save.ta + ' kat'}<br>`) + `+${gained} jeton`;
       $('bMenu').textContent = 'Geri';
+    } else if (tour){
+      const left = TOUR_TRIES + (save.tr.ad ? 1 : 0) - save.tr.tries;
+      $('oScore').textContent = G.score + ' kat';
+      $('oInfo').innerHTML = (trRecord ? '🏆 Yeni turnuva rekorun!<br>' : `Turnuvada en iyin: ${save.tr.best} kat<br>`) + `🎟️ Kalan hak: ${Math.max(0, left)}<br>+${gained} jeton`;
+      $('bMenu').textContent = 'Geri';
     } else if (G.wk){
       $('oScore').textContent = G.score + ' kat';
       $('oInfo').innerHTML = (wkRecord ? '🏁 Yeni haftalık rekor!<br>' : `Bu haftaki en iyin: ${save.wk.best} kat<br>`) + `+${gained} jeton`;
@@ -1189,8 +1226,8 @@ function gameOver(msg){
       $('bMenu').textContent = 'Menü';
     }
     if (questReady()) $('oInfo').innerHTML += '<br><span class="qhint">📋 Ödülü bekleyen görevin var!</span>';
-    if ((record || wkRecord) && !save.nick) $('oInfo').innerHTML += '<br><span class="qhint">🏆 Sıralamaya girmek için menüden takma ad seç!</span>';
-    if (record) lbRankAfterGame('e'); else if (wkRecord) lbRankAfterGame('w');
+    if ((record || wkRecord || trRecord) && !save.nick) $('oInfo').innerHTML += '<br><span class="qhint">🏆 Sıralamaya girmek için menüden takma ad seç!</span>';
+    if (record) lbRankAfterGame('e'); else if (wkRecord) lbRankAfterGame('w'); else if (trRecord) lbRankAfterGame('t');
     $('bCont').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');   // haftalıkta ve zamana karşıda devam yok
     $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');
     show('over');
@@ -1220,7 +1257,7 @@ function towerPhoto(){
   x.fillStyle = '#fff'; x.font = '900 52px system-ui'; x.fillText('Kule Dengesi', PW2/2, 92);
   const floors = G.mode === 'sv' ? `${Math.floor(G.svT)} sn` : `${blocks.length - 1} kat`;
   x.font = '900 110px system-ui'; x.fillStyle = '#ffd54a'; x.fillText(floors, PW2/2, 215);
-  const sub = G.L ? `${G.P.icon} ${G.P.name} · Seviye ${G.li % 10 + 1}` : G.wk ? `🏁 ${G.wk.num}. Hafta` : G.mode ? `${MODES[G.mode].icon} ${MODES[G.mode].name}` : '♾️ Sonsuz Kule';
+  const sub = G.L ? `${G.P.icon} ${G.P.name} · Seviye ${G.li % 10 + 1}` : G.wk ? (G.wk.tour ? '🏆 Hafta Sonu Turnuvası' : `🏁 ${G.wk.num}. Hafta`) : G.mode ? `${MODES[G.mode].icon} ${MODES[G.mode].name}` : '♾️ Sonsuz Kule';
   x.font = '800 34px system-ui'; x.fillStyle = '#fff'; x.fillText(sub, PW2/2, 268);
   if (G.flagged){ x.font = '900 30px system-ui'; x.fillStyle = '#ffe28a'; x.fillText('🚩 YENİ REKOR!', PW2/2, 314); }
   x.shadowBlur = 0;
@@ -2144,6 +2181,10 @@ function drawHUD(){
     ctx.font = '800 15px system-ui'; ctx.fillStyle = '#fff';
     ctx.fillText(`🌋 ${Math.floor(G.svT)} sn · En iyi: ${save.sv} sn`, W/2, top + 86);
   }
+  else if (G.wk && G.wk.tour){
+    ctx.fillText(`Turnuvada en iyin: ${Math.max(save.tr.best, G.score)} kat`, W/2, top + 84);
+    ctx.textAlign = 'left'; ctx.fillText('🏆 Turnuva', 16, top + 40); ctx.textAlign = 'center';
+  }
   else if (G.wk){
     ctx.fillText(`Haftalık en iyin: ${Math.max(save.wk.best, G.score)} kat`, W/2, top + 84);
     ctx.textAlign = 'left'; ctx.fillText(`🏁 ${G.wk.num}. Hafta`, 16, top + 40); ctx.textAlign = 'center';
@@ -2507,6 +2548,91 @@ function renderWeekly(){
   });
   const ms = info.next - new Date(), d = Math.floor(ms/864e5), h = Math.floor(ms/36e5) % 24;
   $('wkTimer').textContent = `Bitmesine: ${d} gün ${h} saat`;
+}
+
+
+// ---------- Hafta sonu turnuvası ----------
+// Cumartesi 00:00 – Pazartesi 00:00. Herkes aynı bloklarla oynar, hafta sonu boyunca 3 hak (+1 reklamla).
+// Hafta sonu bitince oyunu açan oyuncu sırasına göre ödülünü alır.
+const TOUR_TRIES = 3;
+function tourInfo(){
+  const now = new Date(), d = new Date(now); d.setHours(0, 0, 0, 0);
+  const day = d.getDay(), active = day === 6 || day === 0;
+  const sat = new Date(d); sat.setDate(d.getDate() - (day === 0 ? 1 : day === 6 ? 0 : day + 1));   // son cumartesi
+  const end = new Date(sat); end.setDate(sat.getDate() + 2);
+  const next = new Date(sat); next.setDate(sat.getDate() + 7);
+  const id = dateStr(sat), rng = seeded('tour' + id);
+  return {id, active, end, next, num:0, mod:WK_MODS[Math.floor(rng()*WK_MODS.length)], tour:true};
+}
+function ensureTour(){
+  const T = tourInfo();
+  if (!save.tr || save.tr.id !== T.id){
+    if (save.tr && save.tr.best > 0 && !save.tr.claimed) save.trPending = {id:save.tr.id, best:save.tr.best};   // ödülü bekleyen eski turnuva
+    save.tr = {id:T.id, best:0, tries:0, ad:false, claimed:false}; persist();
+  }
+  return T;
+}
+const tourPrize = r => r === 1 ? 1000 : r <= 3 ? 600 : r <= 10 ? 300 : 50;
+async function claimTourPrize(){   // biten turnuvanın ödülü (ilk fırsatta)
+  const T = ensureTour();
+  let p = save.trPending;
+  if (!p && !T.active && save.tr.best > 0 && !save.tr.claimed) p = {id:save.tr.id, best:save.tr.best, cur:true};   // hafta sonu bitti
+  if (!p || claimTourPrize.busy) return;
+  claimTourPrize.busy = true;
+  try {
+    const {F, db} = await cloud();
+    const above = (await F.getCountFromServer(F.query(F.collection(db, 'boards', 't' + p.id, 'scores'), F.where('score', '>', p.best)))).data().count;
+    const rank = above + 1, prize = tourPrize(rank);
+    if (p.cur) save.tr.claimed = true; else save.trPending = null;
+    save.coins += prize; persist();
+    toast(`🏆 ${tx('Turnuva ödülü')}: ● ${prize}`, `${rank}. ${tx('oldun')}`);
+  } catch (e){ console.warn('Turnuva ödülü:', e); }
+  claimTourPrize.busy = false;
+}
+function startTour(){
+  const T = ensureTour();
+  if (!T.active) return;
+  const left = TOUR_TRIES + (save.tr.ad ? 1 : 0) - save.tr.tries;
+  if (left <= 0) return show('tour');
+  save.tr.tries++; persist();
+  makeGame('play');
+  G.wk = T; G.rng = seeded('t' + T.id);
+  G.blocks[0].w = 150; G.hearts = T.mod.hearts || 3;
+  G.next = pickType(0);
+  spawn(); qProg('games', 1); show(null);
+}
+function renderTour(){
+  const T = ensureTour();
+  claimTourPrize();
+  $('trMod').textContent = T.mod.name; $('trDesc').textContent = T.mod.desc;
+  const now = new Date(), ms = (T.active ? T.end : T.next) - now, d = Math.floor(ms/864e5), h = Math.floor(ms/36e5) % 24;
+  $('trStatus').textContent = T.active ? `🟢 Turnuva sürüyor · bitmesine ${d} gün ${h} saat` : `⏳ Başlamasına ${d} gün ${h} saat (cumartesi)`;
+  $('trBest').textContent = save.tr.best;
+  const left = TOUR_TRIES + (save.tr.ad ? 1 : 0) - save.tr.tries;
+  $('trTries').textContent = Math.max(0, left);
+  const b = $('trStart');
+  if (!T.active){ b.textContent = 'Cumartesi başlıyor'; b.disabled = true; b.className = 'btn'; }
+  else if (left > 0){ b.textContent = 'Başla'; b.disabled = false; b.className = 'btn big'; }
+  else if (!save.tr.ad){ b.textContent = noAds() ? '🎟️ Bir hak daha' : '▶ Reklam izle, bir hak daha'; b.disabled = false; b.className = 'btn gold'; }
+  else { b.textContent = 'Hakların bitti'; b.disabled = true; b.className = 'btn'; }
+  $('trNote').textContent = !save.nick ? '🏆 Sıralamaya girmek için önce takma ad seç (Sıralama ekranı)' : '';
+  const box = $('trList'); box.innerHTML = '<div class="lbgap">Yükleniyor…</div>';
+  const seq = ++lbSeq;
+  (async () => {
+    await lbSubmit('t').catch(() => {});
+    const {F, db, uid} = await cloud();
+    const snap = await F.getDocs(F.query(F.collection(db, 'boards', 't' + T.id, 'scores'), F.orderBy('score', 'desc'), F.limit(10)));
+    if (seq !== lbSeq) return;
+    box.innerHTML = '';
+    snap.docs.forEach((dd, i) => { const v = dd.data(); box.appendChild(lbRow(i + 1, v.name, v.score, dd.id === uid)); });
+    if (!snap.size) box.innerHTML = `<div class="lbgap">${T.active ? 'Henüz kimse yok. İlk sen ol!' : 'Turnuva cumartesi başlıyor'}</div>`;
+  })().catch(e => { console.warn('Turnuva:', e); if (seq === lbSeq) box.innerHTML = '<div class="lbgap">İnternet yok ya da bağlanılamadı</div>'; });
+}
+function tourStartBtn(){
+  const T = ensureTour(); if (!T.active) return;
+  const left = TOUR_TRIES + (save.tr.ad ? 1 : 0) - save.tr.tries;
+  if (left > 0) startTour();
+  else if (!save.tr.ad) showRewardedAd(() => { save.tr.ad = true; persist(); show('tour'); });
 }
 
 // ---------- Başarımlar ----------
@@ -2928,6 +3054,7 @@ const MODES = {
   ta:{icon:'⏱️', name:'Zamana Karşı', desc:'60 saniyede en yüksek kuleyi yap!'},
   sv:{icon:'🌋', name:'Hayatta Kalma', desc:'Yer sürekli sallanıyor ve deprem güçleniyor. Ne kadar dayanabilirsin?'},
   pz:{icon:'🧩', name:'Bulmaca', desc:'Blokların sırası belli, tek hata bile kaybettirir!'},
+  tour:{icon:'🏆', name:'Hafta Sonu Turnuvası', desc:'Cumartesi ve pazar: herkes aynı bloklarla, ilk 10\'a büyük ödül!'},
   duo:{icon:'👥', name:'İki Kişilik', desc:'Aynı telefonda sırayla blok koyun. Bloğu düşüren ya da kuleyi yıkan kaybeder!'},
 };
 function startMode(m){
@@ -2947,10 +3074,10 @@ function renderModes(){
   const box = $('modeList'); box.innerHTML = '';
   for (const k in MODES){
     const M = MODES[k], d = document.createElement('div'); d.className = 'item modecard';
-    const best = k === 'duo' ? `🔵 ${(save.duo || {})[0] || 0} · 🔴 ${(save.duo || {})[1] || 0} galibiyet` : k === 'ta' ? `${save.ta} kat` : k === 'sv' ? `${save.sv} sn` : `${Object.keys(save.pz || {}).length}/${PUZZLES.length} · ⭐ ${Object.values(save.pz || {}).reduce((a, b) => a + b, 0)}`;
+    const best = k === 'tour' ? (ensureTour().active ? `🟢 Şimdi açık · en iyin ${save.tr.best} kat` : '⏳ Cumartesi başlıyor') : k === 'duo' ? `🔵 ${(save.duo || {})[0] || 0} · 🔴 ${(save.duo || {})[1] || 0} galibiyet` : k === 'ta' ? `${save.ta} kat` : k === 'sv' ? `${save.sv} sn` : `${Object.keys(save.pz || {}).length}/${PUZZLES.length} · ⭐ ${Object.values(save.pz || {}).reduce((a, b) => a + b, 0)}`;
     d.innerHTML = `<div class="picon">${M.icon}</div><div class="info"><b>${M.name}</b><br><small>${M.desc}</small><br><span class="lvl">En iyi: ${best}</span></div>`;
     const b = document.createElement('button'); b.className = 'btn small gold'; b.textContent = 'Oyna';
-    b.onclick = () => { initAudio(); beep(440, .05); if (k === 'pz') show('pzlist'); else startMode(k); };
+    b.onclick = () => { initAudio(); beep(440, .05); if (k === 'pz') show('pzlist'); else if (k === 'tour') show('tour'); else startMode(k); };
     d.appendChild(b); box.appendChild(d);
   }
 }
@@ -3152,7 +3279,7 @@ async function cloudUpload(){
       lastUp = data; localStorage.setItem('kd_cloudT', Date.now());
     }
     upErr = false;
-  } catch (e){ upErr = true; console.warn('Bulut kaydı:', e); throw e;
+  } catch (e){ upErr = true; console.warn('Bulut kaydı:', e); setTimeout(() => cloudSoon(20000), 0); throw e;
   } finally { uploading = false; renderCloud(); }
 }
 function renderCloud(){
@@ -3197,8 +3324,8 @@ addEventListener('visibilitychange', () => { if (document.hidden && cloudState =
 // İki tablo: Sonsuz Kule (en iyi kat, hiç sıfırlanmaz) ve Haftalık (her pazartesi yeni tablo).
 const LB_MAX = 999;
 let lbTab = 'e', lbSeq = 0, lbFrom = 'menu';
-const lbBoard = k => k === 'e' ? 'endless' : 'w' + weekInfo().id;
-const lbScore = k => { if (k === 'w') ensureWeek(); return Math.min(LB_MAX, (k === 'e' ? save.best : save.wk.best) | 0); };
+const lbBoard = k => k === 'e' ? 'endless' : k === 't' ? 't' + ensureTour().id : 'w' + weekInfo().id;
+const lbScore = k => { if (k === 'w') ensureWeek(); if (k === 't') ensureTour(); return Math.min(LB_MAX, (k === 'e' ? save.best : k === 't' ? save.tr.best : save.wk.best) | 0); };
 const NICK_BAD_WORDS = ['amk', 'aq', 'oc', 'sik', 'got', 'pic', 'mal', 'sex', 'ass', 'yarak', 'amq'];
 const NICK_BAD_PARTS = ['orospu', 'yarrak', 'pezevenk', 'kahpe', 'ibne', 'gavat', 'yavsak', 'amcik', 'amina', 'surtuk', 'kaltak', 'siktir',
   'sikerim', 'sikik', 'sikis', 'dalyarak', 'gotveren', 'kerhane', 'fuck', 'shit', 'bitch', 'dick', 'cunt', 'nigg', 'fagg', 'porn', 'whore', 'slut',
@@ -3231,9 +3358,25 @@ function lbRow(rank, name, score, me){
 }
 async function renderLB(){
   document.querySelectorAll('.lbtab').forEach(t => t.classList.toggle('on', t.dataset.lb === lbTab));
-  $('lbSub').textContent = lbTab === 'e' ? 'Sonsuz Kule rekorları · en yüksek kat' : 'Bu haftanın rekorları · en yüksek kat';
+  $('lbSub').textContent = lbTab === 'e' ? 'Sonsuz Kule rekorları · en yüksek kat' : lbTab === 'w' ? 'Bu haftanın rekorları · en yüksek kat' : 'Arkadaşlarınla Sonsuz Kule rekorları';
+  $('lbFriend').classList.toggle('hidden', lbTab !== 'f');
+  $('fcIn').placeholder = 'ABC123';
+  $('lbNickBox').classList.toggle('hidden', !!save.nick);
+  if (lbTab === 'f'){
+    const box = $('lbList'); box.innerHTML = '<div class="lbgap">Yükleniyor…</div>';
+    const seq = ++lbSeq;
+    renderLBme();
+    lbSubmit('e').catch(() => {}).finally(() => renderFriends(box, seq).catch(e => { console.warn('Arkadaşlar:', e); if (seq === lbSeq) box.innerHTML = '<div class="lbgap">İnternet yok ya da bağlanılamadı</div>'; }));
+    return;
+  }
   $('lbNickBox').classList.toggle('hidden', !!save.nick);
   $('lbNick').placeholder = tx('Takma ad');
+  renderLBme();
+  const box = $('lbList'); box.innerHTML = '<div class="lbgap">Yükleniyor…</div>';
+  const seq = ++lbSeq, k = lbTab, mine = lbScore(k);
+  return renderBoard(box, seq, k, mine);
+}
+function renderLBme(){
   const me = $('lbMe'); me.innerHTML = '';
   if (save.nick){
     me.append('Takma adın: ');
@@ -3242,8 +3385,8 @@ async function renderLB(){
     e.onclick = () => { $('lbNick').value = save.nick; $('lbNickBox').classList.remove('hidden'); $('lbNick').focus(); };
     me.append(e);
   }
-  const box = $('lbList'); box.innerHTML = '<div class="lbgap">Yükleniyor…</div>';
-  const seq = ++lbSeq, k = lbTab, mine = lbScore(k);
+}
+async function renderBoard(box, seq, k, mine){
   try {
     await lbSubmit(k).catch(e => console.warn('Skor gönderilemedi:', e));
     const {F, db, uid} = await cloud();
@@ -3266,6 +3409,63 @@ async function renderLB(){
     if (seq === lbSeq) box.innerHTML = '<div class="lbgap">İnternet yok ya da bağlanılamadı</div>';
   }
 }
+
+// ----- Arkadaşlar -----
+// Her oyuncunun 6 harflik bir arkadaş kodu var ("fc/KOD" belgesi oyuncunun kimliğini tutar).
+// Arkadaşının kodunu ekleyince sadece arkadaşlarının olduğu bir sıralama görünür.
+const FRIEND_MAX = 30;
+async function myFriendCode(){
+  if (save.fcode) return save.fcode;
+  const {F, db, uid} = await cloud();
+  let c; do c = newCode().slice(0, 6); while ((await F.getDoc(F.doc(db, 'fc', c))).exists());
+  await F.setDoc(F.doc(db, 'fc', c), {uid, t:F.serverTimestamp()});
+  save.fcode = c; persist(); return c;
+}
+async function addFriend(){
+  const code = ($('fcIn').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  save.friends = save.friends || [];
+  if (code.length !== 6) return toast('⚠️ ' + tx('Kod hatalı'), tx('Arkadaş kodu 6 harf ve rakamdır'));
+  if (code === save.fcode) return toast('😄 ' + tx('Bu senin kodun'), tx('Arkadaşının kodunu yaz'));
+  if (save.friends.some(f => f.c === code)) return toast('👥 ' + tx('Zaten arkadaşın'), code);
+  if (save.friends.length >= FRIEND_MAX) return toast('⚠️ ' + tx('Arkadaş listen dolu'), `${FRIEND_MAX}`);
+  try {
+    const {F, db} = await cloud();
+    const snap = await F.getDoc(F.doc(db, 'fc', code));
+    if (!snap.exists()) return toast('⚠️ ' + tx('Kod bulunamadı'), tx('Harfleri kontrol et'));
+    save.friends.push({c:code, u:snap.data().uid}); persist();
+    $('fcIn').value = ''; toast('👥 ' + tx('Arkadaş eklendi!'), code);
+    renderLB();
+  } catch (e){ toast('⚠️ ' + tx('Bağlanılamadı'), tx('İnternet bağlantını kontrol et')); }
+}
+async function renderFriends(box, seq){
+  myFriendCode().then(c => { $('fcMine').textContent = c; }).catch(() => { $('fcMine').textContent = '—'; });
+  const {F, db, uid} = await cloud();
+  const list = [{u:uid, me:true}, ...(save.friends || [])];
+  const wb = 'w' + weekInfo().id;
+  const rows = await Promise.all(list.map(async f => {
+    const [e, w] = await Promise.all([F.getDoc(F.doc(db, 'boards', 'endless', 'scores', f.u)), F.getDoc(F.doc(db, 'boards', wb, 'scores', f.u))]);
+    const ed = e.exists() ? e.data() : null, wd = w.exists() ? w.data() : null;
+    return {...f, name:f.me ? (save.nick || tx('Sen')) : (ed && ed.name) || (wd && wd.name) || f.c, e:f.me ? Math.max(save.best, ed ? ed.score : 0) : ed ? ed.score : 0, w:wd ? wd.score : (f.me ? save.wk.best : 0)};
+  }));
+  if (seq !== lbSeq) return;
+  rows.sort((a, b) => b.e - a.e || b.w - a.w);
+  box.innerHTML = '';
+  rows.forEach((r, i) => {
+    const row = lbRow(i + 1, r.name, r.e, r.me);
+    const sm = document.createElement('small'); sm.textContent = `🏁 ${r.w}`; row.insertBefore(sm, row.lastChild);
+    if (!r.me){ const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕';
+      x.onclick = () => { if (!confirm(tx('Arkadaşı listeden çıkar?'))) return; save.friends = save.friends.filter(f => f.c !== r.c); persist(); renderLB(); };
+      row.appendChild(x); }
+    box.appendChild(row);
+  });
+  if (rows.length === 1){ const g = document.createElement('div'); g.className = 'lbgap'; g.textContent = 'Kodunu arkadaşlarına gönder, onların kodunu ekle!'; box.appendChild(g); }
+}
+function copyFriendCode(){
+  const c = save.fcode; if (!c) return;
+  const done = () => toast('👥 ' + tx('Kod kopyalandı'), c);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(done, done); else done();
+}
+
 function saveNick(){
   const raw = $('lbNick').value, err = nickProblem(raw);
   if (err) return toast('⚠️ ' + tx(err), tx('Başka bir ad dene'));
@@ -3319,7 +3519,7 @@ applyBigText();
 
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design', 'tour']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && (G.wk || G.noPw)));
@@ -3344,6 +3544,7 @@ function show(id){
   if (id === 'lb') renderLB();
   if (id === 'wheel') renderWheel();
   if (id === 'design') renderDesign();
+  if (id === 'tour') renderTour();
   if (id === 'pzlist') renderPuzzles();
   if (id === 'settings'){ renderCloud(); renderInstall(); }
   for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
@@ -3619,8 +3820,8 @@ const tapBtn = (id, fn) => $(id).addEventListener('click', () => { initAudio(); 
 tapBtn('bPlay', startGame);
 tapBtn('bShop', () => show('shop'));
 tapBtn('bBack', () => show('menu'));
-tapBtn('bAgain', () => G.L ? startLevel(G.li) : G.wk ? startWeekly() : G.mode === 'pz' ? startPuzzle(G.pzIdx) : G.mode ? startMode(G.mode) : startGame());
-tapBtn('bMenu', () => { if (G.L) openLevels(planetOf(G.li)); else if (G.wk){ makeGame('menu'); show('weekly'); } else if (G.mode === 'pz'){ makeGame('menu'); show('pzlist'); } else if (G.mode){ makeGame('menu'); show('modes'); } else { makeGame('menu'); show('menu'); } });
+tapBtn('bAgain', () => G.L ? startLevel(G.li) : G.wk && G.wk.tour ? (TOUR_TRIES + (save.tr.ad ? 1 : 0) - save.tr.tries > 0 && tourInfo().active ? startTour() : (makeGame('menu'), show('tour'))) : G.wk ? startWeekly() : G.mode === 'pz' ? startPuzzle(G.pzIdx) : G.mode ? startMode(G.mode) : startGame());
+tapBtn('bMenu', () => { if (G.L) openLevels(planetOf(G.li)); else if (G.wk){ makeGame('menu'); show(G.wk.tour ? 'tour' : 'weekly'); } else if (G.mode === 'pz'){ makeGame('menu'); show('pzlist'); } else if (G.mode){ makeGame('menu'); show('modes'); } else { makeGame('menu'); show('menu'); } });
 tapBtn('bLevels', () => openLevels());
 tapBtn('lvBack', () => show('menu'));
 tapBtn('pPrev', () => { viewPlanet--; renderLevels(); });
@@ -3665,6 +3866,8 @@ tapBtn('dsBack', () => { shopTab = 'blocks'; show('shop'); });
 document.querySelectorAll('#dsParts .tab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); dsPart = t.dataset.p; renderDesign(); }));
 tapBtn('bBigText', () => { save.bigText = !save.bigText; persist(); applyBigText(); show('settings'); });
 tapBtn('bCB', () => { save.cb = !save.cb; persist(); show('settings'); });
+tapBtn('trStart', tourStartBtn);
+tapBtn('trBack', () => show('modes'));
 tapBtn('bWheel', () => show('wheel'));
 tapBtn('whSpin', spinWheel);
 tapBtn('whBack', () => { if (!whBusy) show('menu'); });
@@ -3672,6 +3875,9 @@ tapBtn('bLB', () => { lbFrom = 'menu'; lbTab = 'e'; show('lb'); });
 tapBtn('wkLB', () => { lbFrom = 'weekly'; lbTab = 'w'; show('lb'); });
 tapBtn('lbBack', () => show(lbFrom));
 tapBtn('lbNickOk', saveNick);
+tapBtn('fcAdd', addFriend);
+tapBtn('fcCopy', copyFriendCode);
+$('fcIn').addEventListener('keydown', e => { if (e.key === 'Enter') addFriend(); });
 $('lbNick').addEventListener('keydown', e => { if (e.key === 'Enter') saveNick(); });
 document.querySelectorAll('.lbtab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); lbTab = t.dataset.lb; renderLB(); }));
 tapBtn('bTut', () => { save.tut = false; persist(); startTutorial(); });
@@ -3704,7 +3910,7 @@ checkSubDaily();
 stat('stars', totalStars(), true);
 if (!save.st.rocket && LEVELS.some((L, i) => L.g === 'rocket' && save.lv[i])) stat('rocket', 1);
 if (save.best) stat('height', save.best, true);   // ödül hazırsa açılışta göster
-setTimeout(() => cloudUpload().catch(() => {}), 2500);   // açılışta buluta bağlan ve kaydet
+setTimeout(() => { cloudUpload().catch(() => {}); claimTourPrize(); }, 2500);   // açılışta buluta bağlan ve kaydet
 let last = performance.now();
 function loop(now){
   const dt = Math.min(.033, (now - last)/1000); last = now;
