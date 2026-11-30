@@ -83,7 +83,7 @@ small{opacity:.75}
 /* Reklam */
 .adbox{width:260px;height:150px;border-radius:14px;background:repeating-linear-gradient(45deg,#ffffff10 0 12px,#ffffff06 12px 24px);display:flex;align-items:center;justify-content:center;font-size:14px;opacity:.85}
 /* Premium mağaza */
-.tab{padding:8px 9px}
+.tab{padding:8px 7px;white-space:nowrap;font-size:13px}
 .picon{font-size:30px;width:44px;text-align:center;flex:none}
 .subcard ul{margin:4px 0 0;padding-left:18px;font-size:13px;opacity:.85}
 .sub-starter{box-shadow:inset 0 0 0 2px #5ec8a699}
@@ -195,6 +195,7 @@ small{opacity:.75}
     <button class="tab" data-tab="upg">Güç</button>
     <button class="tab" data-tab="blocks">Bloklar</button>
     <button class="tab" data-tab="sky">Gökyüzü</button>
+    <button class="tab" data-tab="pet">Maskot</button>
     <button class="tab" data-tab="prem">💎 Premium</button>
   </div>
   <div id="shopList" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -375,7 +376,7 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0, ss:null},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0, ss:null, mascot:'cat', hat:'none', ownM:['none', 'cat'], ownH:['none']},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (typeof cloudSoon === 'function') cloudSoon(); }
 // ---------- Dil (Türkçe / English) ----------
@@ -383,6 +384,8 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  'Maskot':'Mascot', 'Maskot yok':'No mascot', 'Kedi':'Cat', 'Kurbağa':'Frog', 'Penguen':'Penguin', 'Robot':'Robot', 'Şapkalar':'Hats', 'Şapka yok':'No hat',
+  'Parti şapkası':'Party hat', 'Noel Baba şapkası':'Santa hat', 'Astronot kaskı':'Space helmet', 'Taç':'Crown',
   'Geri Al':'Undo', '↩️ Geri Al':'↩️ Undo', 'Son konan bloğu geri alır':'Removes the last placed block', 'Geri alınacak blok yok':'No block to undo', '↩️ Geri alındı':'↩️ Undone',
   '🎡 Şans Çarkı':'🎡 Lucky Wheel', 'Çark':'Wheel', 'Çevir!':'Spin!', 'Çevir! (ücretsiz)':'Spin! (free)', '▶ Reklam izle, bir daha çevir':'▶ Watch an ad, spin again',
   '🎡 Bir daha çevir':'🎡 Spin again', 'Yarın yine gel!':'Come back tomorrow!', 'Her gün 1 ücretsiz çevirme hakkın var':'You get 1 free spin every day',
@@ -1427,6 +1430,7 @@ function update(dt){
   }
 
   if (G.fw.length) updateFireworks(dt);
+  if (G.state !== 'rocket') updateMascot(dt);
   if (G.flash > 0) G.flash = Math.max(0, G.flash - dt*2.5);
   for (const f of G.falling){ f.vy -= 1500*dt; f.x += f.vx*dt; f.y += f.vy*dt; f.r += f.vr*dt; }
   G.falling = G.falling.filter(f => f.y > G.camY - 400);
@@ -1822,6 +1826,7 @@ function render(){
     ctx.fillRect(0, sy(t.y + t.h), W, gy - sy(t.y + t.h));
   }
   for (const fb of G.falling) drawBlock(fb, 0, fb.r);
+  drawMascot();
   if (G.lava) drawLava();
   if (G.rk) drawRocket(G.rk.x, sy(G.rk.y), G.rk.launched);
 
@@ -3029,6 +3034,135 @@ function show(id){
   if (id === 'shop') renderShop();
   if (id === 'daily') renderDaily();
 }
+
+// ---------- Maskot ----------
+// Kulenin tepesinde duran küçük arkadaş. Blok konunca yukarı zıplar, kule sallanınca korkar, yıkılınca düşer.
+const MASCOTS = {
+  none:    {name:'Maskot yok', price:0},
+  cat:     {name:'Kedi',    price:0},
+  frog:    {name:'Kurbağa', price:300},
+  penguin: {name:'Penguen', price:350},
+  robot:   {name:'Robot',   price:450},
+};
+const HATS = {
+  none:   {name:'Şapka yok',        price:0},
+  party:  {name:'Parti şapkası',    price:120},
+  santa:  {name:'Noel Baba şapkası', price:200},
+  helmet: {name:'Astronot kaskı',   price:400},
+  crown:  {name:'Taç',              price:600},
+};
+// c: çizim alanı, (x, y): ayakların ekran konumu, mood: 0 sakin, 1 korkmuş
+function paintMascot(c, x, y, kind, hat, t, mood = 0){
+  if (kind === 'none' || !MASCOTS[kind]) return;
+  c.save(); c.translate(x, y);
+  if (mood) c.translate(Math.sin(t*40)*1.2, 0);
+  const blink = Math.sin(t*1.7) > .97;
+  const eye = (ex, ey, r = 2.2) => { c.fillStyle = '#1b1b2a'; if (blink) c.fillRect(ex - r, ey, r*2, 1.2); else { c.beginPath(); c.arc(ex, ey, mood ? r*1.25 : r, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + .7, ey - .7, .7, 0, 7); c.fill(); } };
+  let headY = -22;
+  if (kind === 'cat'){
+    c.fillStyle = '#ff9f43';
+    c.strokeStyle = '#ff9f43'; c.lineWidth = 3.5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(7, -5); c.quadraticCurveTo(16, -8 + Math.sin(t*3)*3, 13, -18); c.stroke();   // kuyruk
+    c.beginPath(); c.ellipse(0, -7, 8, 7, 0, 0, 7); c.fill();
+    c.beginPath(); c.arc(0, -19, 8, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(-7, -23); c.lineTo(-5, -31); c.lineTo(-1, -25); c.moveTo(7, -23); c.lineTo(5, -31); c.lineTo(1, -25); c.fill();
+    c.fillStyle = '#fff3e0'; c.beginPath(); c.ellipse(0, -15.5, 4.5, 3, 0, 0, 7); c.fill();
+    eye(-3.2, -20); eye(3.2, -20);
+    c.fillStyle = '#ff6b81'; c.beginPath(); c.arc(0, -16.8, 1.2, 0, 7); c.fill();
+    headY = -27;
+  } else if (kind === 'frog'){
+    c.fillStyle = '#5ec85a';
+    c.beginPath(); c.ellipse(0, -8, 10, 8, 0, 0, 7); c.fill();
+    c.beginPath(); c.arc(-5, -17, 5, 0, 7); c.arc(5, -17, 5, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(-5, -17, 3.4, 0, 7); c.arc(5, -17, 3.4, 0, 7); c.fill();
+    eye(-5, -17, 1.8); eye(5, -17, 1.8);
+    c.strokeStyle = '#2d7a2a'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, -9, 5, .2, Math.PI - .2); c.stroke();
+    c.fillStyle = '#a5e8a0'; c.beginPath(); c.ellipse(0, -4, 6, 3.5, 0, 0, 7); c.fill();
+    headY = -21;
+  } else if (kind === 'penguin'){
+    c.fillStyle = '#23283a'; c.beginPath(); c.ellipse(0, -12, 9, 13, 0, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, -9, 6, 9, 0, 0, 7); c.fill();
+    eye(-3, -18, 1.8); eye(3, -18, 1.8);
+    c.fillStyle = '#ffa630'; c.beginPath(); c.moveTo(-2.5, -15); c.lineTo(2.5, -15); c.lineTo(0, -12); c.fill();
+    c.fillRect(-6, -1.5, 4, 2); c.fillRect(2, -1.5, 4, 2);
+    headY = -24;
+  } else if (kind === 'robot'){
+    c.fillStyle = '#9aa7c7'; rr(-8, -14, 16, 13, 3, c); c.fill();
+    c.fillStyle = '#c3cde6'; rr(-7.5, -28, 15, 12, 3, c); c.fill();
+    c.fillStyle = '#5c6890'; c.fillRect(-1, -32, 2, 4);
+    c.fillStyle = Math.sin(t*4) > 0 ? '#ff4d6d' : '#ffd54a'; c.beginPath(); c.arc(0, -33, 2, 0, 7); c.fill();
+    c.fillStyle = mood ? '#ff4d6d' : '#7fe0ff'; c.fillRect(-5, -24, 3.5, 3.5); c.fillRect(1.5, -24, 3.5, 3.5);
+    c.fillStyle = '#5c6890'; c.fillRect(-4, -19, 8, 1.5); c.fillRect(-4, -10, 8, 2);
+    c.fillStyle = '#5c6890'; c.fillRect(-6, -1.5, 4, 2); c.fillRect(2, -1.5, 4, 2);
+    headY = -30;
+  }
+  // şapka
+  if (hat === 'party'){
+    c.fillStyle = '#ff6b9a'; c.beginPath(); c.moveTo(-5, headY + 2); c.lineTo(5, headY + 2); c.lineTo(0, headY - 11); c.fill();
+    c.fillStyle = '#ffd54a'; c.fillRect(-3.5, headY - 2, 7, 1.6); c.beginPath(); c.arc(0, headY - 11, 2, 0, 7); c.fill();
+  } else if (hat === 'santa'){
+    c.fillStyle = '#d62839'; c.beginPath(); c.moveTo(-7, headY + 3); c.quadraticCurveTo(0, headY - 12, 9, headY - 6); c.lineTo(7, headY + 3); c.fill();
+    c.fillStyle = '#fff'; rr(-8, headY + 1, 16, 4, 2, c); c.fill(); c.beginPath(); c.arc(9, headY - 6, 2.4, 0, 7); c.fill();
+  } else if (hat === 'crown'){
+    c.fillStyle = '#ffd54a'; c.beginPath(); c.moveTo(-6, headY + 3); c.lineTo(-6, headY - 5); c.lineTo(-3, headY - 1); c.lineTo(0, headY - 7); c.lineTo(3, headY - 1); c.lineTo(6, headY - 5); c.lineTo(6, headY + 3); c.fill();
+    c.fillStyle = '#ff4d6d'; c.beginPath(); c.arc(0, headY, 1.3, 0, 7); c.fill();
+  } else if (hat === 'helmet'){
+    c.strokeStyle = 'rgba(220,240,255,.95)'; c.fillStyle = 'rgba(180,220,255,.25)'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(0, headY + 9, 12, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(-5, headY + 4, 2, 4, .5, 0, 7); c.fill();
+  }
+  if (mood){   // korku: ünlem balonu
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(13, headY - 6, 6, 0, 7); c.fill();
+    c.fillStyle = '#ff4d6d'; c.font = '900 10px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', 13, headY - 5.5);
+  }
+  c.restore();
+}
+// Oyunda: maskot kulenin tepesini takip eder
+function updateMascot(dt){
+  if (save.mascot === 'none') return;
+  const M = G.ms || (G.ms = {x:W/2 + 40, y:topY(), vy:0, side:1});
+  if (M.fall){ M.vy -= 1500*dt; M.y += M.vy*dt; M.x += M.vx*dt; M.r += M.vr*dt; return; }
+  const top = topBlock(), ty = topY();
+  if (G.state === 'over' && G.slowT > 0 && !G.blocks.includes(M.on)){ M.fall = true; M.vx = (Math.random() - .5)*160; M.vy = 380; M.vr = 8; M.r = 0; return; }
+  const tx2 = top.x + M.side*Math.max(0, top.w/2 - 14);
+  M.x += (tx2 - M.x)*Math.min(1, dt*8);
+  if (M.y < ty - 1 && M.vy <= 0 && !M.jump){ M.vy = Math.sqrt(2*1500*(ty - M.y + 12)); M.jump = true; }
+  M.vy -= 1500*dt; M.y += M.vy*dt;
+  if (M.y <= ty && M.vy <= 0){ M.y = ty; M.vy = 0; M.jump = false; M.on = top; }
+  if (M.y > ty + 400) M.y = ty;
+}
+function drawMascot(){
+  const M = G.ms; if (!M || save.mascot === 'none' || G.state === 'rocket') return;
+  const t = performance.now()/1000, bob = M.jump || M.fall ? 0 : Math.abs(Math.sin(t*3))*1.2;
+  const scared = !M.fall && G.state === 'play' && G.danger > .75;
+  if (M.fall){ ctx.save(); ctx.translate(M.x, sy(M.y) - 14); ctx.rotate(M.r); ctx.translate(-M.x, -(sy(M.y) - 14)); }
+  const fx = M.x, fy = sy(M.y) - bob;
+  ctx.save(); ctx.translate(fx, fy); ctx.scale(1.25, 1.25); paintMascot(ctx, 0, 0, save.mascot, save.hat, t, scared ? 1 : 0); ctx.restore();
+  if (M.fall) ctx.restore();
+}
+function petItem(kind, id, def){
+  const own = (kind === 'm' ? save.ownM : save.ownH).includes(id) || def.price === 0;
+  const sel = (kind === 'm' ? save.mascot : save.hat) === id;
+  const d = document.createElement('div'); d.className = 'item';
+  d.appendChild(previewCanvas(c => {
+    paintSky(c, 72, 48, 0, save.sky);
+    paintMascot(c, 36, 44, kind === 'm' ? id : (save.mascot === 'none' ? 'cat' : save.mascot), kind === 'h' ? id : save.hat, performance.now()/1000);
+    if (kind === 'm' && id === 'none'){ c.font = '22px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🚫', 36, 26); }
+  }));
+  const info = document.createElement('div'); info.className = 'info'; info.innerHTML = `<b>${def.name}</b>`; d.appendChild(info);
+  const b = document.createElement('button'); b.className = 'btn small';
+  if (sel){ b.textContent = 'Seçili'; b.disabled = true; }
+  else if (own) b.textContent = 'Seç';
+  else { b.textContent = def.price + ' ●'; b.disabled = save.coins < def.price; }
+  b.onclick = () => {
+    if (!own){ save.coins -= def.price; (kind === 'm' ? save.ownM : save.ownH).push(id); beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 90); vib(30); }
+    else beep(520, .06);
+    if (kind === 'm') save.mascot = id; else save.hat = id;
+    persist(); renderShop();
+  };
+  d.appendChild(b); return d;
+}
+
 let shopTab = 'upg';
 function previewCanvas(draw){
   const dpr = Math.min(window.devicePixelRatio || 1, 3), pc = document.createElement('canvas');
@@ -3082,6 +3216,13 @@ function renderShop(){
     return;
   }
   if (shopTab === 'prem'){ renderPremium(el); return; }
+  if (shopTab === 'pet'){
+    const h = document.createElement('div'); h.className = 'sechead'; h.textContent = 'Maskot'; el.appendChild(h);
+    for (const id in MASCOTS) el.appendChild(petItem('m', id, MASCOTS[id]));
+    const h2 = document.createElement('div'); h2.className = 'sechead'; h2.textContent = 'Şapkalar'; el.appendChild(h2);
+    for (const id in HATS) el.appendChild(petItem('h', id, HATS[id]));
+    return;
+  }
   const h1 = document.createElement('div'); h1.className = 'sechead'; h1.textContent = 'Tek kullanımlık'; el.appendChild(h1);
   for (const k in POWERS){
     const p = POWERS[k], d = document.createElement('div'); d.className = 'item';
