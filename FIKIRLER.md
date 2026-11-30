@@ -45,7 +45,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 6. [x] **Maskot**: Kulenin tepesinde duran küçük bir kedi ya da robot. Kostümleri mağazadan alınır
 7. [x] **Kule fotoğrafı**: Oyun bitince kulenin resmini kaydet ve arkadaşlarına gönder (oyunun reklamı da olur)
 8. [x] **Ana ekrana ekle (PWA)**: Oyun telefonda uygulama gibi açılır, internet olmadan da oynanır
-9. [ ] **Bulmaca seviyeleri**: "Sadece 8 blokla 10 kat çık" gibi kısıtlı seviyeler
+9. [x] **Bulmaca seviyeleri**: "Sadece 8 blokla 10 kat çık" gibi kısıtlı seviyeler
 10. [ ] **Kombo şov**: x5 ve üstü mükemmelde ekran parlar, özel ses ve ekstra jeton
 
 **Biraz daha düşünmemiz gerekenler**

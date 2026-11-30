@@ -126,6 +126,10 @@ small{opacity:.75}
 #wheelCv{width:280px;height:280px;border-radius:50%;box-shadow:0 0 0 6px #ffd54a,0 0 0 10px #1b2a4a,0 8px 24px #0008;transition:transform 4.2s cubic-bezier(.12,.8,.18,1)}
 .wpin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:30px solid #ff4d6d;filter:drop-shadow(0 2px 2px #0008);z-index:2}
 .whub{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#1b2a4a;border:4px solid #ffd54a;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:20px}
+.pzgrid{display:grid;grid-template-columns:repeat(4,64px);gap:16px 14px;margin:6px 0 10px}
+.pzgrid .node{width:64px;height:64px;font-size:20px}
+.pzseq{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:310px;background:#ffffff14;border-radius:14px;padding:10px}
+.pzseq canvas{width:56px;height:30px}
 .qtab{position:relative}.qtab.dot::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff4d6d}
 .quest b{display:block;font-size:15px;margin:2px 0 6px}
 .quest.got{opacity:.5}
@@ -294,6 +298,33 @@ small{opacity:.75}
   <button id="wkBack" class="btn">Menü</button>
 </div>
 
+<div id="pzlist" class="ui hidden scroll">
+  <h2>🧩 Bulmacalar</h2>
+  <div class="sub">Blokların sırası belli. Tek hata bile kaybettirir!</div>
+  <div id="pzStars" class="stats"></div>
+  <div id="pzGrid" class="pzgrid"></div>
+  <button id="pzBack" class="btn">Geri</button>
+</div>
+
+<div id="pzintro" class="ui hidden">
+  <div class="sub" id="pzNum"></div>
+  <h2 id="pzName"></h2>
+  <div id="pzGoal" class="goal"></div>
+  <div class="note" style="margin-top:0">Bloklar bu sırayla gelecek:</div>
+  <div id="pzSeq" class="pzseq"></div>
+  <div id="pzCrit" class="crit"></div>
+  <button id="pzStart" class="btn big">Başla</button>
+  <button id="pzIBack" class="btn">Geri</button>
+</div>
+
+<div id="pzwin" class="ui hidden">
+  <h2>🧩 Bulmaca çözüldü!</h2>
+  <div id="pzwStars" class="bigstars"></div>
+  <div id="pzwInfo" class="stats"></div>
+  <button id="pzwNext" class="btn big">Sonraki bulmaca</button>
+  <div class="row small"><button id="pzwAgain" class="btn">Tekrar</button><button id="pzwList" class="btn">Liste</button></div>
+</div>
+
 <div id="wheel" class="ui hidden">
   <h2>🎡 Şans Çarkı</h2>
   <div class="wheelbox"><div class="wpin"></div><canvas id="wheelCv" width="560" height="560"></canvas><div class="whub">⭐</div></div>
@@ -390,6 +421,13 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '🧩 Bulmacalar':'🧩 Puzzles', 'Blokların sırası belli. Tek hata bile kaybettirir!':'The block order is known. One mistake and you lose!', 'Bloklar bu sırayla gelecek:':'Blocks will come in this order:',
+  '🧩 Bulmaca çözüldü!':'🧩 Puzzle solved!', 'Sonraki bulmaca':'Next puzzle', 'Liste':'List', 'Bulmaca':'Puzzle', 'Blokların sırası belli, tek hata bile kaybettirir!':'Block order is known, one mistake and you lose!',
+  'Her blok mükemmel olmalı!':'Every block must be perfect!', 'Bütün blokları hiç düşürmeden diz':'Stack all blocks without dropping any', 'Bulmacayı çöz':'Solve the puzzle', 'Hepsi mükemmel':'All perfect',
+  'Mükemmel değildi!':'That was not perfect!', '🌬️ Rüzgâr var':'🌬️ Windy',
+  'Isınma':'Warm-up', 'Geniş ve Küçük':'Wide and Small', 'Ağır Yük':'Heavy Load', 'Kaygan Merdiven':'Slippery Stairs', 'Balon Partisi':'Balloon Party', 'Bomba İmha':'Bomb Squad',
+  'Zıp Zıp':'Boing Boing', 'Yapışkan Yardım':'Sticky Help', 'Cam Kule':'Glass Tower', 'Mıknatıs Gücü':'Magnet Power', 'Yaylı Sürpriz':'Spring Surprise', 'Hayalet Avı':'Ghost Hunt',
+  'Mükemmel Seri':'Perfect Streak', 'Fırtına':'Storm', 'Büyük Final':'Grand Finale',
   '📲 Ana ekrana ekle':'📲 Add to home screen', 'Uygulama gibi açılır, internetsiz de oynanır':'Opens like an app and works offline', 'Ekle':'Add', 'Ekli ✓':'Added ✓',
   'Ana ekrana eklendi!':'Added to home screen!', 'Artık simgesinden açabilirsin':'You can now open it from its icon', "Safari'de Paylaş düğmesine bas":'In Safari tap the Share button',
   'Sonra "Ana Ekrana Ekle"yi seç':'Then choose "Add to Home Screen"', 'Tarayıcı menüsünü aç (⋮)':'Open the browser menu (⋮)', '"Ana ekrana ekle" ya da "Uygulamayı yükle"yi seç':'Choose "Add to Home screen" or "Install app"',
@@ -495,6 +533,7 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^🧩 Bulmaca (\d+)$/, '🧩 Puzzle $1'], [/^🧩 Kalan blok: (\d+) · ⭐ (\d+)$/, '🧩 Blocks left: $1 · ⭐ $2'], [/^(\d+) mükemmel$/, '$1 perfect'],
   [/^🧩 Parçalar: (\d)\/5 → Gökkuşağı blokları$/, '🧩 Pieces: $1/5 → Rainbow blocks'],
   [/^(\d+) hediye kutusu bloğu yerleştir$/, 'Place $1 gift box blocks'], [/^🎅 Büyük hediye · ● (\d+)$/, '🎅 Big gift · ● $1'],
   [/^Etkinliğin bitmesine: (\d+) gün (\d+) saat$/, 'Event ends in: $1 d $2 h'], [/^Ödül: (.+) gökyüzü$/, (m, n) => 'Reward: ' + tx(n) + ' sky'], [/^Ödül: (.+) blokları$/, (m, n) => 'Reward: ' + tx(n) + ' blocks'],
@@ -873,7 +912,7 @@ const skyObj = () => G.P ? G.P.sky : ((ownsSkin('sky', save.sky) && SKIES[save.s
 const topBlock = () => G.blocks[G.blocks.length - 1];
 const topY = () => { const b = topBlock(); return b.y + b.h; };
 const hookOff = () => Math.max(120, Math.min(200, H*.55 - 150));
-const windStrength = () => G.wk && G.wk.mod.wind ? G.wk.mod.wind(G.score) : G.L
+const windStrength = () => G.pz ? (G.score >= 1 ? G.pz.wind || 0 : 0) : G.wk && G.wk.mod.wind ? G.wk.mod.wind(G.score) : G.L
   ? (G.score >= 3 ? (G.L.wind || 0) : 0)   // seviyede rüzgâr 3. kattan sonra başlar
   : (G.score < 6 ? 0 : Math.min(1.6, .15 + (G.score - 6) * .04));
 
@@ -882,7 +921,11 @@ function spawn(){
     if (G.blocksLeft <= 0){ G.cur = null; if (G.score < G.L.n) gameOver('Blokların bitti!'); return; }
     G.blocksLeft--;
   }
-  const type = G.next; G.next = pickType(G.score + 1);
+  if (G.pz){   // bulmaca: bloklar listedeki sırayla gelir
+    if (G.pzI >= G.pz.seq.length){ G.cur = null; G.pzDone = true; return; }
+    G.pzI++;
+  }
+  const type = G.next; G.next = G.pz ? (G.pz.seq[G.pzI] || null) : pickType(G.score + 1);
   const T = TYPES[type];
   G.cur = {
     type, w:T.w, h:T.h, m:T.m, c:T.c, label:T.label,
@@ -1036,6 +1079,7 @@ function land(){
     G.cur = null;
     const s = stability(0);
     if (s.fail >= 0){ collapse(s); return; }
+    if (G.pz && G.pz.chain && !perfect){ gameOver('Mükemmel değildi!'); return; }
     G.spawnT = wait;
   } else {
     const d = Math.sign(dx) || 1;
@@ -1075,6 +1119,10 @@ function gameOver(msg){
       $('oScore').textContent = `Seviye ${G.li % 10 + 1}`;
       $('oInfo').innerHTML = `Hedef: ${goalText(G.L)}<br>${progressText()}<br>+${gained} jeton`;
       $('bMenu').textContent = 'Harita';
+    } else if (G.mode === 'pz'){
+      $('oScore').textContent = `🧩 ${G.pzIdx + 1}`;
+      $('oInfo').innerHTML = `${G.pz.name}<br>${G.score}/${G.pz.seq.length} blok`;
+      $('bMenu').textContent = 'Liste';
     } else if (G.mode){
       const sv = G.mode === 'sv';
       $('oScore').textContent = sv ? `${Math.floor(G.svT)} sn` : `${G.score} kat`;
@@ -1092,8 +1140,8 @@ function gameOver(msg){
     if (questReady()) $('oInfo').innerHTML += '<br><span class="qhint">📋 Ödülü bekleyen görevin var!</span>';
     if ((record || wkRecord) && !save.nick) $('oInfo').innerHTML += '<br><span class="qhint">🏆 Sıralamaya girmek için menüden takma ad seç!</span>';
     if (record) lbRankAfterGame('e'); else if (wkRecord) lbRankAfterGame('w');
-    $('bCont').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta');   // haftalıkta ve zamana karşıda devam yok
-    $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta');
+    $('bCont').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz');   // haftalıkta ve zamana karşıda devam yok
+    $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz');
     show('over');
   }, G.slowT > 0 ? 2300 : 1100);   // ağır çekimde yıkılışı izlemek için biraz bekle
 }
@@ -1990,10 +2038,12 @@ function drawHUD(){
   ctx.shadowBlur = 0;
 
   // Sıradaki blok
-  const T = TYPES[G.next];
-  ctx.font = '600 11px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText('Sıradaki', W - 16, top + 40);
-  ctx.save(); ctx.translate(W - 16 - T.w*.2, top + 47 + T.h*.2); ctx.scale(.4, .4);
-  paintBlock(ctx, T.w, T.h, G.next, '', save.blockSkin); ctx.restore();
+  if (G.next){
+    const T = TYPES[G.next];
+    ctx.font = '600 11px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText('Sıradaki', W - 16, top + 40);
+    ctx.save(); ctx.translate(W - 16 - T.w*.2, top + 47 + T.h*.2); ctx.scale(.4, .4);
+    paintBlock(ctx, T.w, T.h, G.next, '', save.blockSkin); ctx.restore();
+  }
 
   // Seviyede hedef, Sonsuz Kule'de sıradaki bölgeye kalan kat
   ctx.textAlign = 'center'; ctx.font = '700 12px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.9)';
@@ -2003,6 +2053,11 @@ function drawHUD(){
     ctx.textAlign = 'left'; ctx.font = '700 12px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.85)';
     ctx.fillText(`${G.P.icon} Seviye ${G.li % 10 + 1}`, 16, top + 40);
     ctx.textAlign = 'center';
+  }
+  else if (G.mode === 'pz'){
+    ctx.font = '800 15px system-ui'; ctx.fillStyle = '#fff';
+    ctx.fillText(`🧩 Kalan blok: ${G.pz.seq.length - G.score} · ⭐ ${G.perf}`, W/2, top + 86);
+    ctx.textAlign = 'left'; ctx.font = '700 12px system-ui'; ctx.fillText(`🧩 Bulmaca ${G.pzIdx + 1}`, 16, top + 40); ctx.textAlign = 'center';
   }
   else if (G.mode === 'ta'){
     ctx.font = '800 15px system-ui'; ctx.fillStyle = G.timeLeft < 10 && Math.sin(G.t*10) > 0 ? '#ff6b6b' : '#fff';
@@ -2706,11 +2761,96 @@ function drawLava(){
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill();
 }
 
+
+// ---------- Bulmacalar ----------
+// Her bulmacada bloklar belli bir sırayla gelir ve tek can vardır. chain: her blok mükemmel olmalı.
+// p3: üç yıldız için gereken mükemmel sayısı (iki yıldız için yaklaşık yarısı)
+const PUZZLES = [
+  {name:'Isınma',          seq:['normal', 'normal', 'normal', 'normal', 'normal', 'normal'], p3:4},
+  {name:'Geniş ve Küçük',  seq:['wide', 'small', 'wide', 'small', 'wide', 'small'], p3:3},
+  {name:'Ağır Yük',        seq:['normal', 'wide', 'heavy', 'normal', 'heavy', 'small'], wind:.2, p3:3},
+  {name:'Kaygan Merdiven', seq:['ice', 'ice', 'ice', 'ice', 'ice'], p3:3},
+  {name:'Balon Partisi',   seq:['normal', 'balloon', 'normal', 'balloon', 'wide', 'small', 'balloon'], wind:.7, p3:3},
+  {name:'Bomba İmha',      seq:['normal', 'bomb', 'normal', 'bomb', 'wide', 'bomb'], p3:3},
+  {name:'Zıp Zıp',         seq:['mush', 'normal', 'mush', 'wide', 'mush', 'normal'], p3:3},
+  {name:'Yapışkan Yardım', seq:['normal', 'sticky', 'small', 'sticky', 'small', 'sticky', 'heavy'], wind:.3, p3:4},
+  {name:'Cam Kule',        seq:['glass', 'small', 'glass', 'small', 'glass', 'normal'], p3:4},
+  {name:'Mıknatıs Gücü',   seq:['magnet', 'small', 'magnet', 'small', 'magnet', 'normal', 'small'], wind:.4, p3:4},
+  {name:'Yaylı Sürpriz',   seq:['wide', 'spring', 'wide', 'normal', 'spring', 'wide'], p3:3},
+  {name:'Hayalet Avı',     seq:['ghost', 'ghost', 'ghost', 'ghost', 'ghost', 'ghost'], p3:3},
+  {name:'Mükemmel Seri',   seq:['normal', 'normal', 'wide', 'normal', 'normal'], chain:true, p3:5},
+  {name:'Fırtına',         seq:['wide', 'normal', 'heavy', 'normal', 'small', 'normal', 'wide', 'small'], wind:1.1, p3:4},
+  {name:'Büyük Final',     seq:['heavy', 'wide', 'ice', 'balloon', 'bomb', 'sticky', 'small', 'magnet', 'glass', 'normal'], wind:.5, p3:5},
+];
+let pzSel = 0;
+const pzOpen = i => i === 0 || (save.pz || {})[i - 1] > 0;
+function renderPuzzles(){
+  save.pz = save.pz || {};
+  const box = $('pzGrid'); box.innerHTML = '';
+  PUZZLES.forEach((p, i) => {
+    const st = save.pz[i] || 0, open = pzOpen(i), b = document.createElement('button');
+    b.className = 'node' + (!open ? ' locked' : st ? ' done' : ' cur');
+    b.innerHTML = (open ? i + 1 : '🔒') + (st ? `<div class="nstars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>` : '');
+    if (open) b.onclick = () => { initAudio(); beep(440, .05); pzIntro(i); };
+    box.appendChild(b);
+  });
+  const tot = Object.values(save.pz).reduce((a, b) => a + b, 0);
+  $('pzStars').textContent = `⭐ ${tot}/${PUZZLES.length*3}`;
+}
+function miniBlock(type){
+  const dpr = Math.min(window.devicePixelRatio || 1, 3), c = document.createElement('canvas'), T = TYPES[type];
+  c.width = 56*dpr; c.height = 30*dpr; const x = c.getContext('2d'); x.scale(dpr, dpr); x.translate(28, 16); x.scale(.42, .42);
+  paintBlock(x, T.w, T.h, type, '', save.blockSkin); return c;
+}
+function pzIntro(i){
+  pzSel = i; const p = PUZZLES[i];
+  $('pzNum').textContent = `🧩 Bulmaca ${i + 1}`; $('pzName').textContent = p.name;
+  $('pzGoal').textContent = p.chain ? 'Her blok mükemmel olmalı!' : 'Bütün blokları hiç düşürmeden diz';
+  const sq = $('pzSeq'); sq.innerHTML = ''; p.seq.forEach(t => sq.appendChild(miniBlock(t)));
+  const s2 = Math.ceil(p.p3/2);
+  $('pzCrit').innerHTML = p.chain ? '<div><span class="s">★★★</span>Hepsi mükemmel</div>'
+    : `<div><span class="s">★</span>Bulmacayı çöz</div><div><span class="s">★★</span>${s2} mükemmel</div><div><span class="s">★★★</span>${p.p3} mükemmel</div>`
+    + (p.wind ? '<div style="margin-top:6px;opacity:.85">🌬️ Rüzgâr var</div>' : '');
+  show('pzintro');
+}
+function startPuzzle(i){
+  const p = PUZZLES[i];
+  makeGame('play'); G.mode = 'pz'; G.pz = p; G.pzIdx = i; G.pzI = 0; G.noPw = true;
+  G.hearts = 1; G.next = p.seq[0];
+  spawn(); qProg('games', 1); show(null);
+}
+function pzTick(dt){
+  if (!G.pzDone || G.state !== 'play') return;
+  const ready = !G.blocks.some(b => b.vx) && G.unstable === 0 && !G.cur;
+  G.pzWait = ready ? (G.pzWait || 0) + dt : 0;
+  if (G.pzWait > .9) pzWin();
+}
+function pzWin(){
+  const p = G.pz, i = G.pzIdx;
+  const stars = p.chain ? 3 : 1 + (G.perf >= Math.ceil(p.p3/2) ? 1 : 0) + (G.perf >= p.p3 ? 1 : 0);
+  save.pz = save.pz || {};
+  const old = save.pz[i] || 0;
+  let bonus = old ? 0 : 15;
+  if (stars > old){ bonus += (stars - old)*5; save.pz[i] = stars; }
+  save.coins += G.coins + bonus; const earned = G.coins + bonus; G.coins = 0;
+  persist(); qProg('level', 1);
+  G.state = 'win'; fireworks(3);
+  [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .2, 'triangle', .12), k*110)); vib([30, 30, 60]);
+  setTimeout(() => {
+    const st = $('pzwStars'); st.innerHTML = '<span>★</span><span>★</span><span>★</span>';
+    $('pzwInfo').innerHTML = `${p.name}<br>+${earned} jeton` + (old && stars > old ? '<br>Yeni yıldız rekoru!' : '');
+    $('pzwNext').classList.toggle('hidden', i + 1 >= PUZZLES.length);
+    show('pzwin');
+    [...st.children].forEach((sp, k) => setTimeout(() => { sp.className = 'show' + (k < stars ? ' on' : ''); if (k < stars){ beep(660 + k*220, .18, 'triangle', .12); vib(20); } }, 300 + k*350));
+  }, 1200);
+}
+
 // ---------- Oyun modları ----------
 // ta: Zamana Karşı (60 saniyede en yüksek kule) · sv: Hayatta Kalma (sürekli deprem, ne kadar dayanırsın?)
 const MODES = {
   ta:{icon:'⏱️', name:'Zamana Karşı', desc:'60 saniyede en yüksek kuleyi yap!'},
   sv:{icon:'🌋', name:'Hayatta Kalma', desc:'Yer sürekli sallanıyor ve deprem güçleniyor. Ne kadar dayanabilirsin?'},
+  pz:{icon:'🧩', name:'Bulmaca', desc:'Blokların sırası belli, tek hata bile kaybettirir!'},
 };
 function startMode(m){
   makeGame('play'); G.mode = m;
@@ -2720,6 +2860,7 @@ function startMode(m){
 }
 function modeTick(dt){
   if (G.state !== 'play') return;
+  if (G.mode === 'pz') return pzTick(dt);
   if (G.mode === 'ta'){ G.timeLeft -= dt; if (G.timeLeft <= 0){ G.timeLeft = 0; gameOver('Süre doldu!'); } }
   if (G.mode === 'sv'){ G.svT += dt; quakeTick(dt, Math.min(1.5, .4 + G.svT/50), Math.max(2.5, 5 - G.svT/30), 2.5 + Math.min(2, G.svT/40)); }
 }
@@ -2727,10 +2868,10 @@ function renderModes(){
   const box = $('modeList'); box.innerHTML = '';
   for (const k in MODES){
     const M = MODES[k], d = document.createElement('div'); d.className = 'item modecard';
-    const best = k === 'ta' ? `${save.ta} kat` : `${save.sv} sn`;
+    const best = k === 'ta' ? `${save.ta} kat` : k === 'sv' ? `${save.sv} sn` : `${Object.keys(save.pz || {}).length}/${PUZZLES.length} · ⭐ ${Object.values(save.pz || {}).reduce((a, b) => a + b, 0)}`;
     d.innerHTML = `<div class="picon">${M.icon}</div><div class="info"><b>${M.name}</b><br><small>${M.desc}</small><br><span class="lvl">En iyi: ${best}</span></div>`;
     const b = document.createElement('button'); b.className = 'btn small gold'; b.textContent = 'Oyna';
-    b.onclick = () => { initAudio(); beep(440, .05); startMode(k); };
+    b.onclick = () => { initAudio(); beep(440, .05); if (k === 'pz') show('pzlist'); else startMode(k); };
     d.appendChild(b); box.appendChild(d);
   }
 }
@@ -3087,10 +3228,10 @@ async function installApp(){
 
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
-  $('pw').classList.toggle('hidden', id !== null || !!(G && G.wk));
+  $('pw').classList.toggle('hidden', id !== null || !!(G && (G.wk || G.noPw)));
   if (id === null) updatePw();
   const onOff = (id, on) => { $(id).textContent = on ? 'Açık' : 'Kapalı'; $(id).classList.toggle('gold', !!on); };
   onOff('bMusic', save.music); onOff('bSfx', save.sfx !== false); onOff('bVib', save.vib !== false); onOff('bNotif', save.notif);
@@ -3110,6 +3251,7 @@ function show(id){
   if (id === 'season') renderSeason();
   if (id === 'lb') renderLB();
   if (id === 'wheel') renderWheel();
+  if (id === 'pzlist') renderPuzzles();
   if (id === 'settings'){ renderCloud(); renderInstall(); }
   for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
   if (id === 'shop') renderShop();
@@ -3329,8 +3471,8 @@ const tapBtn = (id, fn) => $(id).addEventListener('click', () => { initAudio(); 
 tapBtn('bPlay', startGame);
 tapBtn('bShop', () => show('shop'));
 tapBtn('bBack', () => show('menu'));
-tapBtn('bAgain', () => G.L ? startLevel(G.li) : G.wk ? startWeekly() : G.mode ? startMode(G.mode) : startGame());
-tapBtn('bMenu', () => { if (G.L) openLevels(planetOf(G.li)); else if (G.wk){ makeGame('menu'); show('weekly'); } else if (G.mode){ makeGame('menu'); show('modes'); } else { makeGame('menu'); show('menu'); } });
+tapBtn('bAgain', () => G.L ? startLevel(G.li) : G.wk ? startWeekly() : G.mode === 'pz' ? startPuzzle(G.pzIdx) : G.mode ? startMode(G.mode) : startGame());
+tapBtn('bMenu', () => { if (G.L) openLevels(planetOf(G.li)); else if (G.wk){ makeGame('menu'); show('weekly'); } else if (G.mode === 'pz'){ makeGame('menu'); show('pzlist'); } else if (G.mode){ makeGame('menu'); show('modes'); } else { makeGame('menu'); show('menu'); } });
 tapBtn('bLevels', () => openLevels());
 tapBtn('lvBack', () => show('menu'));
 tapBtn('pPrev', () => { viewPlanet--; renderLevels(); });
@@ -3364,6 +3506,12 @@ tapBtn('bVib', () => { save.vib = save.vib === false; persist(); show('settings'
 tapBtn('bExport', copyCode);
 tapBtn('bImport', cloudLoad);
 tapBtn('bInstall', installApp);
+tapBtn('pzBack', () => show('modes'));
+tapBtn('pzStart', () => startPuzzle(pzSel));
+tapBtn('pzIBack', () => show('pzlist'));
+tapBtn('pzwNext', () => pzIntro(G.pzIdx + 1));
+tapBtn('pzwAgain', () => startPuzzle(G.pzIdx));
+tapBtn('pzwList', () => { makeGame('menu'); show('pzlist'); });
 tapBtn('bWheel', () => show('wheel'));
 tapBtn('whSpin', spinWheel);
 tapBtn('whBack', () => { if (!whBusy) show('menu'); });
