@@ -130,6 +130,10 @@ small{opacity:.75}
 .pzgrid .node{width:64px;height:64px;font-size:20px}
 .pzseq{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:310px;background:#ffffff14;border-radius:14px;padding:10px}
 .pzseq canvas{width:56px;height:30px}
+#dsPrev{width:300px;height:150px;border-radius:14px}
+.swatches{display:grid;grid-template-columns:repeat(8,30px);gap:7px}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;box-shadow:0 2px 0 #0005;cursor:pointer;padding:0}
+.sw.on{border-color:#fff;transform:scale(1.12)}
 .qtab{position:relative}.qtab.dot::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff4d6d}
 .quest b{display:block;font-size:15px;margin:2px 0 6px}
 .quest.got{opacity:.5}
@@ -325,6 +329,17 @@ small{opacity:.75}
   <div class="row small"><button id="pzwAgain" class="btn">Tekrar</button><button id="pzwList" class="btn">Liste</button></div>
 </div>
 
+<div id="design" class="ui hidden scroll">
+  <h2>🎨 Blok Tasarla</h2>
+  <canvas id="dsPrev" width="600" height="300"></canvas>
+  <div class="tabs" id="dsParts"><button class="tab" data-p="normal">Normal</button><button class="tab" data-p="wide">Geniş</button><button class="tab" data-p="small">Küçük</button><button class="tab" data-p="heavy">Ağır</button><button class="tab" data-p="base">Temel</button></div>
+  <div id="dsSw" class="swatches"></div>
+  <div class="sechead">Desen</div>
+  <div class="tabs" id="dsPat"></div>
+  <button id="dsSave" class="btn big"></button>
+  <button id="dsBack" class="btn">Geri</button>
+</div>
+
 <div id="wheel" class="ui hidden">
   <h2>🎡 Şans Çarkı</h2>
   <div class="wheelbox"><div class="wpin"></div><canvas id="wheelCv" width="560" height="560"></canvas><div class="whub">⭐</div></div>
@@ -413,7 +428,7 @@ addEventListener('resize', resize); resize();
 // ---------- Kayıt ----------
 const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:'', streak:0,
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
-  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0, ss:null, mascot:'cat', hat:'none', ownM:['none', 'cat'], ownH:['none']},
+  pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0, ss:null, mascot:'cat', hat:'none', ownM:['none', 'cat'], ownH:['none'], custom:{pattern:'none', base:'#46557a', colors:{normal:'#f6c453', wide:'#5ec8a6', small:'#ef7b6c', heavy:'#8a94b8'}}},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (typeof cloudSoon === 'function') cloudSoon(); }
 // ---------- Dil (Türkçe / English) ----------
@@ -421,6 +436,9 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '🎨 Blok Tasarla':'🎨 Design Blocks', 'Normal':'Normal', 'Geniş':'Wide', 'Küçük':'Small', 'Ağır':'Heavy', 'Temel':'Base', 'Desen':'Pattern', 'Düz':'Plain', 'Benekli':'Dotted',
+  'Çizgili':'Striped', 'Dama':'Checkered', 'Tahta':'Wood', 'Şeker':'Candy', 'Buz':'Ice', 'Neon':'Neon', 'Kaydet ve kullan':'Save and use', 'Benim Tasarımım':'My Design',
+  'Tasarımın kaydedildi!':'Your design is saved!', '🎨 Tasarla':'🎨 Design', 'Renkleri ve deseni sen seç':'You pick the colors and pattern',
   '🧩 Bulmacalar':'🧩 Puzzles', 'Blokların sırası belli. Tek hata bile kaybettirir!':'The block order is known. One mistake and you lose!', 'Bloklar bu sırayla gelecek:':'Blocks will come in this order:',
   '🧩 Bulmaca çözüldü!':'🧩 Puzzle solved!', 'Sonraki bulmaca':'Next puzzle', 'Liste':'List', 'Bulmaca':'Puzzle', 'Blokların sırası belli, tek hata bile kaybettirir!':'Block order is known, one mistake and you lose!',
   'Her blok mükemmel olmalı!':'Every block must be perfect!', 'Bütün blokları hiç düşürmeden diz':'Stack all blocks without dropping any', 'Bulmacayı çöz':'Solve the puzzle', 'Hepsi mükemmel':'All perfect',
@@ -533,6 +551,7 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^Aç ve kullan · (\d+) ●$/, 'Unlock and use · $1 ●'],
   [/^🔥 KOMBO x(\d+)!$/, '🔥 COMBO x$1!'],
   [/^🧩 Bulmaca (\d+)$/, '🧩 Puzzle $1'], [/^🧩 Kalan blok: (\d+) · ⭐ (\d+)$/, '🧩 Blocks left: $1 · ⭐ $2'], [/^(\d+) mükemmel$/, '$1 perfect'],
   [/^🧩 Parçalar: (\d)\/5 → Gökkuşağı blokları$/, '🧩 Pieces: $1/5 → Rainbow blocks'],
@@ -817,6 +836,10 @@ const BLOCK_SKINS = {
   rainbow:{name:'Gökkuşağı', wheel:true, pattern:'rainbow', base:'#3d3d6b', colors:{normal:'#ff6b6b', wide:'#ffd93d', small:'#6bcb77', heavy:'#4d96ff'}},
   gold:   {name:'Altın',  premium:'₺24,99', pattern:'gold', base:'#7a5a12', colors:{normal:'#f2c230', wide:'#e8b923', small:'#ffd65c', heavy:'#c99a1a'}},
 };
+const DESIGN_PRICE = 400;
+Object.defineProperty(BLOCK_SKINS, 'custom', {enumerable:true, get(){
+  return {name:'Benim Tasarımım', price:DESIGN_PRICE, design:true, pattern:save.custom.pattern, base:save.custom.base, colors:save.custom.colors};
+}});
 const SKIES = {
   day:   {name:'Gündüz',      price:0,   top:[90,169,230],  bot:[200,232,255], top2:[10,14,40], bot2:[60,40,110],  stars:0,  cloud:.75},
   sunset:{name:'Gün Batımı',  price:200, top:[255,122,89],  bot:[255,210,140], top2:[30,15,50], bot2:[110,40,90],  stars:0,  cloud:.6},
@@ -1597,6 +1620,15 @@ function paintBlock(c, w, h, type, label, skinId){
     c.beginPath(); c.moveTo(-w/2, -h*.1); c.quadraticCurveTo(0, h*.35, w/2, -h*.1); c.stroke();
     const orn = ['#ff4d6d', '#ffd54a', '#7fe0ff', '#ffffff'];
     for (let x = -w/2 + 10, k = 0; x < w/2 - 4; x += 16, k++){ c.fillStyle = orn[k % 4]; c.beginPath(); c.arc(x, (k % 2 ? -h*.22 : h*.25), 3.2, 0, 7); c.fill(); }
+  } else if (P === 'dots'){   // benekli
+    c.fillStyle = 'rgba(255,255,255,.45)';
+    for (let x = -w/2 + 8, k = 0; x < w/2; x += 12, k++) for (let y = -h/2 + 6 + (k % 2)*5; y < h/2; y += 10){ c.beginPath(); c.arc(x, y, 2.2, 0, 7); c.fill(); }
+  } else if (P === 'stripes'){   // yatay çizgili
+    c.fillStyle = 'rgba(255,255,255,.35)';
+    for (let y = -h/2 + 4; y < h/2; y += 8) c.fillRect(-w/2, y, w, 3);
+  } else if (P === 'checker'){   // dama
+    c.fillStyle = 'rgba(0,0,0,.18)';
+    for (let x = -w/2, i = 0; x < w/2; x += 10, i++) for (let y = -h/2, j = 0; y < h/2; y += 10, j++) if ((i + j) % 2) c.fillRect(x, y, 10, 10);
   } else if (P === 'rainbow'){   // gökkuşağı şeritleri
     const rc = ['#ff6b6b', '#ffa94d', '#ffd93d', '#6bcb77', '#4d96ff', '#9b5de5'];
     for (let i = 0; i < 6; i++){ c.fillStyle = rc[i]; c.globalAlpha = .55; c.fillRect(-w/2, -h/2 + i*h/6, w, h/6 + .5); }
@@ -3241,7 +3273,7 @@ async function installApp(){
 
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && (G.wk || G.noPw)));
@@ -3264,6 +3296,7 @@ function show(id){
   if (id === 'season') renderSeason();
   if (id === 'lb') renderLB();
   if (id === 'wheel') renderWheel();
+  if (id === 'design') renderDesign();
   if (id === 'pzlist') renderPuzzles();
   if (id === 'settings'){ renderCloud(); renderInstall(); }
   for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
@@ -3399,6 +3432,54 @@ function petItem(kind, id, def){
   d.appendChild(b); return d;
 }
 
+
+// ---------- Kendi bloğunu tasarla ----------
+// Bir kez 400 jetonla açılır. Her blok türünün rengi ve desen seçilir, "Benim Tasarımım" görünümü olur.
+const DS_COLORS = ['#f6c453', '#ffd93d', '#ff9f43', '#ef7b6c', '#ff4d6d', '#e84393', '#c58bff', '#9b5de5',
+  '#7fb5ff', '#4d96ff', '#4dd0e1', '#5ec8a6', '#6bcb77', '#2f8f46', '#8a94b8', '#46557a',
+  '#ffffff', '#d9d9d9', '#8d6e63', '#5a3b22', '#3a3f55', '#1b2a4a', '#111111', '#b8e986'];
+const DS_PATTERNS = [['none', 'Düz'], ['dots', 'Benekli'], ['stripes', 'Çizgili'], ['checker', 'Dama'], ['wood', 'Tahta'], ['candy', 'Şeker'], ['ice', 'Buz'], ['neon', 'Neon']];
+let dsPart = 'normal', dsDraft = null;
+function openDesign(){ dsDraft = JSON.parse(JSON.stringify(save.custom)); dsPart = 'normal'; show('design'); }
+function renderDesign(){
+  const S = {name:'', pattern:dsDraft.pattern, base:dsDraft.base, colors:dsDraft.colors};
+  Object.defineProperty(BLOCK_SKINS, '__draft', {value:S, writable:true, configurable:true, enumerable:false});
+  const c = $('dsPrev').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
+  paintSky(c, 300, 150, 0, save.sky);
+  c.save(); c.translate(150, 75); c.scale(.85, .85);
+  for (const [type, x, y] of [['base', 0, 66], ['wide', 0, 39], ['normal', -6, 13], ['heavy', 4, -16], ['small', -2, -46]]){
+    const T = type === 'base' ? {w:150, h:30} : TYPES[type]; c.save(); c.translate(x, y); paintBlock(c, T.w, T.h, type, '', '__draft'); c.restore();
+  }
+  c.restore();
+  document.querySelectorAll('#dsParts .tab').forEach(t => t.classList.toggle('on', t.dataset.p === dsPart));
+  const cur = dsPart === 'base' ? dsDraft.base : dsDraft.colors[dsPart];
+  const sw = $('dsSw'); sw.innerHTML = '';
+  DS_COLORS.forEach(col => {
+    const b = document.createElement('button'); b.className = 'sw' + (col === cur ? ' on' : ''); b.style.background = col;
+    b.onclick = () => { beep(500 + DS_COLORS.indexOf(col)*20, .04); if (dsPart === 'base') dsDraft.base = col; else dsDraft.colors[dsPart] = col; renderDesign(); };
+    sw.appendChild(b);
+  });
+  const pt = $('dsPat'); pt.innerHTML = ''; pt.style.flexWrap = 'wrap'; pt.style.justifyContent = 'center'; pt.style.maxWidth = '310px';
+  DS_PATTERNS.forEach(([id, name]) => {
+    const b = document.createElement('button'); b.className = 'tab' + (dsDraft.pattern === id ? ' on' : ''); b.textContent = name;
+    b.onclick = () => { beep(440, .04); dsDraft.pattern = id; renderDesign(); };
+    pt.appendChild(b);
+  });
+  const own = save.ownedBlocks.includes('custom'), sb = $('dsSave');
+  sb.textContent = own ? 'Kaydet ve kullan' : `Aç ve kullan · ${DESIGN_PRICE} ●`;
+  sb.disabled = !own && save.coins < DESIGN_PRICE;
+}
+function saveDesign(){
+  if (!save.ownedBlocks.includes('custom')){
+    if (save.coins < DESIGN_PRICE) return;
+    save.coins -= DESIGN_PRICE; save.ownedBlocks.push('custom');
+  }
+  save.custom = dsDraft; save.blockSkin = 'custom'; persist();
+  [659, 880, 1175].forEach((f, k) => setTimeout(() => beep(f, .12, 'triangle', .1), k*80)); vib(30);
+  toast('🎨 ' + tx('Tasarımın kaydedildi!'), tx('Benim Tasarımım'));
+  shopTab = 'blocks'; show('shop');
+}
+
 let shopTab = 'upg';
 function previewCanvas(draw){
   const dpr = Math.min(window.devicePixelRatio || 1, 3), pc = document.createElement('canvas');
@@ -3448,7 +3529,14 @@ function renderShop(){
   document.querySelectorAll('.tab[data-tab]').forEach(t => t.classList.toggle('on', t.dataset.tab === shopTab));
   if (shopTab === 'blocks' || shopTab === 'sky'){
     const list = shopTab === 'blocks' ? BLOCK_SKINS : SKIES;
-    for (const id in list) el.appendChild(skinItem(shopTab, id, list[id]));
+    for (const id in list) if (id !== '__draft' && id !== 'custom') el.appendChild(skinItem(shopTab, id, list[id]));
+    if (shopTab === 'blocks'){   // kendi tasarımın
+      const it = skinItem('blocks', 'custom', BLOCK_SKINS.custom), b = it.querySelector('button');
+      if (!save.ownedBlocks.includes('custom')){ b.textContent = '🎨 Tasarla'; b.disabled = false; b.onclick = openDesign; }
+      else { const e = document.createElement('button'); e.className = 'btn small'; e.textContent = '✏️'; e.onclick = openDesign; it.appendChild(e); }
+      it.querySelector('.info').innerHTML += '<br><small>Renkleri ve deseni sen seç</small>';
+      el.appendChild(it);
+    }
     return;
   }
   if (shopTab === 'prem'){ renderPremium(el); return; }
@@ -3525,6 +3613,9 @@ tapBtn('pzIBack', () => show('pzlist'));
 tapBtn('pzwNext', () => pzIntro(G.pzIdx + 1));
 tapBtn('pzwAgain', () => startPuzzle(G.pzIdx));
 tapBtn('pzwList', () => { makeGame('menu'); show('pzlist'); });
+tapBtn('dsSave', saveDesign);
+tapBtn('dsBack', () => { shopTab = 'blocks'; show('shop'); });
+document.querySelectorAll('#dsParts .tab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); dsPart = t.dataset.p; renderDesign(); }));
 tapBtn('bWheel', () => show('wheel'));
 tapBtn('whSpin', spinWheel);
 tapBtn('whBack', () => { if (!whBusy) show('menu'); });
