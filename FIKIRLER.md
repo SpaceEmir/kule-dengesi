@@ -56,9 +56,9 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 15. [x] **Renk körü modu ve büyük yazılar** (daha çok kişi oynayabilsin)
 
 **Para kazanmak için büyük adımlar**
-16. [ ] **Telefon uygulaması (Capacitor)**: Google Play'e çıkış (bunun için bir Google Play geliştirici hesabı gerekiyor, tek seferlik yaklaşık 25 dolar)
-17. [ ] **Gerçek reklamlar (AdMob)** ve **gerçek ödeme** (Google Play satın alma)
-18. [ ] **Hile koruması**: Sıralamadaki skorların sunucuda kontrol edilmesi
+16. [~] **Telefon uygulaması (Capacitor)**: Google Play'e çıkış (bunun için bir Google Play geliştirici hesabı gerekiyor, tek seferlik yaklaşık 25 dolar) → Yol haritası: YAYIN.md (Google Play hesabı gerekiyor)
+17. [~] **Gerçek reklamlar (AdMob)** ve **gerçek ödeme** (Google Play satın alma) → Test sürümleri oyunda hazır; AdMob ve ödeme profili hesapları gerekiyor (YAYIN.md)
+18. [~] **Hile koruması**: Sıralamadaki skorların sunucuda kontrol edilmesi → Kurallarla temel koruma var (yazma sınırı, skor düşemez); tam koruma için App Check / Blaze (YAYIN.md)
 
 ## ✅ Yapılanlar
 ### 🏗️ Temel oyun
