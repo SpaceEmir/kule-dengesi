@@ -40,7 +40,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 1. [x] **Yılbaşı etkinliği** (Aralık): Karlı gökyüzü, hediye kutusu blokları, yılbaşı ağacı görünümü, sadece Aralık'ta açılan özel görevler
 2. [x] **Ateş Taşı'nda lav fışkırması**: Yerden ara ara lav topu fışkırır, kuleye çarparsa sallar
 3. [x] **Rekor bayrağı**: Rekor kırınca kulenin tepesine bayrak dikilir, havai fişek patlar
-4. [ ] **Şans çarkı**: Günde bir ücretsiz çevirme (jeton, güçlendirme, görünüm parçası), reklam izleyince bir çevirme daha
+4. [x] **Şans çarkı**: Günde bir ücretsiz çevirme (jeton, güçlendirme, görünüm parçası), reklam izleyince bir çevirme daha
 5. [ ] **Geri al güçlendirmesi**: Son konan bloğu geri alır (kule yıkılmadan önce)
 6. [ ] **Maskot**: Kulenin tepesinde duran küçük bir kedi ya da robot. Kostümleri mağazadan alınır
 7. [ ] **Kule fotoğrafı**: Oyun bitince kulenin resmini kaydet ve arkadaşlarına gönder (oyunun reklamı da olur)

@@ -113,6 +113,14 @@ small{opacity:.75}
 #lbNick{font:inherit;font-size:16px;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:0;-webkit-user-select:text;user-select:text}
 .evnote{background:#c0392b;color:#fff;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:800;box-shadow:0 3px 0 #0004}
 .evnote:empty{display:none}
+.grid3{display:grid;grid-template-columns:repeat(3,96px);gap:8px}
+.tile{font:inherit;font-weight:700;font-size:13px;color:#1b2a4a;background:#fff;border:0;border-radius:14px;padding:8px 2px 7px;width:96px;box-shadow:0 4px 0 #0005;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.1}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
+.tile i{font-style:normal;font-size:24px;line-height:1}
+.wheelbox{position:relative;width:280px;height:280px}
+#wheelCv{width:280px;height:280px;border-radius:50%;box-shadow:0 0 0 6px #ffd54a,0 0 0 10px #1b2a4a,0 8px 24px #0008;transition:transform 4.2s cubic-bezier(.12,.8,.18,1)}
+.wpin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:30px solid #ff4d6d;filter:drop-shadow(0 2px 2px #0008);z-index:2}
+.whub{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#1b2a4a;border:4px solid #ffd54a;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:20px}
 .qtab{position:relative}.qtab.dot::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff4d6d}
 .quest b{display:block;font-size:15px;margin:2px 0 6px}
 .quest.got{opacity:.5}
@@ -164,21 +172,16 @@ small{opacity:.75}
     <button id="bPlay" class="btn">♾️ Sonsuz Kule</button>
     <button id="bModes" class="btn">🎮 Modlar</button>
   </div>
-  <div class="row">
-    <button id="bWeekly" class="btn">🏁 Haftalık</button>
-    <button id="bLB" class="btn">🏆 Sıralama</button>
-  </div>
-  <div class="row">
-    <button id="bShop" class="btn">🛒 Mağaza</button>
-    <button id="bAch" class="btn">🏅 Başarımlar</button>
-  </div>
-  <div class="row">
-    <div class="btnwrap"><button id="bQuests" class="btn">📋 Görevler</button><span id="questBadge" class="badge hidden">!</span></div>
-    <div class="btnwrap"><button id="bDaily" class="btn">🎁 Ödül</button><span id="dailyBadge" class="badge hidden">!</span></div>
-  </div>
-  <div class="row">
-    <div class="btnwrap"><button id="bSeason" class="btn">🎟️ Sezon</button><span id="seasonBadge" class="badge hidden">!</span></div>
-    <button id="bSettings" class="btn">⚙️ Ayarlar</button>
+  <div class="grid3">
+    <button id="bWeekly" class="tile"><i>🏁</i>Haftalık</button>
+    <button id="bLB" class="tile"><i>🏆</i>Sıralama</button>
+    <div class="btnwrap"><button id="bWheel" class="tile"><i>🎡</i>Çark</button><span id="wheelBadge" class="badge hidden">!</span></div>
+    <button id="bShop" class="tile"><i>🛒</i>Mağaza</button>
+    <div class="btnwrap"><button id="bQuests" class="tile"><i>📋</i>Görevler</button><span id="questBadge" class="badge hidden">!</span></div>
+    <div class="btnwrap"><button id="bDaily" class="tile"><i>🎁</i>Ödül</button><span id="dailyBadge" class="badge hidden">!</span></div>
+    <button id="bAch" class="tile"><i>🏅</i>Başarımlar</button>
+    <div class="btnwrap"><button id="bSeason" class="tile"><i>🎟️</i>Sezon</button><span id="seasonBadge" class="badge hidden">!</span></div>
+    <button id="bSettings" class="tile"><i>⚙️</i>Ayarlar</button>
   </div>
 </div>
 
@@ -281,6 +284,15 @@ small{opacity:.75}
   <button id="wkBack" class="btn">Menü</button>
 </div>
 
+<div id="wheel" class="ui hidden">
+  <h2>🎡 Şans Çarkı</h2>
+  <div class="wheelbox"><div class="wpin"></div><canvas id="wheelCv" width="560" height="560"></canvas><div class="whub">⭐</div></div>
+  <div id="whPieces" class="stats" style="margin-top:6px"></div>
+  <button id="whSpin" class="btn big">Çevir!</button>
+  <div id="whNote" class="note"></div>
+  <button id="whBack" class="btn">Menü</button>
+</div>
+
 <div id="lb" class="ui hidden scroll">
   <h2>🏆 Sıralama</h2>
   <div class="tabs"><button class="tab lbtab" data-lb="e">♾️ Sonsuz Kule</button><button class="tab lbtab" data-lb="w">🏁 Haftalık</button></div>
@@ -368,6 +380,11 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '🎡 Şans Çarkı':'🎡 Lucky Wheel', 'Çark':'Wheel', 'Çevir!':'Spin!', 'Çevir! (ücretsiz)':'Spin! (free)', '▶ Reklam izle, bir daha çevir':'▶ Watch an ad, spin again',
+  '🎡 Bir daha çevir':'🎡 Spin again', 'Yarın yine gel!':'Come back tomorrow!', 'Her gün 1 ücretsiz çevirme hakkın var':'You get 1 free spin every day',
+  '🌈 Gökkuşağı blokları sende!':'🌈 You have the Rainbow blocks!', 'Gökkuşağı':'Rainbow', 'Şans çarkı':'Lucky wheel', 'Güçlendirme kazandın!':'You won a power-up!',
+  'Gökkuşağı blokları açıldı!':'Rainbow blocks unlocked!', 'Mağaza → Bloklar':'Shop → Blocks', 'Parça kazandın!':'You won a piece!', '🎡 Şans çarkı: 5 parça topla':'🎡 Lucky wheel: collect 5 pieces',
+  'jeton':'coins', 'Başarımlar':'Achievements',
   '⚠️ LAV':'⚠️ LAVA',
   '🎄 Yılbaşı':'🎄 New Year', 'Yılbaşı Ağacı':'Christmas Tree', 'Yılbaşı Gecesi':"New Year's Eve", '🎄 Yılbaşı etkinliği ödülü':'🎄 New Year event reward', '🎄 Etkinlik':'🎄 Event',
   '🎄 Yılbaşı etkinliği! Görevler → 🎄 Yılbaşı':'🎄 New Year event! Quests → 🎄 New Year', '🎄 YILBAŞI GÖREVİ TAMAM!':'🎄 NEW YEAR QUEST DONE!',
@@ -461,6 +478,7 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^🧩 Parçalar: (\d)\/5 → Gökkuşağı blokları$/, '🧩 Pieces: $1/5 → Rainbow blocks'],
   [/^(\d+) hediye kutusu bloğu yerleştir$/, 'Place $1 gift box blocks'], [/^🎅 Büyük hediye · ● (\d+)$/, '🎅 Big gift · ● $1'],
   [/^Etkinliğin bitmesine: (\d+) gün (\d+) saat$/, 'Event ends in: $1 d $2 h'], [/^Ödül: (.+) gökyüzü$/, (m, n) => 'Reward: ' + tx(n) + ' sky'], [/^Ödül: (.+) blokları$/, (m, n) => 'Reward: ' + tx(n) + ' blocks'],
   [/^🚩 Rekor: (\d+)$/, '🚩 Record: $1'], [/^(\d+) katı geçtin!$/, 'You passed floor $1!'],
@@ -737,6 +755,7 @@ const BLOCK_SKINS = {
   crystal:{name:'Kristal',premium:'₺24,99', pattern:'crystal', base:'#4b2f86', colors:{normal:'#c58bff', wide:'#ff8be0', small:'#8bd6ff', heavy:'#9a6bff'}},
   dragon: {name:'Ejderha', season:true, pattern:'dragon', base:'#3b1f1f', colors:{normal:'#d64545', wide:'#2f9e6e', small:'#e8a33d', heavy:'#6b3fa0'}},
   xtree:  {name:'Yılbaşı Ağacı', event:true, pattern:'xtree', base:'#5a3a22', colors:{normal:'#2f8f46', wide:'#3aa257', small:'#c0392b', heavy:'#256f37'}},
+  rainbow:{name:'Gökkuşağı', wheel:true, pattern:'rainbow', base:'#3d3d6b', colors:{normal:'#ff6b6b', wide:'#ffd93d', small:'#6bcb77', heavy:'#4d96ff'}},
   gold:   {name:'Altın',  premium:'₺24,99', pattern:'gold', base:'#7a5a12', colors:{normal:'#f2c230', wide:'#e8b923', small:'#ffd65c', heavy:'#c99a1a'}},
 };
 const SKIES = {
@@ -1438,6 +1457,10 @@ function paintBlock(c, w, h, type, label, skinId){
     c.beginPath(); c.moveTo(-w/2, -h*.1); c.quadraticCurveTo(0, h*.35, w/2, -h*.1); c.stroke();
     const orn = ['#ff4d6d', '#ffd54a', '#7fe0ff', '#ffffff'];
     for (let x = -w/2 + 10, k = 0; x < w/2 - 4; x += 16, k++){ c.fillStyle = orn[k % 4]; c.beginPath(); c.arc(x, (k % 2 ? -h*.22 : h*.25), 3.2, 0, 7); c.fill(); }
+  } else if (P === 'rainbow'){   // gökkuşağı şeritleri
+    const rc = ['#ff6b6b', '#ffa94d', '#ffd93d', '#6bcb77', '#4d96ff', '#9b5de5'];
+    for (let i = 0; i < 6; i++){ c.fillStyle = rc[i]; c.globalAlpha = .55; c.fillRect(-w/2, -h/2 + i*h/6, w, h/6 + .5); }
+    c.globalAlpha = 1;
   } else if (P === 'dragon'){   // ejderha pulları
     c.strokeStyle = shade(col, -.35); c.lineWidth = 1.2;
     for (let y = -h/2 + 6, r = 0; y < h/2 + 4; y += 7, r++)
@@ -2687,6 +2710,77 @@ function renderSeason(){
   }
 }
 
+
+// ---------- Şans çarkı ----------
+// Günde 1 ücretsiz çevirme + reklam izleyerek 1 çevirme daha. 🧩 parçalardan 5 tane toplayınca Gökkuşağı blokları açılır.
+const WHEEL = [
+  {lbl:'10',  coins:10,  w:22, col:'#5ec8a6'},
+  {lbl:'25',  coins:25,  w:18, col:'#7fb5ff'},
+  {lbl:'🍯',  pw:'glue', w:12, col:'#ffb347'},
+  {lbl:'50',  coins:50,  w:11, col:'#ff6b9a'},
+  {lbl:'📏',  pw:'aim',  w:12, col:'#9b8cff'},
+  {lbl:'🧩',  piece:true, w:9, col:'#ffd54a'},
+  {lbl:'🌬️', pw:'calm', w:10, col:'#4dd0e1'},
+  {lbl:'100', coins:100, w:6,  col:'#ff7043'},
+];
+let whAngle = 0, whBusy = false;
+function wheelDay(){ const d = dateStr(new Date()); if (save.whDay !== d){ save.whDay = d; save.whFree = false; save.whAd = false; persist(); } }
+const wheelReady = () => { wheelDay(); return !save.whFree; };
+function drawWheel(){
+  const c = $('wheelCv').getContext('2d'), R = 280, n = WHEEL.length, a = Math.PI*2/n;
+  c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 280, 280);
+  WHEEL.forEach((sg, i) => {
+    const a0 = -Math.PI/2 + i*a;
+    c.fillStyle = sg.col; c.beginPath(); c.moveTo(140, 140); c.arc(140, 140, 140, a0, a0 + a); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.stroke();
+    c.save(); c.translate(140, 140); c.rotate(a0 + a/2);
+    c.fillStyle = '#1b2a4a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const isNum = !!sg.coins, txt = sg.piece && ownsSkin('blocks', 'rainbow') ? '75' : sg.lbl;
+    c.font = (isNum || txt === '75') ? '900 22px system-ui' : '28px system-ui';
+    c.translate(96, 0); c.rotate(Math.PI/2); c.fillText(txt, 0, 0);
+    if (isNum || txt === '75'){ c.font = '800 11px system-ui'; c.fillText('jeton', 0, 18); }
+    c.restore();
+  });
+}
+function renderWheel(){
+  wheelDay(); drawWheel();
+  const p = save.pieces || 0, own = ownsSkin('blocks', 'rainbow');
+  $('whPieces').textContent = own ? '🌈 Gökkuşağı blokları sende!' : `🧩 Parçalar: ${p}/5 → Gökkuşağı blokları`;
+  const b = $('whSpin');
+  if (!save.whFree){ b.textContent = 'Çevir! (ücretsiz)'; b.disabled = false; b.className = 'btn big'; }
+  else if (!save.whAd){ b.textContent = noAds() ? '🎡 Bir daha çevir' : '▶ Reklam izle, bir daha çevir'; b.disabled = false; b.className = 'btn gold'; }
+  else { b.textContent = 'Yarın yine gel!'; b.disabled = true; b.className = 'btn'; }
+  $('whNote').textContent = save.whFree && save.whAd ? 'Her gün 1 ücretsiz çevirme hakkın var' : '';
+  b.disabled = b.disabled || whBusy;
+}
+function spinWheel(){
+  if (whBusy) return;
+  wheelDay();
+  if (!save.whFree){ save.whFree = true; persist(); doSpin(); }
+  else if (!save.whAd) showRewardedAd(() => { save.whAd = true; persist(); show('wheel'); doSpin(); });
+}
+function doSpin(){
+  whBusy = true; renderWheel();
+  let r = Math.random() * WHEEL.reduce((t, sg) => t + sg.w, 0), i = 0;
+  while ((r -= WHEEL[i].w) >= 0) i++;
+  const seg = 360/WHEEL.length, target = 360 - (i*seg + seg/2) + (Math.random() - .5)*seg*.6;
+  whAngle += 360*5 + ((target - whAngle) % 360 + 360) % 360;
+  $('wheelCv').style.transform = `rotate(${whAngle}deg)`;
+  let t = 0; for (let k = 0; k < 26; k++){ t += 40 + k*k*.9; setTimeout(() => beep(900, .02, 'square', .05), t); }   // tık tık
+  setTimeout(() => { whBusy = false; wheelPrize(WHEEL[i]); renderWheel(); }, 4300);
+}
+function wheelPrize(sg){
+  if (sg.coins){ save.coins += sg.coins; toast('🎡 +' + sg.coins + ' ' + tx('jeton'), tx('Şans çarkı')); }
+  else if (sg.pw){ save.pw[sg.pw]++; toast('🎡 ' + tx(POWERS[sg.pw].name), tx('Güçlendirme kazandın!')); }
+  else if (ownsSkin('blocks', 'rainbow')){ save.coins += 75; toast('🎡 +75 ' + tx('jeton'), tx('Şans çarkı')); }
+  else {
+    save.pieces = (save.pieces || 0) + 1;
+    if (save.pieces >= 5){ save.ownedBlocks.push('rainbow'); toast('🌈 ' + tx('Gökkuşağı blokları açıldı!'), tx('Mağaza → Bloklar')); }
+    else toast('🧩 ' + tx('Parça kazandın!'), `${save.pieces}/5`);
+  }
+  persist(); vib([20, 30, 20]);
+}
+
 // ---------- İlerlemeyi taşıma (kayıt kodu) ----------
 // Sunucu olmadan: bütün kayıt bir koda çevrilir. Yeni telefonda "Kod gir" ile aynen geri yüklenir.
 // İleride buluta kaydetme (Firebase) eklenince bu otomatik olacak.
@@ -2887,7 +2981,7 @@ async function lbRankAfterGame(k){   // oyun bitince: rekor varsa gönder ve sı
 
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && G.wk));
@@ -2900,6 +2994,7 @@ function show(id){
     $('dailyBadge').classList.toggle('hidden', !dailyInfo().canClaim);
     $('questBadge').classList.toggle('hidden', !questReady());
     $('seasonBadge').classList.toggle('hidden', !ssReady());
+    $('wheelBadge').classList.toggle('hidden', !wheelReady());
     $('evNote').textContent = evActive() ? '🎄 Yılbaşı etkinliği! Görevler → 🎄 Yılbaşı' : '';
   }
   if (id === 'quests') renderQuests();
@@ -2908,6 +3003,7 @@ function show(id){
   if (id === 'modes') renderModes();
   if (id === 'season') renderSeason();
   if (id === 'lb') renderLB();
+  if (id === 'wheel') renderWheel();
   if (id === 'settings') renderCloud();
   for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
   if (id === 'shop') renderShop();
@@ -2934,13 +3030,14 @@ function skinItem(kind, id, def){
   }));
   const info = document.createElement('div'); info.className = 'info';
   const viaSub = owned && def.premium && !(kind === 'blocks' ? save.ownedBlocks : save.ownedSky).includes(id);
-  info.innerHTML = `<b>${def.name}</b>${def.season ? '<br><span class="prem">🎟️ Sezon kartı ödülü</span>' : ''}${def.event ? '<br><span class="prem">🎄 Yılbaşı etkinliği ödülü</span>' : ''}${def.premium ? `<br><span class="prem">💎 Premium${viaSub ? ' · paketinde' : ''}</span>` : ''}`;
+  info.innerHTML = `<b>${def.name}</b>${def.season ? '<br><span class="prem">🎟️ Sezon kartı ödülü</span>' : ''}${def.event ? '<br><span class="prem">🎄 Yılbaşı etkinliği ödülü</span>' : ''}${def.wheel ? '<br><span class="prem">🎡 Şans çarkı: 5 parça topla</span>' : ''}${def.premium ? `<br><span class="prem">💎 Premium${viaSub ? ' · paketinde' : ''}</span>` : ''}`;
   d.appendChild(info);
   const b = document.createElement('button'); b.className = 'btn small';
   if (selected){ b.textContent = 'Seçili'; b.disabled = true; }
   else if (owned) b.textContent = 'Seç';
   else if (def.season){ b.textContent = '🎟️ Sezon'; b.disabled = true; }
   else if (def.event){ b.textContent = '🎄 Etkinlik'; b.disabled = true; }
+  else if (def.wheel){ b.textContent = `🧩 ${save.pieces || 0}/5`; b.disabled = true; }
   else if (def.premium) b.textContent = def.premium;
   else { b.textContent = def.price + ' ●'; b.disabled = save.coins < def.price; }
   b.onclick = () => {
@@ -3023,6 +3120,9 @@ tapBtn('bSfx', () => { save.sfx = save.sfx === false; persist(); show('settings'
 tapBtn('bVib', () => { save.vib = save.vib === false; persist(); show('settings'); if (save.vib) vib(40); });
 tapBtn('bExport', copyCode);
 tapBtn('bImport', cloudLoad);
+tapBtn('bWheel', () => show('wheel'));
+tapBtn('whSpin', spinWheel);
+tapBtn('whBack', () => { if (!whBusy) show('menu'); });
 tapBtn('bLB', () => { lbFrom = 'menu'; lbTab = 'e'; show('lb'); });
 tapBtn('wkLB', () => { lbFrom = 'weekly'; lbTab = 'w'; show('lb'); });
 tapBtn('lbBack', () => show(lbFrom));
