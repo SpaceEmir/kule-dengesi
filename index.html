@@ -141,6 +141,11 @@ body.bigtext .ui.scroll{zoom:1.08}
 .schest{font:inherit;font-weight:800;font-size:13px;border:0;border-radius:12px;padding:7px 10px;background:#ffffff1f;color:#fff;cursor:pointer}
 .schest.can{background:#f6c453;color:#1b2a4a;animation:pulse .8s infinite alternate}
 .schest.got{opacity:.45}
+.mkrow{display:flex;align-items:center;gap:12px;font-weight:800}
+.mkrow b{font-size:26px;min-width:44px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:320px}
+.chip{font:inherit;font-weight:700;font-size:13px;border:0;border-radius:20px;padding:6px 10px;background:#ffffff1f;color:#fff;cursor:pointer}
+.chip.on{background:#5ec8a6;color:#1b2a4a}
 .qtab{position:relative}.qtab.dot::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff4d6d}
 .quest b{display:block;font-size:15px;margin:2px 0 6px}
 .quest.got{opacity:.5}
@@ -349,6 +354,23 @@ body.bigtext .ui.scroll{zoom:1.08}
   <button id="dsBack" class="btn">Geri</button>
 </div>
 
+<div id="maker" class="ui hidden scroll">
+  <h2>🛠️ Seviye Yap</h2>
+  <div class="sechead">Hedef</div>
+  <div class="chips" id="mkGoal"></div>
+  <div class="mkrow"><button id="mkMinus" class="btn small">−</button><b id="mkN">10</b><button id="mkPlus" class="btn small">+</button><span id="mkUnit"></span></div>
+  <div class="mkrow" id="mkTRow"><button id="mkTMinus" class="btn small">−</button><b id="mkT">60</b><button id="mkTPlus" class="btn small">+</button><span>sn</span></div>
+  <div class="sechead">Gezegen</div>
+  <div class="chips" id="mkPlanet"></div>
+  <div class="sechead">Zorluklar</div>
+  <div class="chips" id="mkHaz"></div>
+  <div class="sechead">Gelecek bloklar</div>
+  <div class="chips" id="mkPool"></div>
+  <button id="mkPlay" class="btn big">▶ Oyna</button>
+  <div class="row small"><button id="mkShare" class="btn">📤 Kodu paylaş</button><button id="mkLoad" class="btn">📥 Kod gir</button></div>
+  <button id="mkBack" class="btn">Geri</button>
+</div>
+
 <div id="wheel" class="ui hidden">
   <h2>🎡 Şans Çarkı</h2>
   <div class="wheelbox"><div class="wpin"></div><canvas id="wheelCv" width="560" height="560"></canvas><div class="whub">⭐</div></div>
@@ -463,6 +485,13 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '🛠️ Seviye Yap':'🛠️ Level Maker', 'Seviye Yap':'Level Maker', 'Hedef':'Goal', 'Gezegen':'Planet', 'Zorluklar':'Hazards', 'Gelecek bloklar':'Blocks that come', '▶ Oyna':'▶ Play',
+  '📤 Kodu paylaş':'📤 Share code', '📥 Kod gir':'📥 Enter code', '🎯 Kata çık':'🎯 Reach floor', '⭐ Mükemmel':'⭐ Perfect', '⏱ Süreli':'⏱ Timed', '🛡️ Dayan':'🛡️ Survive',
+  '🌬️ Rüzgâr':'🌬️ Wind', '🌪️ Fırtına':'🌪️ Storm', '🌋 Deprem':'🌋 Quake', '🪐 Eğim':'🪐 Tilt', '🌊 Dalga':'🌊 Wave', '🕳️ Kara delik':'🕳️ Black hole', '🔦 Karanlık':'🔦 Dark',
+  'Kaygan':'Slippery', 'Balon':'Balloon', 'Bomba':'Bomb', 'Yapışkan':'Sticky', 'Mıknatıs':'Magnet', 'Cam':'Glass', 'Yay':'Spring', 'Hayalet':'Ghost', 'Mantar':'Mushroom', 'Sıcak':'Hot',
+  'mükemmel':'perfect', 'Kendi seviyeni tasarla, kodunu arkadaşına gönder!':'Design your own level and send the code to a friend!', '🎨 Hedef, gezegen, zorluk ve bloklar senden':'🎨 You pick goal, planet, hazards and blocks',
+  '🛠️ Seviye tamamlandı!':'🛠️ Level complete!', '🛠️ Kendi seviyem':'🛠️ My level', 'Seviye kodu kopyalandı':'Level code copied', 'Arkadaşın Seviye Yap → Kod gir':'Your friend: Level Maker → Enter code',
+  'Benim seviyemi geçebilir misin?':'Can you beat my level?', 'Seviye kodunu yapıştır:':'Paste the level code:', 'Seviye yüklendi!':'Level loaded!', "Oyna'ya bas":'Tap Play',
   'Yıldız sandığı':'Star chest',
   'Su Gezegeni':'Water Planet', 'Kara Delik':'Black Hole', 'Her yer su! Bloklar yavaş batar, dalgalar kuleyi sallar.':'Water everywhere! Blocks sink slowly and waves rock the tower.',
   'Gizli gezegen! Kara delik gökyüzünde gezer ve kuleyi kendine çeker.':'Secret planet! A black hole drifts across the sky and pulls the tower.',
@@ -597,6 +626,7 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^(.+) 🛠️ Senin seviyen$/, '$1 🛠️ Your level'],
   [/^🔒 Gizli gezegen! (.+)'\S+ roket seviyesini tamamla ve (\d+) yıldız topla \(şu an (\d+)\)$/, (m, p, n, c) => `🔒 Secret planet! Finish ${tx(p)}'s rocket level and collect ${n} stars (now ${c})`],
   [/^🕳️ Gizli gezegen için (\d+) yıldız topla \(şu an (\d+)\)$/, '🕳️ Collect $1 stars for the secret planet (now $2)'],
   [/^🕳️ Çekim (.)$/, '🕳️ Pull $1'], [/^🌊 Dalga (.)$/, '🌊 Wave $1'],
@@ -1236,9 +1266,9 @@ function gameOver(msg){
   setTimeout(() => {
     $('oMsg').textContent = msg;
     if (G.L){
-      $('oScore').textContent = `Seviye ${G.li % 10 + 1}`;
+      $('oScore').textContent = G.custom ? '🛠️' : `Seviye ${G.li % 10 + 1}`;
       $('oInfo').innerHTML = `Hedef: ${goalText(G.L)}<br>${progressText()}<br>+${gained} jeton`;
-      $('bMenu').textContent = 'Harita';
+      $('bMenu').textContent = G.custom ? 'Geri' : 'Harita';
     } else if (G.mode === 'duo'){
       const loser = G.duoBlame ?? G.turn, win = 1 - loser;
       save.duo = save.duo || {0:0, 1:0}; save.duo[win] = (save.duo[win] || 0) + 1; persist();
@@ -1301,7 +1331,7 @@ function towerPhoto(){
   x.fillStyle = '#fff'; x.font = '900 52px system-ui'; x.fillText('Kule Dengesi', PW2/2, 92);
   const floors = G.mode === 'sv' ? `${Math.floor(G.svT)} sn` : `${blocks.length - 1} kat`;
   x.font = '900 110px system-ui'; x.fillStyle = '#ffd54a'; x.fillText(floors, PW2/2, 215);
-  const sub = G.L ? `${G.P.icon} ${G.P.name} · Seviye ${G.li % 10 + 1}` : G.wk ? (G.wk.tour ? '🏆 Hafta Sonu Turnuvası' : `🏁 ${G.wk.num}. Hafta`) : G.mode ? `${MODES[G.mode].icon} ${MODES[G.mode].name}` : '♾️ Sonsuz Kule';
+  const sub = G.custom ? '🛠️ Kendi seviyem' : G.L ? `${G.P.icon} ${G.P.name} · Seviye ${G.li % 10 + 1}` : G.wk ? (G.wk.tour ? '🏆 Hafta Sonu Turnuvası' : `🏁 ${G.wk.num}. Hafta`) : G.mode ? `${MODES[G.mode].icon} ${MODES[G.mode].name}` : '♾️ Sonsuz Kule';
   x.font = '800 34px system-ui'; x.fillStyle = '#fff'; x.fillText(sub, PW2/2, 268);
   if (G.flagged){ x.font = '900 30px system-ui'; x.fillStyle = '#ffe28a'; x.fillText('🚩 YENİ REKOR!', PW2/2, 314); }
   x.shadowBlur = 0;
@@ -1425,6 +1455,7 @@ function checkLevel(){
   if (L.g === 'time' && G.timeLeft <= 0) gameOver('Süre doldu!');
 }
 function levelWin(){
+  if (G.custom) return customWin();
   const L = G.L, full = G.hearts >= G.startHearts;
   const stars = 1 + (full ? 1 : 0) + (full && G.perf >= L.p3 ? 1 : 0);
   const old = save.lv[G.li] || 0;
@@ -2249,7 +2280,7 @@ function drawHUD(){
     ctx.font = '800 14px system-ui'; ctx.fillStyle = '#fff';
     ctx.fillText(progressText(), W/2, top + 86);
     ctx.textAlign = 'left'; ctx.font = '700 12px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.fillText(`${G.P.icon} Seviye ${G.li % 10 + 1}`, 16, top + 40);
+    ctx.fillText(G.custom ? `${G.P.icon} 🛠️ Senin seviyen` : `${G.P.icon} Seviye ${G.li % 10 + 1}`, 16, top + 40);
     ctx.textAlign = 'center';
   }
   else if (G.mode === 'duo'){
@@ -3208,6 +3239,70 @@ function pzWin(){
   }, 1200);
 }
 
+
+// ---------- Kendi seviyeni yap ----------
+// Hedef, gezegen, zorluklar ve bloklar seçilir. Seviye "KL1:..." koduyla arkadaşa gönderilebilir.
+const MK_GOALS = [['height', '🎯 Kata çık'], ['perfect', '⭐ Mükemmel'], ['time', '⏱ Süreli'], ['survive', '🛡️ Dayan']];
+const MK_HAZ = [['wind', '🌬️ Rüzgâr', .5], ['gust', '🌪️ Fırtına', .7], ['quake', '🌋 Deprem', .7], ['tilt', '🪐 Eğim', .5], ['wave', '🌊 Dalga', .5], ['hole', '🕳️ Kara delik', .7], ['dark', '🔦 Karanlık', true]];
+const MK_TYPES = ['normal', 'wide', 'small', 'heavy', 'ice', 'balloon', 'bomb', 'sticky', 'magnet', 'glass', 'spring', 'ghost', 'mush', 'hot'];
+const MK_NAMES = {normal:'Normal', wide:'Geniş', small:'Küçük', heavy:'Ağır', ice:'Kaygan', balloon:'Balon', bomb:'Bomba', sticky:'Yapışkan', magnet:'Mıknatıs', glass:'Cam', spring:'Yay', ghost:'Hayalet', mush:'Mantar', hot:'Sıcak'};
+const mkDefault = () => ({g:'height', n:15, t:60, p:0, pool:['normal', 'wide', 'small'], wind:.5});
+function mkClean(L){   // koddan gelen seviyeyi güvenli hâle getir
+  const o = {g:MK_GOALS.some(g => g[0] === L.g) ? L.g : 'height', n:Math.max(3, Math.min(80, L.n | 0 || 10)), t:Math.max(15, Math.min(180, L.t | 0 || 60))};
+  let p = Math.max(0, Math.min(PLANETS.length - 1, L.p | 0)); if (PLANETS[p].secret && !planetUnlocked(p)) p = 0; o.p = p;
+  o.pool = (Array.isArray(L.pool) ? L.pool : []).filter(t => MK_TYPES.includes(t)).slice(0, 14); if (!o.pool.length) o.pool = ['normal'];
+  for (const [k, , v] of MK_HAZ) if (L[k]) o[k] = v;
+  return o;
+}
+function renderMaker(){
+  const M = save.mk = mkClean(save.mk || mkDefault());
+  const chips = (id, items, on, click) => { const box = $(id); box.innerHTML = '';
+    items.forEach(([k, label]) => { const b = document.createElement('button'); b.className = 'chip' + (on(k) ? ' on' : ''); b.textContent = label;
+      b.onclick = () => { initAudio(); beep(480, .04); click(k); persist(); renderMaker(); }; box.appendChild(b); }); };
+  chips('mkGoal', MK_GOALS, k => M.g === k, k => { M.g = k; if (k === 'perfect') M.n = Math.min(M.n, 20); });
+  chips('mkPlanet', PLANETS.map((P, i) => [i, P.icon + ' ' + P.name]).filter(([i]) => planetUnlocked(i)), k => M.p === k, k => { M.p = k; });
+  chips('mkHaz', MK_HAZ, k => !!M[k], k => { const h = MK_HAZ.find(x => x[0] === k); if (M[k]) delete M[k]; else M[k] = h[2]; });
+  chips('mkPool', MK_TYPES.map(t => [t, MK_NAMES[t]]), k => M.pool.includes(k), k => { if (M.pool.includes(k)){ if (M.pool.length > 1) M.pool = M.pool.filter(t => t !== k); } else M.pool.push(k); });
+  $('mkN').textContent = M.n; $('mkT').textContent = M.t;
+  $('mkUnit').textContent = M.g === 'perfect' ? 'mükemmel' : M.g === 'survive' ? '' : 'kat';
+  $('mkN').parentElement.classList.toggle('hidden', M.g === 'survive');
+  $('mkTRow').classList.toggle('hidden', M.g !== 'time' && M.g !== 'survive');
+}
+const mkLevel = M => ({...M, p3:Math.max(3, Math.round((M.g === 'perfect' ? M.n : M.n*.4))), dark:!!M.dark});
+function startCustom(M){
+  const L = mkLevel(mkClean(M));
+  makeGame('play'); G.custom = M; G.L = L; G.li = L.p*10; G.P = PLANETS[L.p];
+  G.spaceY = G.P.space * FLOOR_H; G.cloudY = G.spaceY * .45;
+  G.timeLeft = L.g === 'time' || L.g === 'survive' ? L.t : 0; G.blocksLeft = 0; G.startHearts = G.hearts;
+  G.next = pickType(0); spawn(); qProg('games', 1); show(null);
+}
+function customWin(){
+  const L = G.L, full = G.hearts >= G.startHearts, stars = 1 + (full ? 1 : 0) + (full && G.perf >= L.p3 ? 1 : 0);
+  save.coins += G.coins; G.coins = 0; persist();
+  G.cur = null; G.state = 'win'; $('pw').classList.add('hidden'); fireworks(3);
+  [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .2, 'triangle', .12), k*110)); vib([30, 30, 60]);
+  setTimeout(() => {
+    $('wTitle').textContent = '🛠️ Seviye tamamlandı!'; $('wInfo').innerHTML = goalText(L);
+    $('wNext').classList.add('hidden');
+    const spans = $('wStars').children; for (const sp of spans) sp.className = '';
+    show('win');
+    [...spans].forEach((sp, k) => setTimeout(() => { sp.className = 'show' + (k < stars ? ' on' : ''); if (k < stars) beep(660 + k*220, .18, 'triangle', .12); }, 300 + k*350));
+  }, 900);
+}
+function shareLevel(){
+  const code = 'KL1:' + btoa(JSON.stringify(mkClean(save.mk || mkDefault()))).replace(/=+$/, '');
+  const done = () => toast('📤 ' + tx('Seviye kodu kopyalandı'), tx('Arkadaşın Seviye Yap → Kod gir'));
+  if (navigator.share) navigator.share({text:tx('Benim seviyemi geçebilir misin?') + ' ' + code}).catch(() => {});
+  else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => prompt(tx('Bu kodu kopyala:'), code));
+  else prompt(tx('Bu kodu kopyala:'), code);
+}
+function loadLevel(){
+  const raw = (prompt(tx('Seviye kodunu yapıştır:')) || '').trim(), m = raw.match(/KL1:([A-Za-z0-9+/]+)/);
+  if (!raw) return;
+  try { if (!m) throw 0; save.mk = mkClean(JSON.parse(atob(m[1]))); persist(); renderMaker(); toast('📥 ' + tx('Seviye yüklendi!'), tx('Oyna\'ya bas')); }
+  catch (e){ toast('⚠️ ' + tx('Kod hatalı'), tx('Kodu eksiksiz yapıştırdığından emin ol')); }
+}
+
 // ---------- Oyun modları ----------
 // ta: Zamana Karşı (60 saniyede en yüksek kule) · sv: Hayatta Kalma (sürekli deprem, ne kadar dayanırsın?)
 const MODES = {
@@ -3215,6 +3310,7 @@ const MODES = {
   sv:{icon:'🌋', name:'Hayatta Kalma', desc:'Yer sürekli sallanıyor ve deprem güçleniyor. Ne kadar dayanabilirsin?'},
   pz:{icon:'🧩', name:'Bulmaca', desc:'Blokların sırası belli, tek hata bile kaybettirir!'},
   tour:{icon:'🏆', name:'Hafta Sonu Turnuvası', desc:'Cumartesi ve pazar: herkes aynı bloklarla, ilk 10\'a büyük ödül!'},
+  mk:{icon:'🛠️', name:'Seviye Yap', desc:'Kendi seviyeni tasarla, kodunu arkadaşına gönder!'},
   duo:{icon:'👥', name:'İki Kişilik', desc:'Aynı telefonda sırayla blok koyun. Bloğu düşüren ya da kuleyi yıkan kaybeder!'},
 };
 function startMode(m){
@@ -3234,10 +3330,10 @@ function renderModes(){
   const box = $('modeList'); box.innerHTML = '';
   for (const k in MODES){
     const M = MODES[k], d = document.createElement('div'); d.className = 'item modecard';
-    const best = k === 'tour' ? (ensureTour().active ? `🟢 Şimdi açık · en iyin ${save.tr.best} kat` : '⏳ Cumartesi başlıyor') : k === 'duo' ? `🔵 ${(save.duo || {})[0] || 0} · 🔴 ${(save.duo || {})[1] || 0} galibiyet` : k === 'ta' ? `${save.ta} kat` : k === 'sv' ? `${save.sv} sn` : `${Object.keys(save.pz || {}).length}/${PUZZLES.length} · ⭐ ${Object.values(save.pz || {}).reduce((a, b) => a + b, 0)}`;
+    const best = k === 'mk' ? '🎨 Hedef, gezegen, zorluk ve bloklar senden' : k === 'tour' ? (ensureTour().active ? `🟢 Şimdi açık · en iyin ${save.tr.best} kat` : '⏳ Cumartesi başlıyor') : k === 'duo' ? `🔵 ${(save.duo || {})[0] || 0} · 🔴 ${(save.duo || {})[1] || 0} galibiyet` : k === 'ta' ? `${save.ta} kat` : k === 'sv' ? `${save.sv} sn` : `${Object.keys(save.pz || {}).length}/${PUZZLES.length} · ⭐ ${Object.values(save.pz || {}).reduce((a, b) => a + b, 0)}`;
     d.innerHTML = `<div class="picon">${M.icon}</div><div class="info"><b>${M.name}</b><br><small>${M.desc}</small><br><span class="lvl">En iyi: ${best}</span></div>`;
     const b = document.createElement('button'); b.className = 'btn small gold'; b.textContent = 'Oyna';
-    b.onclick = () => { initAudio(); beep(440, .05); if (k === 'pz') show('pzlist'); else if (k === 'tour') show('tour'); else startMode(k); };
+    b.onclick = () => { initAudio(); beep(440, .05); if (k === 'pz') show('pzlist'); else if (k === 'tour') show('tour'); else if (k === 'mk') show('maker'); else startMode(k); };
     d.appendChild(b); box.appendChild(d);
   }
 }
@@ -3679,7 +3775,7 @@ applyBigText();
 
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design', 'tour']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design', 'tour', 'maker']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && (G.wk || G.noPw)));
@@ -3706,6 +3802,7 @@ function show(id){
   if (id === 'wheel') renderWheel();
   if (id === 'design') renderDesign();
   if (id === 'tour') renderTour();
+  if (id === 'maker') renderMaker();
   if (id === 'pzlist') renderPuzzles();
   if (id === 'settings'){ renderCloud(); renderInstall(); }
   for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
@@ -3981,16 +4078,16 @@ const tapBtn = (id, fn) => $(id).addEventListener('click', () => { initAudio(); 
 tapBtn('bPlay', startGame);
 tapBtn('bShop', () => show('shop'));
 tapBtn('bBack', () => show('menu'));
-tapBtn('bAgain', () => G.L ? startLevel(G.li) : G.wk && G.wk.tour ? (TOUR_TRIES + (save.tr.ad ? 1 : 0) - save.tr.tries > 0 && tourInfo().active ? startTour() : (makeGame('menu'), show('tour'))) : G.wk ? startWeekly() : G.mode === 'pz' ? startPuzzle(G.pzIdx) : G.mode ? startMode(G.mode) : startGame());
-tapBtn('bMenu', () => { if (G.L) openLevels(planetOf(G.li)); else if (G.wk){ makeGame('menu'); show(G.wk.tour ? 'tour' : 'weekly'); } else if (G.mode === 'pz'){ makeGame('menu'); show('pzlist'); } else if (G.mode){ makeGame('menu'); show('modes'); } else { makeGame('menu'); show('menu'); } });
+tapBtn('bAgain', () => G.custom ? startCustom(G.custom) : G.L ? startLevel(G.li) : G.wk && G.wk.tour ? (TOUR_TRIES + (save.tr.ad ? 1 : 0) - save.tr.tries > 0 && tourInfo().active ? startTour() : (makeGame('menu'), show('tour'))) : G.wk ? startWeekly() : G.mode === 'pz' ? startPuzzle(G.pzIdx) : G.mode ? startMode(G.mode) : startGame());
+tapBtn('bMenu', () => { if (G.custom){ makeGame('menu'); show('maker'); } else if (G.L) openLevels(planetOf(G.li)); else if (G.wk){ makeGame('menu'); show(G.wk.tour ? 'tour' : 'weekly'); } else if (G.mode === 'pz'){ makeGame('menu'); show('pzlist'); } else if (G.mode){ makeGame('menu'); show('modes'); } else { makeGame('menu'); show('menu'); } });
 tapBtn('bLevels', () => openLevels());
 tapBtn('lvBack', () => show('menu'));
 tapBtn('pPrev', () => { viewPlanet--; renderLevels(); });
 tapBtn('pNext', () => { viewPlanet++; renderLevels(); });
 tapBtn('iStart', () => startLevel(introLi));
 tapBtn('iBack', () => openLevels(planetOf(introLi)));
-tapBtn('wAgain', () => startLevel(G.li));
-tapBtn('wMap', () => openLevels(planetOf(G.li)));
+tapBtn('wAgain', () => G.custom ? startCustom(G.custom) : startLevel(G.li));
+tapBtn('wMap', () => { if (G.custom){ makeGame('menu'); show('maker'); } else openLevels(planetOf(G.li)); });
 tapBtn('wNext', () => G.L.g === 'rocket' ? openLevels(planetOf(G.li) + 1) : showIntro(G.li + 1));
 tapBtn('bPhoto', sharePhoto);
 tapBtn('bCont', () => showRewardedAd(continueGame));
@@ -4029,6 +4126,14 @@ tapBtn('bBigText', () => { save.bigText = !save.bigText; persist(); applyBigText
 tapBtn('bCB', () => { save.cb = !save.cb; persist(); show('settings'); });
 tapBtn('trStart', tourStartBtn);
 tapBtn('trBack', () => show('modes'));
+tapBtn('mkPlay', () => startCustom(save.mk || mkDefault()));
+tapBtn('mkShare', shareLevel);
+tapBtn('mkLoad', loadLevel);
+tapBtn('mkBack', () => show('modes'));
+tapBtn('mkMinus', () => { const M = save.mk; M.n = Math.max(3, M.n - (M.n > 20 ? 5 : 1)); persist(); renderMaker(); });
+tapBtn('mkPlus', () => { const M = save.mk; M.n = Math.min(M.g === 'perfect' ? 30 : 80, M.n + (M.n >= 20 ? 5 : 1)); persist(); renderMaker(); });
+tapBtn('mkTMinus', () => { const M = save.mk; M.t = Math.max(15, M.t - 5); persist(); renderMaker(); });
+tapBtn('mkTPlus', () => { const M = save.mk; M.t = Math.min(180, M.t + 5); persist(); renderMaker(); });
 tapBtn('bWheel', () => show('wheel'));
 tapBtn('whSpin', spinWheel);
 tapBtn('whBack', () => { if (!whBusy) show('menu'); });

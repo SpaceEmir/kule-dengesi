@@ -41,7 +41,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 2. [x] **Su Gezegeni**: Bloklar suyun içinde yavaş batar, dalgalar kuleyi yavaşça sallar
 3. [x] **Karanlık seviyeler**: Ekran kararır, sadece vincin feneri ve parlayan bloklar görünür
 4. [x] **Yıldız sandıkları**: Her gezegende 10, 20 ve 30 yıldıza ulaşınca hediye sandığı açılır
-5. [ ] **Kendi seviyeni yap**: Hedefi, rüzgârı ve blokları seç, kod olarak arkadaşına gönder
+5. [x] **Kendi seviyeni yap**: Hedefi, rüzgârı ve blokları seç, kod olarak arkadaşına gönder
 
 ### 🧱 Yeni bloklar ve güçlendirmeler
 6. [ ] **Altın blok**: Çok nadir gelir, mükemmel konursa 25 jeton verir
