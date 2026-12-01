@@ -532,7 +532,7 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // ---------- Dil (Türkçe / English) ----------
 // Oyun Türkçe yazıldı. İngilizce seçilince ekrana yazılan her yazı aşağıdaki tablolarla çevrilir.
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
-const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
+const LANG = save.lang || (l => l.startsWith('tr') ? 'tr' : l.startsWith('de') ? 'de' : 'en')((navigator.language || 'tr').toLowerCase());
 const EXACT = {
   '🎶 Sonsuz Kule şarkısı':'🎶 Endless Tower song', 'Gezegen şarkılarından birini seç':'Pick one of the planet songs', 'Otomatik':'Auto', '🌍 Yeşilova':'🌍 Greenvale', '🧊 Buzul':'🧊 Glacier',
   '💎 Kristal':'💎 Crystal', '🟠 Kızıl Kum':'🟠 Red Sand', '🌗 Gerçek saate göre gökyüzü':'🌗 Sky follows the real clock', 'Akşam gün batımı, gece yıldızlar (Gündüz gökyüzünde)':'Sunset in the evening, stars at night (with the Day sky)',
@@ -779,9 +779,110 @@ const PHRASES = Object.entries({
   'Jeton':'Coins', 'jeton':'coins', 'En iyi':'Best', 'Mükemmel':'Perfect', 'Dayan':'Survive', 'Uzaya':'To space', 'kat':'floors', 'blok':'blocks',
   'Premium':'Premium', 'Açık':'On', 'Kapalı':'Off', 'Müzik':'Music',
 }).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [new RegExp(`(^|[^\\p{L}])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'gu'), (m, pre) => pre + v]);
+// ---------- Almanca (Deutsch) ----------
+// Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
+// Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
+const DE = {
+  'Tower Balance':'Turm-Balance', 'Tap, drop, keep it balanced!':'Tippen, fallen lassen, im Gleichgewicht halten!',
+  '🚀 Levels':'🚀 Level', 'Levels':'Level', '♾️ Endless Tower':'♾️ Endloser Turm', 'Endless Tower':'Endloser Turm', '🎮 Modes':'🎮 Modi', 'Modes':'Modi',
+  'Weekly':'Woche', '🏁 Weekly':'🏁 Woche', 'Leaderboard':'Rangliste', '🏆 Leaderboard':'🏆 Rangliste', 'Wheel':'Glücksrad', 'Shop':'Shop', 'Quests':'Aufgaben', '📋 Quests':'📋 Aufgaben',
+  'Reward':'Belohnung', 'Achievements':'Erfolge', 'Season':'Saison', 'Settings':'Einstellungen', '⚙️ Settings':'⚙️ Einstellungen', 'Menu':'Menü', 'Back':'Zurück', 'Close':'Schließen',
+  'Play':'Spielen', '▶ Play':'▶ Spielen', 'Start':'Start', 'Retry':'Nochmal', 'Next':'Weiter', 'Next level':'Nächstes Level', 'Map':'Karte', 'List':'Liste', 'Save':'Speichern', 'Cancel':'Abbrechen',
+  'Select':'Wählen', 'Selected':'Gewählt', 'Owned':'Gekauft', 'Free':'Gratis', 'Claim':'Abholen', 'Add':'Hinzufügen', 'Copy':'Kopieren', 'Join':'Beitreten', 'Create':'Gründen', 'Watch':'Ansehen',
+  'Loading…':'Lädt…', 'Connecting…':'Verbinde…', 'Active':'Aktiv', 'None':'Keins', 'Auto':'Automatisch', 'On':'An', 'Off':'Aus', 'English':'English', 'Türkçe':'Türkçe',
+  'Tap to drop':'Zum Fallenlassen tippen', 'Tap the screen to drop it!':'Tippe auf den Bildschirm, um ihn fallen zu lassen!', 'BALANCE':'BALANCE', 'WATCH OUT! BALANCE':'ACHTUNG! BALANCE', 'WIND':'WIND',
+  'Next block':'Nächster Block', 'Perfect!':'Perfekt!', 'Missed!':'Daneben!', 'Slipped!':'Gerutscht!', 'Tower collapsed!':'Der Turm ist eingestürzt!', 'No lives left!':'Keine Leben mehr!',
+  'Time\'s up!':'Zeit ist um!', 'The bomb exploded!':'Die Bombe ist explodiert!', 'The glass broke!':'Das Glas ist zerbrochen!', 'Out of blocks!':'Keine Blöcke mehr!', 'A block slid off!':'Ein Block ist abgerutscht!',
+  'That was not perfect!':'Das war nicht perfekt!', 'Bomb defused! +2':'Bombe entschärft! +2', 'Wind stopped!':'Wind gestoppt!', 'Glue ready!':'Kleber bereit!', 'Guide line: 5 s':'Hilfslinie: 5 s',
+  '▶ Continue':'▶ Weiterspielen', '🏆 New record!':'🏆 Neuer Rekord!', '🏁 New weekly record!':'🏁 Neuer Wochenrekord!', '🚩 NEW RECORD!':'🚩 NEUER REKORD!', 'LIFTOFF!':'START!',
+  '🚀 You reached space!':'🚀 Du hast den Weltraum erreicht!', '🚀 You\'re in space!':'🚀 Du bist im Weltraum!', '🚀 SPACE LINE':'🚀 WELTRAUMGRENZE', 'New planets coming soon!':'Neue Planeten kommen bald!',
+  'Complete the goal':'Ziel erreichen', 'Don\'t lose a life':'Kein Leben verlieren', 'New star record!':'Neuer Sterne-Rekord!',
+  '⚠️ EARTHQUAKE INCOMING!':'⚠️ ERDBEBEN KOMMT!', '🌋 EARTHQUAKE!':'🌋 ERDBEBEN!', '⚠️ GRAVITY IS FLIPPING!':'⚠️ SCHWERKRAFT DREHT SICH!', '👹 GIANT WIND INCOMING!':'👹 RIESENWIND KOMMT!',
+  '⚠️ LAVA':'⚠️ LAVA', '🌋 LAVA!':'🌋 LAVA!', '✨ GOLD +25':'✨ GOLD +25',
+  // Blöcke
+  'Normal':'Normal', 'Wide':'Breit', 'Small':'Klein', 'Heavy':'Schwer', 'Slippery':'Rutschig', 'Balloon':'Ballon', 'Bomb':'Bombe', 'Sticky':'Klebrig', 'Magnet':'Magnet', 'Glass':'Glas',
+  'Spring':'Feder', 'Ghost':'Geist', 'Mushroom':'Pilz', 'Hot':'Heiß', 'Gold':'Gold', 'Cloud':'Wolke', 'Sponge':'Schwamm', 'Ice':'Eis', 'Base':'Basis',
+  'WIDE':'BREIT', 'SMALL':'KLEIN', 'HEAVY':'SCHWER', 'SLIPPERY':'RUTSCHIG', 'BALLOON':'BALLON', 'HOT':'HEISS', 'STICKY':'KLEBRIG', 'MAGNET':'MAGNET', 'GLASS':'GLAS', 'SPRING':'FEDER',
+  'GOLD':'GOLD', 'SPONGE':'SCHWAMM', 'CLOUD':'WOLKE', 'MUSHROOM':'PILZ', 'ROCK':'STEIN', 'GIFT':'GESCHENK', 'GHOST':'GEIST',
+  // Power-ups
+  'Undo':'Rückgängig', '↩️ Undo':'↩️ Rückgängig', 'Shield':'Schild', '🛡️ Shield':'🛡️ Schild', 'Slow Crane':'Langsamer Kran', '🐢 Slow Crane':'🐢 Langsamer Kran',
+  'Wind stops for 5 seconds':'Der Wind stoppt 5 Sekunden', '🛡️ Shield ready!':'🛡️ Schild bereit!', '🛡️ Shield saved you!':'🛡️ Der Schild hat dich gerettet!', '↩️ Undone':'↩️ Rückgängig gemacht',
+  'No block to undo':'Kein Block zum Rückgängigmachen', '🐢 Crane slowed: 5 s':'🐢 Kran verlangsamt: 5 s', 'Single use':'Einmalig', 'Permanent upgrades':'Dauerhafte Upgrades',
+  'The base gets wider':'Die Basis wird breiter', 'The crane swings 8% slower':'Der Kran schwingt 8 % langsamer', 'Start with +1 life':'Starte mit +1 Leben', 'Maxed':'Maximal',
+  // Shop
+  'Block skin':'Block-Design', 'Premium skins':'Premium-Designs', 'Bundles (monthly)':'Pakete (monatlich)', 'Mascot':'Maskottchen', 'Hats':'Hüte', 'No mascot':'Kein Maskottchen', 'No hat':'Kein Hut',
+  'Cat':'Katze', 'Frog':'Frosch', 'Penguin':'Pinguin', 'Robot':'Roboter', 'Alien':'Alien', 'Baby Dragon':'Babydrache', 'Space Dog':'Weltraumhund', 'Bat':'Fledermaus', 'Phoenix':'Phönix',
+  'Party hat':'Partyhut', 'Santa hat':'Weihnachtsmütze', 'Space helmet':'Raumhelm', 'Crown':'Krone', 'Album Crown':'Album-Krone', 'Try for free':'Gratis testen', 'Purchased!':'Gekauft!',
+  'Rainbow':'Regenbogen', 'My Design':'Mein Design', '🎨 Design Blocks':'🎨 Blöcke gestalten', '🎨 Design':'🎨 Gestalten', 'Pattern':'Muster', 'Plain':'Einfarbig', 'Dotted':'Gepunktet',
+  'Striped':'Gestreift', 'Checkered':'Kariert', 'Wood':'Holz', 'Candy':'Süßigkeit', 'Neon':'Neon', 'Save and use':'Speichern und benutzen', 'Your design is saved!':'Dein Design ist gespeichert!',
+  // Tägliches / Aufgaben / Saison
+  'Daily':'Täglich', 'Easy':'Leicht', 'Medium':'Mittel', 'Hard':'Schwer', '✅ QUEST COMPLETE!':'✅ AUFGABE ERLEDIGT!', '🏆 WEEKLY QUEST COMPLETE!':'🏆 WOCHENAUFGABE ERLEDIGT!',
+  '🎁 Get reward':'🎁 Belohnung holen', '🎁 Chest opened ✓':'🎁 Truhe geöffnet ✓', 'Come back tomorrow!':'Komm morgen wieder!', '▶ Get 2x':'▶ 2x holen', 'Thanks!':'Danke!',
+  '(By watching a short ad)':'(Mit einer kurzen Werbung)', '(Ad-free: no ad needed)':'(Werbefrei: keine Werbung nötig)', 'Watch an ad':'Werbung ansehen', 'Left today':'Heute übrig',
+  '🎟️ Season':'🎟️ Saison', '🎟️ Season Pass':'🎟️ Saisonpass', 'Premium Season Pass':'Premium-Saisonpass', 'Season level':'Saisonstufe', 'Season complete! 🎉':'Saison abgeschlossen! 🎉',
+  // Glücksrad
+  '🎡 Lucky Wheel':'🎡 Glücksrad', 'Spin!':'Drehen!', 'Spin! (free)':'Drehen! (gratis)', '▶ Watch an ad, spin again':'▶ Werbung ansehen, nochmal drehen', '🎡 Spin again':'🎡 Nochmal drehen',
+  'You won a piece!':'Du hast ein Teil gewonnen!', 'You won a power-up!':'Du hast ein Power-up gewonnen!', 'Rainbow blocks unlocked!':'Regenbogen-Blöcke freigeschaltet!', 'Lucky wheel':'Glücksrad',
+  // Modi
+  'Time Attack':'Gegen die Zeit', 'Survival':'Überleben', 'Puzzle':'Rätsel', '🧩 Puzzles':'🧩 Rätsel', '🧩 Puzzle solved!':'🧩 Rätsel gelöst!', 'Next puzzle':'Nächstes Rätsel',
+  'Solve the puzzle':'Löse das Rätsel', 'All perfect':'Alles perfekt', 'Two Players':'Zwei Spieler', '🔵 Player 1\'s turn':'🔵 Spieler 1 ist dran', '🔴 Player 2\'s turn':'🔴 Spieler 2 ist dran',
+  '🔵 Player 1 wins!':'🔵 Spieler 1 gewinnt!', '🔴 Player 2 wins!':'🔴 Spieler 2 gewinnt!', 'Weekend Tournament':'Wochenend-Turnier', '🏆 Weekend Tournament':'🏆 Wochenend-Turnier',
+  '🏆 Tournament':'🏆 Turnier', 'Top 10':'Top 10', 'Starts on Saturday':'Startet am Samstag', '⏳ Starts on Saturday':'⏳ Startet am Samstag', 'No tries left':'Keine Versuche mehr',
+  '🎟️ One more try':'🎟️ Noch ein Versuch', 'Tournament prize':'Turnierpreis', 'Level Maker':'Level-Baukasten', '🛠️ Level Maker':'🛠️ Level-Baukasten', 'Goal':'Ziel', 'Planet':'Planet',
+  'Hazards':'Gefahren', 'Blocks that come':'Kommende Blöcke', '🎯 Reach floor':'🎯 Etage erreichen', '⭐ Perfect':'⭐ Perfekt', '⏱ Timed':'⏱ Auf Zeit', '🛡️ Survive':'🛡️ Überleben',
+  '🌬️ Wind':'🌬️ Wind', '🌪️ Storm':'🌪️ Sturm', '🌋 Quake':'🌋 Beben', '🪐 Tilt':'🪐 Neigung', '🌊 Wave':'🌊 Welle', '🕳️ Black hole':'🕳️ Schwarzes Loch', '🔦 Dark':'🔦 Dunkel',
+  '📤 Share code':'📤 Code teilen', '📥 Enter code':'📥 Code eingeben', '🛠️ Level complete!':'🛠️ Level geschafft!', '🛠️ My level':'🛠️ Mein Level', 'Level loaded!':'Level geladen!',
+  '⚔️ Challenge':'⚔️ Herausfordern', '⚔️ Challenge!':'⚔️ Herausforderung!', '⚔️ You won the challenge!':'⚔️ Du hast die Herausforderung gewonnen!', 'A friend challenged you!':'Ein Freund fordert dich heraus!',
+  'Link copied':'Link kopiert', 'Send it to a friend':'Schick ihn einem Freund',
+  // Rangliste / Freunde / Team
+  '♾️ Endless':'♾️ Endlos', '👥 Friends':'👥 Freunde', '🛡️ Team':'🛡️ Team', 'Pick a nickname':'Wähle einen Spitznamen', 'Nickname':'Spitzname', 'Nickname saved':'Spitzname gespeichert',
+  'Your nickname:':'Dein Spitzname:', '✏️ Change':'✏️ Ändern', 'Your friend code':'Dein Freundescode', 'Add friend':'Freund hinzufügen', 'Friend added!':'Freund hinzugefügt!', 'You':'Du',
+  'Gift 10 coins':'10 Münzen schenken', 'Gift sent!':'Geschenk gesendet!', 'Gifts from friends':'Geschenke von Freunden', 'Create a team':'Team gründen', 'Join a team':'Team beitreten',
+  'Team name':'Teamname', 'Leave team':'Team verlassen', 'Team created!':'Team gegründet!', 'You joined the team!':'Du bist dem Team beigetreten!', 'Team prize':'Teampreis',
+  '🏆 This week\'s teams':'🏆 Teams dieser Woche', 'Code:':'Code:', 'Code copied':'Code kopiert', 'Invalid code':'Ungültiger Code', 'Code not found':'Code nicht gefunden', 'Could not connect':'Keine Verbindung',
+  // Einstellungen
+  '🎵 Music':'🎵 Musik', '🔊 Sound effects':'🔊 Soundeffekte', '📳 Vibration':'📳 Vibration', '🔔 Notifications':'🔔 Benachrichtigungen', '☁️ Cloud save':'☁️ Cloud-Speicher',
+  'Get code':'Code holen', 'Enter code':'Code eingeben', 'Your code:':'Dein Code:', '🎓 How to play?':'🎓 Wie spielt man?', 'Replay the tutorial':'Tutorial nochmal spielen',
+  '🔠 Large text':'🔠 Große Schrift', '🎨 Color-blind mode':'🎨 Farbenblind-Modus', '📲 Add to home screen':'📲 Zum Startbildschirm', 'Added ✓':'Hinzugefügt ✓',
+  '🎶 Endless Tower song':'🎶 Lied im Endlosen Turm', '🌗 Sky follows the real clock':'🌗 Himmel nach echter Uhrzeit', '📸 Photo':'📸 Foto', '🔁 Watch the last 5 seconds':'🔁 Letzte 5 Sekunden ansehen',
+  '🔁 REPLAY · slow':'🔁 WIEDERHOLUNG · langsam',
+  // Profil
+  '📊 Stats':'📊 Statistik', '📒 Collection Album':'📒 Sammelalbum', 'Total blocks':'Blöcke gesamt', 'Longest combo':'Längste Kombo', 'Highest tower':'Höchster Turm', 'Games':'Spiele',
+  'Levels passed':'Geschaffte Level', 'Stars':'Sterne', 'Coins earned':'Verdiente Münzen', 'Max level!':'Höchste Stufe!', '🏅 Your badge on the leaderboard':'🏅 Dein Abzeichen in der Rangliste',
+  '🧱 Blocks':'🧱 Blöcke', '🪐 Planets':'🪐 Planeten', '🐾 Mascots':'🐾 Maskottchen', '🎉 Event blocks':'🎉 Event-Blöcke', 'Section reward':'Abschnittsbelohnung',
+  // Planeten und Events
+  'Greenvale':'Grüntal', '🌍 Greenvale':'🌍 Grüntal', 'Red Sand':'Roter Sand', 'Glacier':'Gletscher', 'Water Planet':'Wasserplanet', 'Black Hole':'Schwarzes Loch',
+  '🎄 New Year':'🎄 Neujahr', 'April 23rd':'23. April', 'Holiday':'Feiertag', 'Summer':'Sommer', 'Halloween':'Halloween', 'Birthday':'Geburtstag', 'Holiday pocket money':'Feiertags-Taschengeld',
+  'New sky!':'Neuer Himmel!', 'New blocks!':'Neue Blöcke!', 'New mascot!':'Neues Maskottchen!', 'New hat!':'Neuer Hut!',
+  // Maskottchen-Sprüche
+  'Great!':'Super!', 'Super!':'Klasse!', 'Wow!':'Wow!', 'Bravo!':'Bravo!', 'Careful!':'Vorsicht!', 'It\'s wobbling!':'Es wackelt!', 'Uh-oh!':'Oh oh!', 'Oh no!':'Oh nein!', 'No worries!':'Macht nichts!',
+  'Oops!':'Hoppla!', 'Record!':'Rekord!', 'Hooray!':'Hurra!', 'You\'re unstoppable!':'Du bist unaufhaltbar!', 'Combo!':'Kombo!',
+  'coins':'Münzen', 'perfect':'perfekt', 'Next':'Nächster', 'floors':'Etagen', '· Best:':'· Bestwert:', 'floors · Coins:':'Etagen · Münzen:', 'Best:':'Bestwert:',
+  'New Year':'Neujahr', 'Best':'Bestwert', 'Glue':'Kleber', 'Guide Line':'Hilfslinie', 'Stop Wind':'Wind stopp', 'Above the Clouds':'Über den Wolken', 'Space':'Weltraum', 'Ground':'Boden',
+  'Build the tallest tower in 60 seconds!':'Baue in 60 Sekunden den höchsten Turm!', 'The ground keeps shaking and the quakes get stronger. How long can you last?':'Der Boden bebt immer stärker. Wie lange hältst du durch?',
+  'Block order is known, one mistake and you lose!':'Die Blockreihenfolge ist bekannt, ein Fehler und du verlierst!', 'Saturday and Sunday: same blocks for everyone, big prizes for the top 10!':'Samstag und Sonntag: gleiche Blöcke für alle, große Preise für die Top 10!',
+  'Take turns on the same phone. Whoever drops a block or knocks the tower down loses!':'Abwechselnd auf einem Handy. Wer einen Block fallen lässt oder den Turm umwirft, verliert!',
+  'Design your own level and send the code to a friend!':'Baue dein eigenes Level und schick den Code einem Freund!', 'Pick one of the planet songs':'Wähle ein Planetenlied',
+  'Sunset in the evening, stars at night (with the Day sky)':'Abends Sonnenuntergang, nachts Sterne (mit dem Tageshimmel)', 'When the daily reward is ready':'Wenn die tägliche Belohnung bereit ist',
+  'Labels on blocks, blue-orange colors':'Beschriftete Blöcke, Blau-Orange-Farben', 'Opens like an app and works offline':'Öffnet sich wie eine App und läuft offline',
+};
+const DE_PATTERNS = [
+  [/^(.+): (\d+) floors$/, (m, a, n) => `${DE[a] || a}: ${n} Etagen`], [/^🚩 Record: (\d+)$/, '🚩 Rekord: $1'], [/^(\S+) (.+) event! Quests → .+$/, (m, i, n) => `${i} ${DE[n] || n}-Event! Aufgaben → ${i} ${DE[n] || n}`],
+  [/^Best: (\d+)\/(\d+) · ⭐ (\d+)$/, 'Bestwert: $1/$2 · ⭐ $3'],
+  [/^(\d+) floors?$/, '$1 Etagen'], [/^Best: (\d+) floors?$/, 'Bestwert: $1 Etagen'], [/^Best: (.+)$/, 'Bestwert: $1'], [/^Level (\d+)$/, 'Level $1'], [/^\+(\d+) coins$/, '+$1 Münzen'],
+  [/^Coins: (\d+)$/, 'Münzen: $1'], [/^Perfect! x(\d+)$/, 'Perfekt! x$1'], [/^🔥 COMBO x(\d+)!$/, '🔥 KOMBO x$1!'], [/^FLOOR (\d+)! \+5$/, 'ETAGE $1! +5'], [/^🎯 (\d+)\/(\d+) floors$/, '🎯 $1/$2 Etagen'],
+  [/^Level (\d+) complete!$/, 'Level $1 geschafft!'], [/^⬆️ Level (\d+)!$/, '⬆️ Stufe $1!'], [/^Level (\d+) · (\d+)\/(\d+) XP$/, 'Stufe $1 · $2/$3 XP'], [/^🔥 Streak: (\d+) days(.*)$/, '🔥 Serie: $1 Tage'],
+  [/^⚔️ Goal: (\d+) floors(.*)$/, '⚔️ Ziel: $1 Etagen$2'], [/^(.+) challenged you!$/, '$1 fordert dich heraus!'], [/^🧩 Puzzle (\d+)$/, '🧩 Rätsel $1'], [/^Saved: just now$/, 'Gespeichert: gerade eben'],
+  [/^Your rank: (\d+)$/, 'Dein Platz: $1'], [/^🏆 You are #(\d+) on the leaderboard!$/, '🏆 Du bist Platz $1 in der Rangliste!'], [/^(.+) · (\d+) ●$/, (m, a, n) => (DE[a] || a) + ` · ${n} ●`],
+];
+function toDE(en){
+  if (DE[en] !== undefined) return DE[en];
+  for (const [re, rep] of DE_PATTERNS) if (re.test(en)) return en.replace(re, rep);
+  return en;
+}
 const txCache = new Map();
 function tx(s){
-  if (LANG !== 'en' || typeof s !== 'string' || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(s)) return s;
+  if (LANG === 'tr' || typeof s !== 'string' || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(s)) return s;
   const hit = txCache.get(s); if (hit !== undefined) return hit;
   const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
   let r = EXACT[core];
@@ -791,11 +892,12 @@ function tx(s){
     for (const [re, rep] of PHRASES) r = r.replace(re, rep);
     if (/[çğıöşüÇĞİÖŞÜ]/.test(r) && core.includes(' · ')) r = core.split(' · ').map(tx).join(' · ');   // parça parça dene
   }
+  if (LANG === 'de') r = toDE(r);
   r = lead + r + trail;
   if (txCache.size > 4000) txCache.clear();
   txCache.set(s, r); return r;
 }
-if (LANG === 'en'){
+if (LANG !== 'tr'){
   // Tuval yazıları
   for (const fn of ['fillText', 'strokeText']){
     const orig = CanvasRenderingContext2D.prototype[fn];
@@ -806,7 +908,7 @@ if (LANG === 'en'){
   doNode(document.body);
   new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') doNode(m.target); else m.addedNodes.forEach(doNode); }))
     .observe(document.body, {childList:true, subtree:true, characterData:true});
-  document.title = tx(document.title); document.documentElement.lang = 'en';
+  document.title = tx(document.title); document.documentElement.lang = LANG;
 }
 
 if (!save.tut && (save.best > 0 || Object.keys(save.lv).length)) save.tut = true;   // eski oyunculara eğitim gösterme
@@ -4427,7 +4529,7 @@ function show(id){
   onOff('bBigText', save.bigText); onOff('bCB', save.cb); onOff('bClock', save.clock);
   $('bSong').textContent = save.song >= 0 ? SONG_NAMES[save.song] : 'Otomatik';
   onOff('bMusic', save.music); onOff('bSfx', save.sfx !== false); onOff('bVib', save.vib !== false); onOff('bNotif', save.notif);
-  $('bLang').textContent = LANG === 'en' ? 'English' : 'Türkçe';
+  $('bLang').textContent = {tr:'Türkçe', en:'English', de:'Deutsch'}[LANG];
   if (id === 'menu'){
     $('mBest').textContent = save.best; $('mCoins').textContent = save.coins;
     $('bProf').textContent = `👤 Lv ${plInfo().l}`;
@@ -4838,7 +4940,7 @@ tapBtn('qBack', () => show('menu'));
 document.querySelectorAll('.qtab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); qTab = t.dataset.q; renderQuests(); }));
 $('qChest').addEventListener('click', () => { initAudio(); if (qTab === 'x') openEventChest(); else openChest(); });
 tapBtn('bNotif', toggleNotif);
-tapBtn('bLang', () => { save.lang = LANG === 'en' ? 'tr' : 'en'; persist(); location.reload(); });
+tapBtn('bLang', () => { save.lang = {tr:'en', en:'de', de:'tr'}[LANG]; persist(); location.reload(); });
 tapBtn('bMusic', () => { save.music = !save.music; persist(); show('settings'); });
 tapBtn('bSfx', () => { save.sfx = save.sfx === false; persist(); show('settings'); });
 tapBtn('bVib', () => { save.vib = save.vib === false; persist(); show('settings'); if (save.vib) vib(40); });

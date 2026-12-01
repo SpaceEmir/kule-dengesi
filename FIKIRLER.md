@@ -78,7 +78,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 29. [x] **Yeni maskotlar**: Ejderha yavrusu, astronot köpek, uzaylı
 
 ### 📈 Daha çok oyuncu ve para
-30. [ ] **Almanca dil desteği**: Almanya'daki arkadaşların da oynayabilsin
+30. [x] **Almanca dil desteği**: Almanya'daki arkadaşların da oynayabilsin
 31. [ ] **Başlangıç paketi**: Yeni oyunculara ilk hafta tek seferlik indirimli paket
 32. [ ] **Günün indirimi**: Mağazada her gün bir görünüm %50 indirimli
 33. [ ] **Arkadaşını davet et**: Davet eden ve gelen ikisi de 100 jeton kazanır
