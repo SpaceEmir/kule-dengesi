@@ -2177,6 +2177,7 @@ function render(){
     }
     return;
   }
+  if (G.L && G.L.dark && G.state !== 'rocket') drawDarkness();
   if (G.flash > 0){ ctx.fillStyle = `rgba(255,250,220,${G.flash*.45})`; ctx.fillRect(0, 0, W, H); }
   if (slowK > 0){
     const vg = ctx.createRadialGradient(W/2, H/2, H*.25, W/2, H/2, H*.75);
@@ -2969,6 +2970,40 @@ function quakeTick(dt, amp, every, dur){
   if (G.qPhase === 'shake'){ G.wind += Math.sin(G.t*11)*amp*1.6; G.shake = Math.max(G.shake, 3 + amp*6); }
 }
 
+
+
+// ---------- Karanlık seviyeler ----------
+// Ekran kararır: vincin feneri sallanan bloğu ve altını aydınlatır, kulenin tepesi ve bazı bloklar hafifçe parlar.
+let darkCv = null;
+function drawDarkness(){
+  if (!darkCv) darkCv = document.createElement('canvas');
+  const dw = Math.ceil(W*scale), dh = Math.ceil(H*scale);
+  if (darkCv.width !== dw || darkCv.height !== dh){ darkCv.width = dw; darkCv.height = dh; }
+  const d = darkCv.getContext('2d');
+  d.setTransform(scale, 0, 0, scale, 0, 0); d.globalCompositeOperation = 'source-over';
+  d.clearRect(0, 0, W, H); d.fillStyle = 'rgba(2,3,14,.95)'; d.fillRect(0, 0, W, H);
+  d.globalCompositeOperation = 'destination-out';
+  const light = (x, y, r, a = 1) => { const g = d.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(.55, `rgba(0,0,0,${a*.75})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    d.fillStyle = g; d.beginPath(); d.arc(x, y, r, 0, 7); d.fill(); };
+  const c = G.cur, flick = 1 - Math.random()*.06;
+  if (c){   // vinç feneri: bloğun etrafı ve aşağı doğru ışık konisi
+    const bx = c.x, by = sy(c.y + c.h/2);
+    light(bx, by, 90*flick);
+    const g = d.createLinearGradient(0, by, 0, by + 260);
+    g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    d.fillStyle = g; d.beginPath(); d.moveTo(bx - c.w/2, by); d.lineTo(bx + c.w/2, by); d.lineTo(bx + 85, by + 260); d.lineTo(bx - 85, by + 260); d.fill();
+  }
+  const t = topBlock(); light(t.x, sy(t.y + t.h/2), 60, .55);
+  G.blocks.forEach((b, i) => { if (i % 3 === 2) light(b.x, sy(b.y + b.h/2), 36, .5); });
+  d.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(darkCv, 0, 0); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';   // parlayan blokların ışık şeritleri
+  G.blocks.forEach((b, i) => { if (i % 3 !== 2) return; const y = sy(b.y + b.h/2);
+    ctx.fillStyle = `rgba(120,220,255,${.35 + .15*Math.sin(G.t*3 + i)})`; rr(b.x - b.w/2 + 6, y - 2, b.w - 12, 4, 2); ctx.fill(); });
+  if (c){ ctx.fillStyle = 'rgba(255,240,180,.9)'; ctx.beginPath(); ctx.arc(c.x, sy(c.y + c.h) - 10, 3, 0, 7); ctx.fill(); }   // fener
+  ctx.restore();
+}
 
 // ---------- Kara Delik ve Su Gezegeni süsleri ----------
 function drawBlackHole(x, y){
