@@ -64,11 +64,11 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 19. [ ] **Takımlar**: 10 kişilik takım kur, haftalık takım puanı, kazanan takıma ödül
 
 ### 🏅 İlerleme ve koleksiyon
-20. [ ] **Oyuncu seviyesi**: Oynadıkça 1'den 100'e seviye atla, her seviyede küçük bir ödül
-21. [ ] **Koleksiyon albümü**: Her blok, gezegen ve maskot için bir kart, albüm bitince özel ödül
-22. [ ] **Profil sayfası**: Toplam blok, en uzun kombo, en yüksek kule gibi istatistikler
-23. [ ] **Sıralamada rozet**: Adının yanında en sevdiğin başarım rozeti görünür
-24. [ ] **30 günlük seri**: 30 gün üst üste giren oyuncuya özel maskot
+20. [x] **Oyuncu seviyesi**: Oynadıkça 1'den 100'e seviye atla, her seviyede küçük bir ödül
+21. [x] **Koleksiyon albümü**: Her blok, gezegen ve maskot için bir kart, albüm bitince özel ödül
+22. [x] **Profil sayfası**: Toplam blok, en uzun kombo, en yüksek kule gibi istatistikler
+23. [x] **Sıralamada rozet**: Adının yanında en sevdiğin başarım rozeti görünür
+24. [x] **30 günlük seri**: 30 gün üst üste giren oyuncuya özel maskot
 
 ### 🎨 Görünüm ve ses
 25. [ ] **Müzik seçici**: Her gezegenin şarkısını Sonsuz Kule'de de seçebilme
