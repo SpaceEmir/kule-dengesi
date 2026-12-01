@@ -373,6 +373,15 @@ body.bigtext .ui.scroll{zoom:1.08}
   <button id="mkBack" class="btn">Geri</button>
 </div>
 
+<div id="chal" class="ui hidden">
+  <h2>⚔️ Meydan Okuma!</h2>
+  <p id="chText" class="sub"></p>
+  <div id="chGoal" class="score" style="font-size:54px"></div>
+  <div class="tip" style="margin-top:0">Sen de aynı bloklarla oynayacaksın. Bu kuleyi geçebilir misin?</div>
+  <button id="chStart" class="btn big">Başla</button>
+  <button id="chBack" class="btn">Menü</button>
+</div>
+
 <div id="wheel" class="ui hidden">
   <h2>🎡 Şans Çarkı</h2>
   <div class="wheelbox"><div class="wpin"></div><canvas id="wheelCv" width="560" height="560"></canvas><div class="whub">⭐</div></div>
@@ -457,7 +466,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <button id="bCont" class="btn gold">▶ Devam et</button>
   <div id="contNote" class="note">(İleride burada ödüllü reklam olacak)</div>
   <button id="bAgain" class="btn big">Tekrar</button>
-  <div class="row small"><button id="bPhoto" class="btn">📸 Fotoğraf</button><button id="bMenu" class="btn">Menü</button></div>
+  <div class="row small"><button id="bChal" class="btn">⚔️ Meydan oku</button><button id="bPhoto" class="btn">📸 Fotoğraf</button><button id="bMenu" class="btn">Menü</button></div>
 </div>
 
 <script>
@@ -487,6 +496,9 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '⚔️ Meydan oku':'⚔️ Challenge', '⚔️ Meydan Okuma!':'⚔️ Challenge!', 'Sen de aynı bloklarla oynayacaksın. Bu kuleyi geçebilir misin?':'You will play with the same blocks. Can you beat this tower?',
+  "Kule Dengesi'nde %s kat yaptım! Aynı bloklarla beni geçebilir misin?":'I built %s floors in Tower Balance! Can you beat me with the same blocks?', 'Link kopyalandı':'Link copied', 'Arkadaşına gönder':'Send it to a friend',
+  'Bu linki kopyala:':'Copy this link:', 'Bir arkadaşın seni meydan okumaya çağırdı!':'A friend challenged you!', '⚔️ Meydan okumayı kazandın!':'⚔️ You won the challenge!', 'Arkadaşın':'Your friend',
   '23 Nisan':'April 23rd', 'Bayram':'Holiday', 'Yaz':'Summer', 'Cadılar Bayramı':'Halloween', 'Doğum Günü':'Birthday', 'Rengârenk':'Colorful', 'Lokum':'Turkish Delight', 'Dondurma':'Ice Cream',
   'Pasta':'Cake', 'Uçurtmalı Gökyüzü':'Kite Sky', 'Plaj':'Beach', 'Cadılar Gecesi':'Spooky Night', 'Yarasa':'Bat', '🧱 Bloklar':'🧱 Blocks', '🐾 Maskot':'🐾 Mascot', '🎩 Şapka':'🎩 Hat',
   'Yeni maskot!':'New mascot!', 'Yeni şapka!':'New hat!', 'Şapka zaten sende':'You already have this hat', 'Bayram harçlığı':'Holiday pocket money', "Kule Dengesi'nin doğum günü!":"It's Tower Balance's birthday!", 'Hediyen':'Your gift',
@@ -638,6 +650,8 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^(.+) seni meydan okumaya çağırdı!$/, '$1 challenged you!'], [/^⚔️ Hedef: (\d+) kat(.*)$/, '⚔️ Goal: $1 floors$2'], [/^Hedef: (\d+) kat · (\d+) kat daha lazımdı$/, 'Goal: $1 floors · you needed $2 more'],
+  [/^🎉 (.+): (\d+) kat\. Onu geçtin!$/, '🎉 $1: $2 floors. You beat them!'],
   [/^(\d+) etkinlik bloğu yerleştir$/, 'Place $1 event blocks'], [/^(.+) etkinliği ödülü$/, (m, n) => tx(n) + ' event reward'],
   [/^(\S+) (.+) etkinliği! Görevler → \S+ .+$/, (m, i, n) => `${i} ${tx(n)} event! Quests → ${i} ${tx(n)}`], [/^Ödül: (.+) maskotu$/, (m, n) => 'Reward: ' + tx(n) + ' mascot'],
   [/^(\S+) Büyük hediye · ● (\d+)$/, '$1 Big gift · ● $2'], [/^(\S+) Büyük hediye açıldı ✓$/, '$1 Big gift opened ✓'], [/^(\S+) Etkinlik$/, '$1 Event'],
@@ -1141,7 +1155,10 @@ function slideOff(i){
 }
 
 function startGame(){
-  makeGame('play'); spawn(); qProg('games', 1);
+  makeGame('play');
+  G.seed = newCode().slice(0, 6); G.rng = seeded('c' + G.seed);   // meydan okuma için aynı blok sırası
+  G.next = pickType(0);
+  spawn(); qProg('games', 1);
   show(null);
 }
 
@@ -1304,7 +1321,7 @@ function collapse(s){
 function gameOver(msg){
   G.state = 'over';
   const gained = G.coins; save.coins += gained; G.coins = 0; qProg('coins', gained);
-  const record = !G.L && !G.wk && !G.mode && G.score > save.best; if (record) save.best = G.score;
+  const record = !G.L && !G.wk && !G.mode && !G.chal && G.score > save.best; if (record) save.best = G.score;
   let modeRec = false;
   if (G.mode === 'ta' && G.score > save.ta){ save.ta = G.score; modeRec = true; }
   if (G.mode === 'sv' && Math.floor(G.svT) > save.sv){ save.sv = Math.floor(G.svT); modeRec = true; }
@@ -1319,6 +1336,13 @@ function gameOver(msg){
       $('oScore').textContent = G.custom ? '🛠️' : `Seviye ${G.li % 10 + 1}`;
       $('oInfo').innerHTML = `Hedef: ${goalText(G.L)}<br>${progressText()}<br>+${gained} jeton`;
       $('bMenu').textContent = G.custom ? 'Geri' : 'Harita';
+    } else if (G.chal){
+      const won = G.score > G.chal.score;
+      $('oMsg').textContent = won ? '⚔️ Meydan okumayı kazandın!' : msg;
+      $('oScore').textContent = G.score + ' kat';
+      $('oInfo').innerHTML = (won ? `🎉 ${G.chal.name || tx('Arkadaşın')}: ${G.chal.score} kat. Onu geçtin!` : `Hedef: ${G.chal.score} kat · ${G.chal.score - G.score + 1} kat daha lazımdı`) + `<br>+${gained} jeton`;
+      if (won && !G.chalPaid){ G.chalPaid = true; save.coins += 25; persist(); $('oInfo').innerHTML += '<br>⚔️ +25 jeton'; }
+      $('bMenu').textContent = 'Menü';
     } else if (G.mode === 'duo'){
       const loser = G.duoBlame ?? G.turn, win = 1 - loser;
       save.duo = save.duo || {0:0, 1:0}; save.duo[win] = (save.duo[win] || 0) + 1; persist();
@@ -1352,7 +1376,8 @@ function gameOver(msg){
     if (questReady()) $('oInfo').innerHTML += '<br><span class="qhint">📋 Ödülü bekleyen görevin var!</span>';
     if ((record || wkRecord || trRecord) && !save.nick) $('oInfo').innerHTML += '<br><span class="qhint">🏆 Sıralamaya girmek için menüden takma ad seç!</span>';
     if (record) lbRankAfterGame('e'); else if (wkRecord) lbRankAfterGame('w'); else if (trRecord) lbRankAfterGame('t');
-    $('bCont').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');   // haftalıkta ve zamana karşıda devam yok
+    $('bChal').classList.toggle('hidden', !G.seed || !!G.L || !!G.wk || !!G.mode);
+    $('bCont').classList.toggle('hidden', !!G.chal || G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');   // haftalıkta ve zamana karşıda devam yok
     $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');
     show('over');
   }, G.slowT > 0 ? 2300 : 1100);   // ağır çekimde yıkılışı izlemek için biraz bekle
@@ -1404,6 +1429,40 @@ function sharePhoto(){
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     toast('📸 ' + tx('Fotoğraf kaydedildi'), tx('İndirilenler klasörüne bak'));
   }, 'image/png');
+}
+
+
+// ---------- Meydan okuma linki ----------
+// Sonsuz Kule bitince link: ...?c=TOHUM.SKOR.AD  Arkadaşın linki açınca aynı bloklarla oynar ve skoru geçmeye çalışır.
+let chalIn = null;
+function challengeLink(){
+  const name = (save.nick || '').replace(/[^\p{L}\p{N} _]/gu, '').slice(0, 12);
+  return `https://spaceemir.github.io/kule-dengesi/?c=${G.seed}.${G.chal ? Math.max(G.score, G.chal.score) : G.score}.${encodeURIComponent(name)}`;
+}
+function shareChallenge(){
+  if (!G.seed) return;
+  const url = challengeLink(), text = tx('Kule Dengesi\'nde %s kat yaptım! Aynı bloklarla beni geçebilir misin?').replace('%s', G.score);
+  if (navigator.share) navigator.share({text, url}).catch(() => {});
+  else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(() => toast('⚔️ ' + tx('Link kopyalandı'), tx('Arkadaşına gönder')));
+  else prompt(tx('Bu linki kopyala:'), url);
+}
+function readChallenge(){
+  const m = (new URLSearchParams(location.search).get('c') || '').match(/^([A-Z2-9]{6})\.(\d{1,3})\.?(.*)$/);
+  if (!m) return null;
+  history.replaceState(null, '', location.pathname);
+  let name = ''; try { name = decodeURIComponent(m[3]).replace(/[^\p{L}\p{N} _]/gu, '').slice(0, 12); } catch (e){}
+  return {seed:m[1], score:+m[2], name};
+}
+function showChallenge(c){
+  chalIn = c;
+  $('chText').textContent = c.name ? `${c.name} seni meydan okumaya çağırdı!` : 'Bir arkadaşın seni meydan okumaya çağırdı!';
+  $('chGoal').textContent = `${c.score} kat`;
+  show('chal');
+}
+function startChallenge(c){
+  makeGame('play'); G.chal = c; G.seed = c.seed; G.rng = seeded('c' + c.seed); G.noPw = true;
+  G.blocks[0].w = 150;   // herkes aynı temel
+  G.next = pickType(0); spawn(); qProg('games', 1); show(null);
 }
 
 // ---------- Güçlendirmeler ----------
@@ -2444,6 +2503,7 @@ function drawHUD(){
     ctx.fillText(`Haftalık en iyin: ${Math.max(save.wk.best, G.score)} kat`, W/2, top + 84);
     ctx.textAlign = 'left'; ctx.fillText(`🏁 ${G.wk.num}. Hafta`, 16, top + 40); ctx.textAlign = 'center';
   }
+  else if (G.chal){ ctx.font = '800 15px system-ui'; ctx.fillStyle = G.score > G.chal.score ? '#9dff7a' : '#fff'; ctx.fillText(`⚔️ Hedef: ${G.chal.score} kat${G.chal.name ? ' (' + G.chal.name + ')' : ''}`, W/2, top + 86); }
   else if (G.zone < 2){ const Z = ZONES[G.zone + 1]; ctx.fillText(`${Z.icon} ${Z.name}: ${Z.at - G.score} kat`, W/2, top + 84); }
   else ctx.fillText('🚀 Uzaydasın!', W/2, top + 84);
 
@@ -3998,7 +4058,7 @@ applyBigText();
 
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design', 'tour', 'maker']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design', 'tour', 'maker', 'chal']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && (G.wk || G.noPw)));
@@ -4316,7 +4376,7 @@ const tapBtn = (id, fn) => $(id).addEventListener('click', () => { initAudio(); 
 tapBtn('bPlay', startGame);
 tapBtn('bShop', () => show('shop'));
 tapBtn('bBack', () => show('menu'));
-tapBtn('bAgain', () => G.custom ? startCustom(G.custom) : G.L ? startLevel(G.li) : G.wk && G.wk.tour ? (TOUR_TRIES + (save.tr.ad ? 1 : 0) - save.tr.tries > 0 && tourInfo().active ? startTour() : (makeGame('menu'), show('tour'))) : G.wk ? startWeekly() : G.mode === 'pz' ? startPuzzle(G.pzIdx) : G.mode ? startMode(G.mode) : startGame());
+tapBtn('bAgain', () => G.chal ? startChallenge(G.chal) : G.custom ? startCustom(G.custom) : G.L ? startLevel(G.li) : G.wk && G.wk.tour ? (TOUR_TRIES + (save.tr.ad ? 1 : 0) - save.tr.tries > 0 && tourInfo().active ? startTour() : (makeGame('menu'), show('tour'))) : G.wk ? startWeekly() : G.mode === 'pz' ? startPuzzle(G.pzIdx) : G.mode ? startMode(G.mode) : startGame());
 tapBtn('bMenu', () => { if (G.custom){ makeGame('menu'); show('maker'); } else if (G.L) openLevels(planetOf(G.li)); else if (G.wk){ makeGame('menu'); show(G.wk.tour ? 'tour' : 'weekly'); } else if (G.mode === 'pz'){ makeGame('menu'); show('pzlist'); } else if (G.mode){ makeGame('menu'); show('modes'); } else { makeGame('menu'); show('menu'); } });
 tapBtn('bLevels', () => openLevels());
 tapBtn('lvBack', () => show('menu'));
@@ -4372,6 +4432,9 @@ tapBtn('mkMinus', () => { const M = save.mk; M.n = Math.max(3, M.n - (M.n > 20 ?
 tapBtn('mkPlus', () => { const M = save.mk; M.n = Math.min(M.g === 'perfect' ? 30 : 80, M.n + (M.n >= 20 ? 5 : 1)); persist(); renderMaker(); });
 tapBtn('mkTMinus', () => { const M = save.mk; M.t = Math.max(15, M.t - 5); persist(); renderMaker(); });
 tapBtn('mkTPlus', () => { const M = save.mk; M.t = Math.min(180, M.t + 5); persist(); renderMaker(); });
+tapBtn('bChal', shareChallenge);
+tapBtn('chStart', () => startChallenge(chalIn));
+tapBtn('chBack', () => show('menu'));
 tapBtn('bWheel', () => show('wheel'));
 tapBtn('whSpin', spinWheel);
 tapBtn('whBack', () => { if (!whBusy) show('menu'); });
@@ -4407,7 +4470,9 @@ cv.addEventListener('pointerdown', e => {
 
 // ---------- Döngü ----------
 makeGame('menu');
-if (!save.tut) startTutorial();   // ilk açılış: doğrudan eğitimli oyun
+const chalLink = readChallenge();
+if (!save.tut && !chalLink) startTutorial();   // ilk açılış: doğrudan eğitimli oyun
+else if (chalLink){ save.tut = true; showChallenge(chalLink); }
 else show(dailyInfo().canClaim ? 'daily' : 'menu');
 checkSubDaily();
 // Eski kayıtlardaki ilerlemeyi başarımlara aktar

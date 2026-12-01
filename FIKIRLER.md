@@ -58,7 +58,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 15. [x] **Oyunun doğum günü**: Her yıl o gün herkese pasta blokları ve hediye
 
 ### 👥 Arkadaşlarla
-16. [ ] **Meydan okuma linki**: "Bu kuleyi geçebilir misin?" linki, arkadaşın aynı bloklarla oynar
+16. [x] **Meydan okuma linki**: "Bu kuleyi geçebilir misin?" linki, arkadaşın aynı bloklarla oynar
 17. [ ] **Arkadaşa hediye**: Her gün bir arkadaşına 10 jeton gönder
 18. [ ] **Hayalet yarışı**: Arkadaşının en iyi oyunu yanında yarı saydam bir kule olarak yükselir
 19. [ ] **Takımlar**: 10 kişilik takım kur, haftalık takım puanı, kazanan takıma ödül
