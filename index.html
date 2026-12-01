@@ -53,8 +53,8 @@ small{opacity:.75}
 .shopnote{font-size:12px;opacity:.65;max-width:300px}
 .sechead{font-size:14px;font-weight:800;opacity:.8;margin-top:6px}
 #pw{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 12px;pointer-events:none}
-.pwl{display:flex;flex-direction:column-reverse;gap:10px;justify-content:flex-start}
-.pbtn{pointer-events:auto;position:relative;width:64px;height:64px;border-radius:18px;border:0;background:#ffffffe6;box-shadow:0 4px 0 #0005;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0;cursor:pointer}
+.pwl{display:flex;flex-direction:column-reverse;gap:8px;justify-content:flex-start}
+.pbtn{pointer-events:auto;position:relative;width:58px;height:58px;border-radius:18px;border:0;background:#ffffffe6;box-shadow:0 4px 0 #0005;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0;cursor:pointer}
 .pbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
 .pbtn small{font-size:9px;font-weight:800;color:#1b2a4a;margin-top:4px}
 .pbtn .cnt{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#1b2a4a;color:#fff;font-size:12px;font-weight:800;line-height:22px;padding:0 5px;box-sizing:border-box}
@@ -183,10 +183,12 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div class="pwl">
     <button id="pGlue" class="pbtn">🍯<span id="cGlue" class="cnt">0</span><small>Yapıştırıcı</small></button>
     <button id="pAim" class="pbtn">📏<span id="cAim" class="cnt">0</span><small>Yardım Çizgisi</small></button>
+    <button id="pSlowc" class="pbtn">🐢<span id="cSlowc" class="cnt">0</span><small>Yavaş Vinç</small></button>
   </div>
   <div class="pwl">
     <button id="pCalm" class="pbtn">🌬️<span id="cCalm" class="cnt">0</span><small>Rüzgâr Dur</small></button>
     <button id="pUndo" class="pbtn">↩️<span id="cUndo" class="cnt">0</span><small>Geri Al</small></button>
+    <button id="pShield" class="pbtn">🛡️<span id="cShield" class="cnt">0</span><small>Kalkan</small></button>
   </div>
 </div>
 
@@ -485,6 +487,11 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  'ALTIN':'GOLD', 'SÜNGER':'SPONGE', 'BULUT':'CLOUD', 'Altın':'Gold', 'Bulut':'Cloud', 'Sünger':'Sponge', 'YENİ: Altın blok! Mükemmel koy, 25 jeton!':'NEW: Gold block! Place it perfectly for 25 coins!',
+  'YENİ: Bulut blok, birazdan kaybolur!':'NEW: Cloud block, it disappears soon!', 'YENİ: Sünger, üstüne düşeni ortalar!':'NEW: Sponge, it centers the block on top!',
+  '✨ ALTIN +25':'✨ GOLD +25', 'Altın kaçtı! Mükemmel olmalıydı':'Gold missed! It had to be perfect',
+  'Kalkan':'Shield', '🛡️ Kalkan':'🛡️ Shield', 'Bir sonraki kaçırmada can gitmez':'Your next miss costs no heart', 'Yavaş Vinç':'Slow Crane', '🐢 Yavaş Vinç':'🐢 Slow Crane',
+  '5 saniye vinç yavaş sallanır':'The crane swings slowly for 5 seconds', '🛡️ Kalkan hazır!':'🛡️ Shield ready!', '🐢 Vinç yavaşladı: 5 sn':'🐢 Crane slowed: 5 s', '🛡️ Kalkan korudu!':'🛡️ Shield saved you!',
   '🛠️ Seviye Yap':'🛠️ Level Maker', 'Seviye Yap':'Level Maker', 'Hedef':'Goal', 'Gezegen':'Planet', 'Zorluklar':'Hazards', 'Gelecek bloklar':'Blocks that come', '▶ Oyna':'▶ Play',
   '📤 Kodu paylaş':'📤 Share code', '📥 Kod gir':'📥 Enter code', '🎯 Kata çık':'🎯 Reach floor', '⭐ Mükemmel':'⭐ Perfect', '⏱ Süreli':'⏱ Timed', '🛡️ Dayan':'🛡️ Survive',
   '🌬️ Rüzgâr':'🌬️ Wind', '🌪️ Fırtına':'🌪️ Storm', '🌋 Deprem':'🌋 Quake', '🪐 Eğim':'🪐 Tilt', '🌊 Dalga':'🌊 Wave', '🕳️ Kara delik':'🕳️ Black hole', '🔦 Karanlık':'🔦 Dark',
@@ -733,9 +740,12 @@ const POWERS = {
   calm: {name:'🌬️ Rüzgârı Durdur', desc:'5 saniye rüzgâr durur', price:80},
   aim:  {name:'📏 Yardım Çizgisi', desc:'5 saniye bloğun düşeceği yeri gösterir', price:50},
   undo: {name:'↩️ Geri Al', desc:'Son konan bloğu geri alır', price:70},
+  shield:{name:'🛡️ Kalkan', desc:'Bir sonraki kaçırmada can gitmez', price:90},
+  slowc:{name:'🐢 Yavaş Vinç', desc:'5 saniye vinç yavaş sallanır', price:60},
 };
 if (save.pw.aim == null){ save.pw.aim = 1; }
-if (save.pw.undo == null){ save.pw.undo = 1; }   // eski kayıtlara 1 hediye
+if (save.pw.undo == null){ save.pw.undo = 1; }
+if (save.pw.shield == null){ save.pw.shield = 1; save.pw.slowc = 1; }   // eski kayıtlara 1 hediye
 // Bölgeler: kat sayısına göre. Seviyeler gelince bu yükseklikler ayarlanacak.
 const ZONES = [
   {at:0,  name:'Yer',              icon:'🌳', bonus:0},
@@ -883,7 +893,7 @@ const LEVELS = [
   {g:'height',  n:40, hole:1, gust:.6, pool:[...HARD, 'bomb', 'glass'], p3:12},
   {g:'rocket',  n:70, hole:1, wind:.5, pool:[...HARD, 'ice', 'balloon', 'bomb', 'magnet'], p3:16},
 ];
-const WEIGHTS = {normal:40, wide:22, small:16, heavy:12, balloon:9, bomb:8, ice:9, hot:14, mush:12, sticky:8, magnet:8, glass:9, spring:8, ghost:8};
+const WEIGHTS = {goldb:3, cloud:7, sponge:8, normal:40, wide:22, small:16, heavy:12, balloon:9, bomb:8, ice:9, hot:14, mush:12, sticky:8, magnet:8, glass:9, spring:8, ghost:8};
 const planetOf = i => Math.floor(i / 10);
 const planetUnlocked = p => p === 0 || ((save.lv[p*10 - 1] || 0) > 0 && (!PLANETS[p].secret || totalStars() >= HOLE_STARS));
 const levelUnlocked = i => planetUnlocked(planetOf(i)) && (i % 10 === 0 || (save.lv[i - 1] || 0) > 0);
@@ -922,6 +932,9 @@ const TYPES = {
   spring:  {w:90, h:26, m:1,   c:'#06d6a0', label:'YAY'},      // üstüne konan blok yana doğru zıplar
   ghost:   {w:90, h:28, m:1,   c:'#cdb4db', label:''},         // sallanırken neredeyse görünmez
   gift:    {w:84, h:30, m:1,   c:'#d62839', label:''},         // Yılbaşı: konunca +5 jeton
+  goldb:   {w:86, h:28, m:1.2, c:'#ffcc33', label:'ALTIN'},    // çok nadir: mükemmel konursa 25 jeton
+  cloud:   {w:96, h:26, m:.6,  c:'#f4f8ff', label:''},         // konduktan 3 sn sonra kaybolur
+  sponge:  {w:94, h:30, m:.9,  c:'#ffe066', label:'SÜNGER'},   // üstüne düşeni ortaya doğru kaydırır
 };
 // Yeni bir blok türü ilk kez gelince gösterilen ipucu
 const INTRO = {
@@ -930,7 +943,7 @@ const INTRO = {
   bomb:'YENİ: Bomba, süre bitmeden bırak!',
   hot:'YENİ: Sıcak blok, soğuyunca küçülür!', mush:'YENİ: Mantar, üstüne konan zıplar!',
   sticky:'YENİ: Yapışkan, üstüne konan tam ortaya yapışır!', magnet:'YENİ: Mıknatıs, düşen bloğu çeker!',
-  glass:'YENİ: Cam, üstüne ağır blok koyma!', gift:'YENİ: Hediye kutusu, koyunca +5 jeton!', spring:'YENİ: Yay, üstüne konan yana zıplar!', ghost:'YENİ: Hayalet blok, iyi bak!',
+  glass:'YENİ: Cam, üstüne ağır blok koyma!', goldb:'YENİ: Altın blok! Mükemmel koy, 25 jeton!', cloud:'YENİ: Bulut blok, birazdan kaybolur!', sponge:'YENİ: Sünger, üstüne düşeni ortalar!', gift:'YENİ: Hediye kutusu, koyunca +5 jeton!', spring:'YENİ: Yay, üstüne konan yana zıplar!', ghost:'YENİ: Hayalet blok, iyi bak!',
 };
 // ---------- Görünümler (skin) ----------
 // price: jetonla fiyat. premium: gerçek parayla satılacak ürün (şimdilik test modunda ücretsiz açılır).
@@ -971,6 +984,7 @@ const rand = () => (G && G.rng) ? G.rng() : Math.random();   // haftalıkta herk
 function pickType(n){
   if (n < 3) return 'normal';
   if (G && G.L){   // seviyede sadece o seviyenin blokları gelir
+    if (!G.custom && rand() < .025) return 'goldb';   // çok nadir altın blok
     const lp = G.L.pool.map(t => [t, WEIGHTS[t]]);
     let r = rand() * lp.reduce((s, p) => s + p[1], 0);
     for (const [t, wgt] of lp){ if ((r -= wgt) < 0) return t; }
@@ -987,6 +1001,9 @@ function pickType(n){
   if (n >= 14) pool.push(['glass', 7]);
   if (n >= 17) pool.push(['spring', 6]);
   if (n >= 20) pool.push(['ghost', 6]);
+  if (n >= 6)  pool.push(['goldb', 2]);
+  if (n >= 9)  pool.push(['sponge', 6]);
+  if (n >= 12) pool.push(['cloud', 5]);
   if (n >= 3 && evActive() && !(G && G.wk) && !(G && G.mode)) pool.push(['gift', 9]);   // Yılbaşı etkinliği
   if (G && G.wk && G.wk.mod.pool) G.wk.mod.pool(pool, n);
   let r = rand() * pool.reduce((s, p) => s + p[1], 0);
@@ -1037,7 +1054,7 @@ function makeGame(state){
     cur:null, next:pickType(0), t:0, score:0, coins:0, combo:0,
     hearts:3 + save.heart, falling:[], parts:[], texts:[], camY:0,
     state, wind:0, danger:0, unstable:0, spawnT:0, shake:0, continued:false,
-    glue:false, calmT:0, adUsed:{glue:false, calm:false, aim:false, undo:false}, aimT:0, zone:0, banner:null,
+    glue:false, calmT:0, adUsed:{glue:false, calm:false, aim:false, undo:false, shield:false, slowc:false}, aimT:0, zone:0, banner:null,
     // Seviye modu alanları (Sonsuz Kule'de L ve P boş kalır)
     L:null, P:null, li:-1, perf:0, timeLeft:0, blocksLeft:0, startHearts:0,
     gustPhase:'idle', gustT:5, gustDir:1, rk:null, result:null,
@@ -1084,7 +1101,7 @@ function explode(){
   const c = G.cur; G.cur = null;
   burst(c.x, c.y + c.h/2, '#ff9f43', 22); burst(c.x, c.y + c.h/2, '#555a70', 14);
   addText('BOOM!', c.x, c.y + 30, '#ff7043', 30);
-  G.shake = 14; G.hearts--; G.combo = 0;
+  G.shake = 14; loseHeart(); G.combo = 0;
   beep(70, .5, 'sawtooth', .2, -40); vib([80, 40, 80]);
   if (G.hearts <= 0) gameOver('Bomba patladı!'); else G.spawnT = .6;
 }
@@ -1095,7 +1112,7 @@ function slideOff(i){
   G.peak = G.blocks.slice();
   const fallen = G.blocks.splice(i);
   fallen.forEach(b => G.falling.push({...b, vx:(b.vx || 0) + Math.sign(b.vx || 1)*40, vy:0, vr:Math.sign(b.vx || 1)*2.5, r:0}));
-  G.score -= fallen.length; G.hearts--; G.combo = 0; G.shake = 8;
+  G.score -= fallen.length; loseHeart(); G.combo = 0; G.shake = 8;
   addText('Kaydı!', W/2, topY() + 60, '#9fe3ff');
   beep(160, .3, 'sawtooth', .1, -100); vib(80);
   if (G.hearts <= 0) gameOver('Blok kayıp düştü!');
@@ -1146,6 +1163,10 @@ function updateFireworks(dt){
   }
   G.fw = G.fw.filter(f => !f.done);
 }
+function loseHeart(){   // kalkan varsa can gitmez
+  if (G.shield){ G.shield = false; addText('🛡️ Kalkan korudu!', W/2, topY() + 90, '#b8e1ff', 22); beep(900, .2, 'triangle', .1, -300); updatePw(); return; }
+  G.hearts--;
+}
 function addText(txt, x, y, c='#fff', size=22, life=1){ G.texts.push({txt, x, y, c, size, life}); }
 function burst(x, y, c, n=12){
   for (let i = 0; i < n; i++) G.parts.push({x, y, vx:(Math.random()-.5)*260, vy:Math.random()*200 + 40, life:.6 + Math.random()*.4, c});
@@ -1156,13 +1177,14 @@ function land(){
   if (G.glue){ c.x = top.x; G.glue = false; updatePw(); }   // yapıştırıcı: tam ortaya yapışır
   const over = Math.abs(c.x - top.x) < (c.w + top.w)/2 - 6;
   if (top.type === 'glass' && over && c.m >= 2){   // cam kırılır, blok aşağı düşmeye devam eder
-    G.blocks.pop(); G.score = Math.max(0, G.score - 1); G.hearts--; G.combo = 0; G.shake = 10;
+    G.blocks.pop(); G.score = Math.max(0, G.score - 1); loseHeart(); G.combo = 0; G.shake = 10;
     burst(top.x, top.y + top.h/2, '#e6fbff', 22); addText('Cam kırıldı!', W/2, top.y + 60, '#bff3ff');
     beep(1400, .08, 'square', .1, -900); setTimeout(() => beep(900, .12, 'square', .08, -600), 60); vib([30, 20, 30]);
     if (G.hearts <= 0){ G.cur = null; gameOver('Cam kırıldı!'); }
     return;
   }
   if (top.type === 'sticky' && over) c.x = top.x;   // yapışkan: tam ortaya
+  if (top.type === 'sponge' && over && Math.abs(c.x - top.x) >= 5){ c.x = top.x + (c.x - top.x)*.4; top.squash = 1; beep(260, .08, 'sine', .08); }   // sünger ortalar
   const dx = c.x - top.x;
   if (top.type === 'spring' && !c.bounced && Math.abs(dx) < (c.w + top.w)/2 - 6){   // yay: yana doğru zıplatır
     c.bounced = true; c.y = topY() + 1; c.vy = 560; c.vx = (Math.random() < .5 ? -1 : 1) * (35 + Math.random()*30);   // Math.random: haftalık blok sırasını bozmasın
@@ -1200,7 +1222,13 @@ function land(){
     else if (G.P && G.P.slip && !perfect){ nb.vx = Math.sign(dx)*38; wait = .7; }   // Buzul: zemin kaygan
     if (c.type === 'gift'){ gain += 5; evProg('gift', 1); addText('🎁 +5', c.x, c.y + 80, '#ffd54a', 20);
       for (const col of ['#ff4d6d', '#ffd54a', '#5ec8a6', '#7fe0ff']) burst(c.x, c.y + c.h, col, 6); }
-    if (c.type === 'hot') nb.heat = 2.5;   // 2.5 sn sonra soğuyup küçülür
+    if (c.type === 'hot') nb.heat = 2.5;
+    if (c.type === 'cloud') nb.cloud = 3;   // 3 sn sonra kaybolur
+    if (c.type === 'goldb'){
+      if (perfect){ gain += 25; addText('✨ ALTIN +25', c.x, c.y + 80, '#ffd54a', 24); burst(c.x, c.y + c.h, '#ffe680', 22); burst(c.x, c.y + c.h, '#ffffff', 10);
+        [988, 1319, 1568].forEach((f, k) => setTimeout(() => beep(f, .15, 'triangle', .1), k*70)); qProg('perfect', 0); }
+      else addText('Altın kaçtı! Mükemmel olmalıydı', c.x, c.y + 80, '#ffe9a8', 15);
+    }   // 2.5 sn sonra soğuyup küçülür
     const z = G.L ? 0 : zoneOf(G.score);   // bölgeler sadece Sonsuz Kule'de
     if (z > G.zone){   // yeni bölgeye geçildi
       G.zone = z; const Z = ZONES[z]; gain += Z.bonus;
@@ -1231,7 +1259,7 @@ function land(){
   } else {
     const d = Math.sign(dx) || 1;
     G.falling.push({...c, vx:d*80, vr:d*2.5, r:0});
-    G.cur = null; G.hearts--; G.combo = 0; G.shake = 8;
+    G.cur = null; loseHeart(); G.combo = 0; G.shake = 8;
     beep(160, .3, 'sawtooth', .1, -100); vib(80);
     addText('Kaçırdın!', W/2, topY() + 70, '#ff8a8a');
     if (G.hearts <= 0) gameOver('Canın kalmadı!'); else G.spawnT = .5;
@@ -1359,7 +1387,7 @@ function sharePhoto(){
 // ---------- Güçlendirmeler ----------
 function usePower(kind){
   if (G.state !== 'play') return;
-  if ((kind === 'glue' && G.glue) || (kind === 'calm' && G.calmT > 0) || (kind === 'aim' && G.aimT > 0)) return;   // zaten aktif
+  if ((kind === 'glue' && G.glue) || (kind === 'calm' && G.calmT > 0) || (kind === 'aim' && G.aimT > 0) || (kind === 'shield' && G.shield) || (kind === 'slowc' && G.slowcT > 0)) return;   // zaten aktif
   if (kind === 'undo' && !canUndo()){ addText('Geri alınacak blok yok', W/2, topY() + 60, '#ffd0d0', 18); beep(200, .1, 'square', .06); return; }
   if (save.pw[kind] > 0){ save.pw[kind]--; persist(); }
   else if (!G.adUsed[kind]){   // hiç kalmadıysa: oyun başına bir kez reklam izleyerek
@@ -1382,7 +1410,9 @@ function doUndo(){
 }
 function activatePower(kind){
   if (kind === 'undo'){ doUndo(); vib(20); qProg('power', 1); updatePw(); return; }
-  if (kind === 'glue'){ G.glue = true; addText('Yapıştırıcı hazır!', W/2, topY() + 60, '#ffb300', 20); }
+  if (kind === 'shield'){ G.shield = true; addText('🛡️ Kalkan hazır!', W/2, topY() + 60, '#b8e1ff', 20); }
+  else if (kind === 'slowc'){ G.slowcT = 5; addText('🐢 Vinç yavaşladı: 5 sn', W/2, topY() + 60, '#c8f7c5', 20); }
+  else if (kind === 'glue'){ G.glue = true; addText('Yapıştırıcı hazır!', W/2, topY() + 60, '#ffb300', 20); }
   else if (kind === 'aim'){ G.aimT = 5; addText('Yardım çizgisi: 5 sn', W/2, topY() + 60, '#d6f5ff', 20); }
   else { G.calmT = 5; addText('Rüzgâr durdu!', W/2, topY() + 60, '#bfe9ff', 20); }
   beep(700, .1, 'triangle'); setTimeout(() => beep(1050, .15, 'triangle'), 80); vib(20);
@@ -1390,9 +1420,9 @@ function activatePower(kind){
   updatePw();
 }
 function updatePw(){
-  for (const [kind, id] of [['glue', 'Glue'], ['calm', 'Calm'], ['aim', 'Aim'], ['undo', 'Undo']]){
+  for (const [kind, id] of [['glue', 'Glue'], ['calm', 'Calm'], ['aim', 'Aim'], ['undo', 'Undo'], ['shield', 'Shield'], ['slowc', 'Slowc']]){
     const btn = $('p' + id), cnt = $('c' + id), n = save.pw[kind] || 0;
-    const active = kind === 'glue' ? G.glue : kind === 'aim' ? G.aimT > 0 : G.calmT > 0;
+    const active = kind === 'glue' ? G.glue : kind === 'aim' ? G.aimT > 0 : kind === 'shield' ? G.shield : kind === 'slowc' ? G.slowcT > 0 : kind === 'undo' ? false : G.calmT > 0;
     const adOk = n === 0 && !G.adUsed[kind];
     cnt.textContent = n > 0 ? n : adOk ? '▶' : '0';
     btn.classList.toggle('ad', adOk);
@@ -1679,6 +1709,7 @@ function update(dt){
   if (G.lavaPush && G.lavaPush.t > 0){ G.lavaPush.t -= dt; G.wind += G.lavaPush.v * Math.max(0, G.lavaPush.t/.8); }
   if (G.tut) updateTutorial(dt);
   if (G.aimT > 0 && G.state === 'play'){ G.aimT -= dt; if (G.aimT <= 0) updatePw(); }
+  if (G.slowcT > 0 && G.state === 'play'){ G.slowcT -= dt; if (G.slowcT <= 0) updatePw(); }
   if (G.banner && (G.banner.t -= dt) <= 0) G.banner = null;
 
   // Kamera kuleyi (kalkışta roketi) takip eder
@@ -1693,7 +1724,8 @@ function update(dt){
     const c = G.cur;
     if (c){
       if (c.phase === 'swing'){
-        c.x = W/2 + c.amp*Math.sin(G.t*c.spd + c.ph); c.y = topY() + hookOff();
+        c.a = (c.a ?? G.t*c.spd + c.ph) + dt*c.spd*(G.slowcT > 0 ? .4 : 1);
+        c.x = W/2 + c.amp*Math.sin(c.a); c.y = topY() + hookOff();
         if (c.type === 'bomb'){
           c.timer -= dt; const sec = Math.ceil(c.timer);
           if (sec < c.lastSec){ c.lastSec = sec; c.label = String(Math.max(0, sec)); beep(sec <= 1 ? 1200 : 900, .05, 'square', .07); }
@@ -1717,6 +1749,20 @@ function update(dt){
       // ortası alttaki bloğun kenarını geçti: kayıp düşer
       if (Math.abs(b.x - s.x) > s.w/2){ slideOff(i); if (G.state === 'play') G.spawnT = Math.max(G.spawnT, .5); break; }
       if (Math.abs(b.vx) < 3){ b.vx = 0; const st = stability(0); if (st.fail >= 0) collapse(st); }
+    }
+    // Bulut bloklar kaybolur, üstündekiler bir kat iner
+    for (let i = 1; i < G.blocks.length && G.state === 'play'; i++){
+      const b = G.blocks[i]; if (b.cloud == null) continue;
+      b.cloud -= dt;
+      if (b.cloud <= 0){
+        G.blocks.splice(i, 1);
+        for (let j = i; j < G.blocks.length; j++) G.blocks[j].y -= b.h;
+        G.score = Math.max(0, G.score - 1);
+        for (let k = 0; k < 5; k++) burst(b.x + (k - 2)*16, b.y + b.h/2, '#ffffff', 5);
+        beep(700, .2, 'sine', .07, -400);
+        const st = stability(0); if (st.fail >= 0){ collapse(st); break; }
+        i--;
+      }
     }
     // Ateş Taşı: sıcak bloklar soğuyunca küçülür
     for (const b of G.blocks){
@@ -1758,7 +1804,7 @@ function update(dt){
 
 // ---------- Çizim ----------
 // Bir bloğu (0,0) merkezli çizer. Oyunda ve mağaza önizlemesinde aynı fonksiyon kullanılır.
-const CB_LABEL = {mush:'MANTAR', rock:'TAŞ', gift:'HEDİYE', ghost:'HAYALET'};
+const CB_LABEL = {mush:'MANTAR', rock:'TAŞ', gift:'HEDİYE', ghost:'HAYALET', cloud:'BULUT'};
 function paintBlock(c, w, h, type, label, skinId){
   const S = BLOCK_SKINS[skinId] || BLOCK_SKINS.classic;
   const col = type === 'base' ? S.base : (S.colors[type] || TYPES[type].c);
@@ -1867,6 +1913,19 @@ function paintBlock(c, w, h, type, label, skinId){
     c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(-w*.3, h/2 - 3); c.lineTo(-w*.15, -h/2 + 3); c.moveTo(-w*.2, h/2 - 3); c.lineTo(-w*.05, -h/2 + 3); c.stroke();
   }
+  if (type === 'goldb'){   // altın: parlama ve yıldız
+    const g2 = c.createLinearGradient(-w/2, -h/2, w/2, h/2); g2.addColorStop(0, 'rgba(255,255,255,.6)'); g2.addColorStop(.4, 'rgba(255,255,255,0)'); g2.addColorStop(.6, 'rgba(255,255,255,0)'); g2.addColorStop(1, 'rgba(255,255,255,.35)');
+    c.fillStyle = g2; c.fillRect(-w/2, -h/2, w, h);
+    const tw = (performance.now()/300) % 6.28; c.fillStyle = `rgba(255,255,255,${.5 + .5*Math.sin(tw)})`; c.font = '12px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('✦', w/2 - 10, -h/2 + 8);
+  }
+  if (type === 'cloud'){   // bulut: kabarık kenarlar
+    c.fillStyle = 'rgba(255,255,255,.95)';
+    for (let x = -w/2 + 8; x < w/2; x += 16){ c.beginPath(); c.arc(x, -h/2 + 3, 8, 0, 7); c.fill(); c.beginPath(); c.arc(x + 8, h/2 - 2, 7, 0, 7); c.fill(); }
+  }
+  if (type === 'sponge'){   // sünger delikleri
+    c.fillStyle = 'rgba(180,140,20,.45)';
+    for (const [sx2, sy2, r] of [[-w*.32, -4, 3.5], [-w*.12, 6, 2.5], [w*.05, -6, 3], [w*.25, 4, 3.8], [w*.38, -5, 2.2], [-w*.4, 7, 2]]){ c.beginPath(); c.arc(sx2, sy2, r, 0, 7); c.fill(); }
+  }
   if (type === 'gift'){   // hediye kutusu: kurdele ve fiyonk
     c.fillStyle = '#ffd54a'; c.fillRect(-4, -h/2, 8, h); c.fillRect(-w/2, -3, w, 6);
     c.strokeStyle = '#ffd54a'; c.lineWidth = 3;
@@ -1927,6 +1986,7 @@ function drawBalloon(b){
 }
 function drawBlock(b, ox=0, rot=0){
   ctx.save(); ctx.translate(b.x + ox, sy(b.y + b.h/2)); ctx.rotate(rot);
+  if (b.cloud != null) ctx.globalAlpha = Math.max(.15, Math.min(1, b.cloud/1.5));
   if (b.type === 'balloon') drawBalloon(b);
   paintBlock(ctx, b.w, b.h, b.type, b.label, save.blockSkin);
   if (b.flag){   // rekor bayrağı (rüzgârda dalgalanır)
@@ -2257,7 +2317,7 @@ function drawHUD(){
   ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '800 54px system-ui';
   ctx.fillText(G.score, W/2, top + 62);
   ctx.font = '700 20px system-ui';
-  ctx.textAlign = 'left'; ctx.fillStyle = '#ff6b81'; ctx.fillText('♥'.repeat(Math.max(0, G.hearts)), 16, top + 18);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ff6b81'; ctx.fillText('♥'.repeat(Math.max(0, G.hearts)) + (G.shield ? ' 🛡️' : ''), 16, top + 18);
   ctx.textAlign = 'right'; ctx.fillStyle = '#ffd54a'; ctx.fillText('● ' + (save.coins + G.coins), W - 16, top + 18);
   if (G.combo >= 2 && G.state === 'play'){   // kombo sayacı
     ctx.textAlign = 'left'; ctx.font = `900 ${G.combo >= 5 ? 22 : 17}px system-ui`;
@@ -3244,8 +3304,8 @@ function pzWin(){
 // Hedef, gezegen, zorluklar ve bloklar seçilir. Seviye "KL1:..." koduyla arkadaşa gönderilebilir.
 const MK_GOALS = [['height', '🎯 Kata çık'], ['perfect', '⭐ Mükemmel'], ['time', '⏱ Süreli'], ['survive', '🛡️ Dayan']];
 const MK_HAZ = [['wind', '🌬️ Rüzgâr', .5], ['gust', '🌪️ Fırtına', .7], ['quake', '🌋 Deprem', .7], ['tilt', '🪐 Eğim', .5], ['wave', '🌊 Dalga', .5], ['hole', '🕳️ Kara delik', .7], ['dark', '🔦 Karanlık', true]];
-const MK_TYPES = ['normal', 'wide', 'small', 'heavy', 'ice', 'balloon', 'bomb', 'sticky', 'magnet', 'glass', 'spring', 'ghost', 'mush', 'hot'];
-const MK_NAMES = {normal:'Normal', wide:'Geniş', small:'Küçük', heavy:'Ağır', ice:'Kaygan', balloon:'Balon', bomb:'Bomba', sticky:'Yapışkan', magnet:'Mıknatıs', glass:'Cam', spring:'Yay', ghost:'Hayalet', mush:'Mantar', hot:'Sıcak'};
+const MK_TYPES = ['normal', 'wide', 'small', 'heavy', 'ice', 'balloon', 'bomb', 'sticky', 'magnet', 'glass', 'spring', 'ghost', 'mush', 'hot', 'goldb', 'cloud', 'sponge'];
+const MK_NAMES = {normal:'Normal', wide:'Geniş', small:'Küçük', heavy:'Ağır', ice:'Kaygan', balloon:'Balon', bomb:'Bomba', sticky:'Yapışkan', magnet:'Mıknatıs', glass:'Cam', spring:'Yay', ghost:'Hayalet', mush:'Mantar', hot:'Sıcak', goldb:'Altın', cloud:'Bulut', sponge:'Sünger'};
 const mkDefault = () => ({g:'height', n:15, t:60, p:0, pool:['normal', 'wide', 'small'], wind:.5});
 function mkClean(L){   // koddan gelen seviyeyi güvenli hâle getir
   const o = {g:MK_GOALS.some(g => g[0] === L.g) ? L.g : 'height', n:Math.max(3, Math.min(80, L.n | 0 || 10)), t:Math.max(15, Math.min(180, L.t | 0 || 60))};
@@ -4155,7 +4215,7 @@ tapBtn('ssBuy', () => buy('pass'));
 tapBtn('modeWeekly', () => show('weekly'));
 tapBtn('modeBack', () => show('menu'));
 tapBtn('setBack', () => show('menu'));
-for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim'], ['pUndo', 'undo']])
+for (const [id, kind] of [['pGlue', 'glue'], ['pCalm', 'calm'], ['pAim', 'aim'], ['pUndo', 'undo'], ['pShield', 'shield'], ['pSlowc', 'slowc']])
   $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); usePower(kind); });
 document.querySelectorAll('.tab[data-tab]').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); shopTab = t.dataset.tab; renderShop(); }));
 tapBtn('bDailyBack', () => show('menu'));

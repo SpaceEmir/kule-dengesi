@@ -44,11 +44,11 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 5. [x] **Kendi seviyeni yap**: Hedefi, rüzgârı ve blokları seç, kod olarak arkadaşına gönder
 
 ### 🧱 Yeni bloklar ve güçlendirmeler
-6. [ ] **Altın blok**: Çok nadir gelir, mükemmel konursa 25 jeton verir
-7. [ ] **Bulut blok**: Birkaç saniye sonra kaybolur, üstündeki bloklar bir kat aşağı iner
-8. [ ] **Sünger blok**: Konunca biraz ezilir, üstüne düşen bloğu ortaya doğru kaydırır
-9. [ ] **Kalkan güçlendirmesi**: Bir sonraki kaçırmada can gitmez
-10. [ ] **Yavaş vinç güçlendirmesi**: 5 saniye boyunca vinç yavaş sallanır
+6. [x] **Altın blok**: Çok nadir gelir, mükemmel konursa 25 jeton verir
+7. [x] **Bulut blok**: Birkaç saniye sonra kaybolur, üstündeki bloklar bir kat aşağı iner
+8. [x] **Sünger blok**: Konunca biraz ezilir, üstüne düşen bloğu ortaya doğru kaydırır
+9. [x] **Kalkan güçlendirmesi**: Bir sonraki kaçırmada can gitmez
+10. [x] **Yavaş vinç güçlendirmesi**: 5 saniye boyunca vinç yavaş sallanır
 
 ### 🎉 Etkinlikler (yılın belli günlerinde)
 11. [ ] **23 Nisan Çocuk Bayramı**: Rengârenk bloklar, çocuklara özel görevler ve ödüller
