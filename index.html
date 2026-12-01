@@ -459,6 +459,9 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  'Su Gezegeni':'Water Planet', 'Kara Delik':'Black Hole', 'Her yer su! Bloklar yavaş batar, dalgalar kuleyi sallar.':'Water everywhere! Blocks sink slowly and waves rock the tower.',
+  'Gizli gezegen! Kara delik gökyüzünde gezer ve kuleyi kendine çeker.':'Secret planet! A black hole drifts across the sky and pulls the tower.',
+  '🌊 Dalgalar':'🌊 Waves', '🕳️ Kara delik çekimi':'🕳️ Black hole pull', '👹 Dev dalga':'👹 Giant wave', '👹 Dev çekim':'👹 Giant pull', '🔦 Karanlık':'🔦 Dark',
   'Sıralama':'Leaderboard', 'Sezon':'Season', 'Ayarlar':'Settings', 'Haftalık':'Weekly', 'Mağaza':'Shop', 'Görevler':'Quests', 'Ödül':'Reward',
   'En iyin:':'Best:', 'kat · 🎟️ Hak:':'floors · 🎟️ Tries:',
   '👥 Arkadaşlar':'👥 Friends', 'Senin arkadaş kodun':'Your friend code', 'Kopyala':'Copy', 'Arkadaş ekle':'Add friend', 'Arkadaş kodu 6 harf ve rakamdır':'Friend codes have 6 letters and digits',
@@ -589,6 +592,9 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^🔒 Gizli gezegen! (.+)'\S+ roket seviyesini tamamla ve (\d+) yıldız topla \(şu an (\d+)\)$/, (m, p, n, c) => `🔒 Secret planet! Finish ${tx(p)}'s rocket level and collect ${n} stars (now ${c})`],
+  [/^🕳️ Gizli gezegen için (\d+) yıldız topla \(şu an (\d+)\)$/, '🕳️ Collect $1 stars for the secret planet (now $2)'],
+  [/^🕳️ Çekim (.)$/, '🕳️ Pull $1'], [/^🌊 Dalga (.)$/, '🌊 Wave $1'],
   [/^En iyi: ⏳ Cumartesi başlıyor$/, 'Best: ⏳ Starts on Saturday'], [/^En iyi: 🟢 Şimdi açık · en iyin (\d+) kat$/, '🟢 Open now · best $1 floors'],
   [/^En iyi: 🔵 (\d+) · 🔴 (\d+) galibiyet$/, 'Wins: 🔵 $1 · 🔴 $2'],
   [/^🟢 Turnuva sürüyor · bitmesine (\d+) gün (\d+) saat$/, '🟢 Tournament on · ends in $1 d $2 h'], [/^⏳ Başlamasına (\d+) gün (\d+) saat \(cumartesi\)$/, '⏳ Starts in $1 d $2 h (Saturday)'],
@@ -730,7 +736,14 @@ const PLANETS = [
   {name:'Kristal Çekirdek', to:'e', of:'in', icon:'💎', space:60, color:'#9b7bff', desc:'Son gezegen: her şey bir arada. Büyük final!',
    sky:{top:[30,10,60], bot:[120,80,200], top2:[4,0,12], bot2:[40,10,70], stars:.8, cloud:.1, crystals:true},
    ground:['#3b2a6a', '#b59bff'], gustTxt:'KRİSTAL FIRTINASI', streak:'200,180,255', music:2},
+  {name:'Su Gezegeni', to:'ne', of:'nin', icon:'🌊', space:55, color:'#3fa7d6', desc:'Her yer su! Bloklar yavaş batar, dalgalar kuleyi sallar.',
+   sky:{top:[10,60,110], bot:[40,150,190], top2:[2,10,30], bot2:[10,40,80], stars:0, cloud:0, sea:true},
+   ground:['#b8975e', '#e0c48a'], water:true, music:1},
+  {name:'Kara Delik', to:'e', of:'in', icon:'🕳️', space:70, color:'#6b4cff', desc:'Gizli gezegen! Kara delik gökyüzünde gezer ve kuleyi kendine çeker.',
+   sky:{top:[10,6,26], bot:[44,22,80], top2:[0,0,6], bot2:[16,6,34], stars:1, cloud:0},
+   ground:['#1a1430', '#6b4cff'], hole:true, secret:true, music:2},
 ];
+const HOLE_STARS = 200;   // Kara Delik için gereken yıldız
 // g: hedef türü · n: kat/mükemmel sayısı · m: blok sınırı · t: saniye
 // wind: rüzgâr gücü · gust: kum fırtınası gücü · pool: gelebilecek bloklar · p3: 3. yıldız için mükemmel sayısı
 const BASIC = ['normal', 'wide'], MID = ['normal', 'wide', 'small'], HARD = ['normal', 'wide', 'small', 'heavy'];
@@ -812,10 +825,32 @@ const LEVELS = [
   {g:'perfect', n:12, wind:.5, pool:[...MID, 'ice', 'hot', 'mush'], p3:14},
   {g:'height',  n:40, wind:.8, gust:.7, tilt:.5, pool:[...HARD, 'ice', 'hot', 'mush', 'bomb'], p3:12},
   {g:'rocket',  n:60, wind:.9, gust:.8, tilt:.6, pool:[...HARD, 'ice', 'hot', 'mush', 'balloon', 'bomb'], p3:15},
+  // 🌊 Su Gezegeni (wave: dalga gücü)
+  {g:'height',  n:10, wave:.3, pool:BASIC, p3:4},
+  {g:'perfect', n:6,  wave:.3, pool:MID, p3:8},
+  {g:'height',  n:15, wave:.5, pool:[...MID, 'balloon'], p3:6},
+  {g:'time',    n:16, t:70, wave:.5, pool:HARD, p3:7},
+  {g:'survive', t:40, wave:1.1, boss:'wave', pool:HARD, p3:6},   // 👹 dev dalga
+  {g:'limit',   n:18, m:21, wave:.6, pool:[...HARD, 'sticky'], p3:8},
+  {g:'height',  n:25, wave:.7, wind:.3, pool:[...HARD, 'ice', 'balloon'], p3:9},
+  {g:'perfect', n:10, wave:.6, dark:true, pool:[...MID, 'mush'], p3:13},   // derin deniz: karanlık
+  {g:'height',  n:32, wave:.8, pool:[...HARD, 'glass', 'magnet'], p3:11},
+  {g:'rocket',  n:55, wave:.8, wind:.4, pool:[...HARD, 'ice', 'balloon', 'bomb'], p3:15},
+  // 🕳️ Kara Delik (hole: çekim gücü)
+  {g:'height',  n:12, hole:.5, pool:BASIC, p3:5},
+  {g:'perfect', n:8,  hole:.5, pool:MID, p3:10},
+  {g:'height',  n:18, hole:.7, wind:.3, dark:true, pool:HARD, p3:7},
+  {g:'time',    n:20, t:75, hole:.7, pool:[...HARD, 'magnet'], p3:8},
+  {g:'survive', t:45, hole:1.3, boss:'hole', pool:HARD, p3:7},   // 👹 dev çekim
+  {g:'limit',   n:22, m:25, hole:.8, pool:HARD, p3:9},
+  {g:'height',  n:30, hole:.9, wind:.4, pool:[...HARD, 'ice', 'balloon'], p3:10},
+  {g:'perfect', n:12, hole:.8, dark:true, pool:[...MID, 'sticky', 'magnet'], p3:14},
+  {g:'height',  n:40, hole:1, gust:.6, pool:[...HARD, 'bomb', 'glass'], p3:12},
+  {g:'rocket',  n:70, hole:1, wind:.5, pool:[...HARD, 'ice', 'balloon', 'bomb', 'magnet'], p3:16},
 ];
 const WEIGHTS = {normal:40, wide:22, small:16, heavy:12, balloon:9, bomb:8, ice:9, hot:14, mush:12, sticky:8, magnet:8, glass:9, spring:8, ghost:8};
 const planetOf = i => Math.floor(i / 10);
-const planetUnlocked = p => p === 0 || (save.lv[p*10 - 1] || 0) > 0;
+const planetUnlocked = p => p === 0 || ((save.lv[p*10 - 1] || 0) > 0 && (!PLANETS[p].secret || totalStars() >= HOLE_STARS));
 const levelUnlocked = i => planetUnlocked(planetOf(i)) && (i % 10 === 0 || (save.lv[i - 1] || 0) > 0);
 const totalStars = () => Object.values(save.lv).reduce((s, v) => s + v, 0);
 function goalText(L){
@@ -1408,7 +1443,9 @@ function showWin(){
   $('wInfo').innerHTML = `+${r.earned} jeton` + (r.old && r.stars > r.old ? '<br>Yeni yıldız rekoru!' : '')
     + (rocket && !nextP ? '<br>Yeni gezegenler yakında geliyor!' : '');
   const nb = $('wNext');
-  if (rocket){ nb.textContent = nextP ? `${nextP.icon} ${nextP.name}'${nextP.to} git` : ''; nb.classList.toggle('hidden', !nextP); }
+  const nextOpen = nextP && planetUnlocked(p + 1);
+  if (rocket){ nb.textContent = nextOpen ? `${nextP.icon} ${nextP.name}'${nextP.to} git` : ''; nb.classList.toggle('hidden', !nextOpen); }
+  if (rocket && nextP && !nextOpen) $('wInfo').innerHTML += `<br>🕳️ Gizli gezegen için ${HOLE_STARS} yıldız topla (şu an ${totalStars()})`;
   else { nb.textContent = 'Sonraki seviye'; nb.classList.toggle('hidden', G.li + 1 >= LEVELS.length); }
   const spans = $('wStars').children;
   for (const s of spans) s.className = '';
@@ -1435,7 +1472,8 @@ function renderLevels(){
   const path = $('lvPath'); path.innerHTML = '';
   if (!open){
     const m = document.createElement('div'); m.className = 'lockmsg';
-    m.textContent = `🔒 Bu gezegene gitmek için ${PLANETS[p - 1].name}'${PLANETS[p - 1].of} roket seviyesini tamamla!`;
+    m.textContent = P.secret ? `🔒 Gizli gezegen! ${PLANETS[p - 1].name}'${PLANETS[p - 1].of} roket seviyesini tamamla ve ${HOLE_STARS} yıldız topla (şu an ${totalStars()})`
+      : `🔒 Bu gezegene gitmek için ${PLANETS[p - 1].name}'${PLANETS[p - 1].of} roket seviyesini tamamla!`;
     path.appendChild(m);
   }
   let cur = null;
@@ -1465,6 +1503,11 @@ function showIntro(i){
   if (L.boss === 'wind') notes.push('👹 Dev rüzgâr');
   if (L.boss === 'quake') notes.push('👹 Deprem');
   if (P.lava) notes.push('🌋 Lav topları');
+  if (L.wave && L.boss !== 'wave') notes.push('🌊 Dalgalar');
+  if (L.hole && L.boss !== 'hole') notes.push('🕳️ Kara delik çekimi');
+  if (L.boss === 'wave') notes.push('👹 Dev dalga');
+  if (L.boss === 'hole') notes.push('👹 Dev çekim');
+  if (L.dark) notes.push('🔦 Karanlık');
   $('iCrit').innerHTML = `<div><span class="s">★</span>Hedefi tamamla</div>
     <div><span class="s">★★</span>Hiç can kaybetme</div>
     <div><span class="s">★★★</span>Can kaybetmeden ${L.p3} mükemmel</div>`
@@ -1563,6 +1606,11 @@ function update(dt){
     G.wind += G.tilt * G.L.tilt;
   }
   if (G.L && G.L.quake && G.state === 'play' && G.score >= 2) quakeTick(dt, G.L.quake, 6, 3);   // patron depremi
+  if (G.L && G.L.wave && G.state === 'play' && G.score >= 2) G.wind += Math.sin(G.t*.9)*G.L.wave + Math.sin(G.t*2.3)*G.L.wave*.25;   // dalgalar
+  if (G.L && G.L.hole){   // kara delik gökyüzünde gezer, kuleyi kendine çeker
+    G.holeX = W/2 + Math.sin(G.t*.22 + 1)*W*.36;
+    if (G.state === 'play' && G.score >= 2) G.wind += (G.holeX - W/2)/(W*.36) * G.L.hole * 1.1;
+  } else G.holeX = null;
   if (G.calmT > 0){ G.calmT -= dt; G.wind = 0; if (G.calmT <= 0) updatePw(); }
   if (G.P && G.P.lava && G.state === 'play' && G.score >= 3) lavaTick(dt);
   if (G.lavaPush && G.lavaPush.t > 0){ G.lavaPush.t -= dt; G.wind += G.lavaPush.v * Math.max(0, G.lavaPush.t/.8); }
@@ -1590,7 +1638,10 @@ function update(dt){
         }
       }
       else {
-        c.vy -= 2000*dt*(G.P && G.P.lowG ? .45 : 1); c.y += c.vy*dt; c.x += (c.vx || 0)*dt;
+        c.vy -= 2000*dt*(G.P && G.P.lowG ? .45 : G.P && G.P.water ? .3 : 1);
+        if (G.P && G.P.water) c.vy = Math.max(c.vy, -280);   // suda yavaş batar
+        c.y += c.vy*dt; c.x += (c.vx || 0)*dt;
+        if (G.holeX != null) c.x += (G.holeX - c.x)*Math.min(1, dt*.35*(G.L.hole || 0));   // kara delik düşen bloğu çeker
         const tb = topBlock(); if (tb.type === 'magnet') c.x += (tb.x - c.x)*Math.min(1, dt*4);   // mıknatıs çeker
         if (c.y <= topY() && c.vy < 0) land();
       }
@@ -1960,6 +2011,8 @@ function render(){
   const cam = G.camY, f = Math.min(1, Math.max(0, cam)/(G.spaceY - 200));
   // Gökyüzü: yükseldikçe kararır (seviyelerde gezegenin kendi gökyüzü)
   paintSky(ctx, W, H, f, skyObj());
+  if (G.holeX != null) drawBlackHole(G.holeX, H*.2);
+  if (G.P && G.P.water) drawFish();
   ctx.save();
   if (G.shake > 0) ctx.translate((Math.random() - .5)*G.shake, (Math.random() - .5)*G.shake);
   const slowK = G.slowT > 0 ? Math.sin(Math.min(1, G.slowT/SLOW_DUR)*Math.PI) : 0;   // 0 → 1 → 0
@@ -2204,6 +2257,13 @@ function drawHUD(){
     ctx.font = '900 22px system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(50,20,10,.75)';
     ctx.strokeText(qt, W/2, H*.34); ctx.fillStyle = warn ? '#ffe066' : '#ff8a5b'; ctx.fillText(qt, W/2, H*.34);
     ctx.globalAlpha = 1;
+  }
+  // Su ve Kara Delik göstergeleri
+  if (G.L && G.state === 'play' && G.score >= 2 && (G.L.wave || G.L.hole)){
+    const v = G.L.hole ? (G.holeX - W/2) : Math.sin(G.t*.9);
+    ctx.font = '800 14px system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(10,20,40,.6)';
+    const txt = G.L.hole ? `🕳️ Çekim ${v > 0 ? '→' : '←'}` : `🌊 Dalga ${v > 0 ? '→' : '←'}`;
+    ctx.strokeText(txt, W/2, H*.26); ctx.fillStyle = '#fff'; ctx.fillText(txt, W/2, H*.26);
   }
   // Halka Dünya: yerçekimi yönü
   if (G.L && G.L.tilt && G.score >= 3 && G.state === 'play'){
@@ -2907,6 +2967,35 @@ function quakeTick(dt, amp, every, dur){
     else { G.qPhase = 'warn'; G.qT = 1.4; beep(300, .12, 'square', .08); setTimeout(() => beep(300, .12, 'square', .08), 220); }
   }
   if (G.qPhase === 'shake'){ G.wind += Math.sin(G.t*11)*amp*1.6; G.shake = Math.max(G.shake, 3 + amp*6); }
+}
+
+
+// ---------- Kara Delik ve Su Gezegeni süsleri ----------
+function drawBlackHole(x, y){
+  const t = performance.now()/1000;
+  ctx.save(); ctx.translate(x, y);
+  const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 70);
+  g.addColorStop(0, 'rgba(160,110,255,.0)'); g.addColorStop(.35, 'rgba(160,110,255,.35)'); g.addColorStop(1, 'rgba(160,110,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 70, 0, 7); ctx.fill();
+  for (let i = 0; i < 3; i++){   // dönen ışık halkası
+    ctx.save(); ctx.rotate(t*(.8 + i*.3) + i*2); ctx.strokeStyle = `rgba(${200 - i*30},${150 + i*30},255,${.55 - i*.12})`; ctx.lineWidth = 3 - i*.6;
+    ctx.beginPath(); ctx.ellipse(0, 0, 38 + i*9, 12 + i*4, 0, 0, Math.PI*1.4); ctx.stroke(); ctx.restore();
+  }
+  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,220,160,.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 19, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+function drawFish(){
+  const t = performance.now()/1000;
+  for (let i = 0; i < 5; i++){
+    const dir = i % 2 ? 1 : -1, sp = 18 + i*6, x = ((t*sp*dir + i*97) % (W + 60) + W + 60) % (W + 60) - 30, y = H*(.2 + i*.13) + Math.sin(t + i)*8;
+    ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1); ctx.globalAlpha = .55;
+    ctx.fillStyle = ['#ffb347', '#7fe0ff', '#ff6b9a', '#ffd54a', '#9dff7a'][i];
+    ctx.beginPath(); ctx.ellipse(0, 0, 9, 5, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-15, -5); ctx.lineTo(-15, 5); ctx.fill();
+    ctx.fillStyle = '#123'; ctx.beginPath(); ctx.arc(4, -1, 1.2, 0, 7); ctx.fill();
+    ctx.restore();
+  }
 }
 
 // ---------- Ateş Taşı: lav fışkırması ----------
