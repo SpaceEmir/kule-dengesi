@@ -40,7 +40,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 1. [x] **Gizli gezegen: Kara Delik**: Bütün gezegenler 3 yıldızla bitince açılır, yerçekimi kuleyi ortaya doğru çeker
 2. [x] **Su Gezegeni**: Bloklar suyun içinde yavaş batar, dalgalar kuleyi yavaşça sallar
 3. [x] **Karanlık seviyeler**: Ekran kararır, sadece vincin feneri ve parlayan bloklar görünür
-4. [ ] **Yıldız sandıkları**: Her gezegende 10, 20 ve 30 yıldıza ulaşınca hediye sandığı açılır
+4. [x] **Yıldız sandıkları**: Her gezegende 10, 20 ve 30 yıldıza ulaşınca hediye sandığı açılır
 5. [ ] **Kendi seviyeni yap**: Hedefi, rüzgârı ve blokları seç, kod olarak arkadaşına gönder
 
 ### 🧱 Yeni bloklar ve güçlendirmeler

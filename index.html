@@ -138,6 +138,9 @@ small{opacity:.75}
 .sw.on{border-color:#fff;transform:scale(1.12)}
 body.bigtext .ui{zoom:1.12}
 body.bigtext .ui.scroll{zoom:1.08}
+.schest{font:inherit;font-weight:800;font-size:13px;border:0;border-radius:12px;padding:7px 10px;background:#ffffff1f;color:#fff;cursor:pointer}
+.schest.can{background:#f6c453;color:#1b2a4a;animation:pulse .8s infinite alternate}
+.schest.got{opacity:.45}
 .qtab{position:relative}.qtab.dot::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ff4d6d}
 .quest b{display:block;font-size:15px;margin:2px 0 6px}
 .quest.got{opacity:.5}
@@ -187,7 +190,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <p class="sub">Dokun, bırak, dengede tut!</p>
   <div id="evNote" class="evnote"></div>
   <div class="stats">⭐ <b id="mStars">0</b> · En iyi: <b id="mBest">0</b> kat · Jeton: <b id="mCoins">0</b></div>
-  <button id="bLevels" class="btn big">🚀 Seviyeler</button>
+  <div class="btnwrap"><button id="bLevels" class="btn big">🚀 Seviyeler</button><span id="lvBadge" class="badge hidden">!</span></div>
   <div class="row">
     <button id="bPlay" class="btn">♾️ Sonsuz Kule</button>
     <button id="bModes" class="btn">🎮 Modlar</button>
@@ -400,6 +403,7 @@ body.bigtext .ui.scroll{zoom:1.08}
     <button id="pNext" class="btn small">▶</button>
   </div>
   <div id="pStars" class="stats"></div>
+  <div id="pChests" class="row small" style="gap:8px"></div>
   <div id="lvPath" class="path"></div>
   <button id="lvBack" class="btn">Menü</button>
 </div>
@@ -459,6 +463,7 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  'Yıldız sandığı':'Star chest',
   'Su Gezegeni':'Water Planet', 'Kara Delik':'Black Hole', 'Her yer su! Bloklar yavaş batar, dalgalar kuleyi sallar.':'Water everywhere! Blocks sink slowly and waves rock the tower.',
   'Gizli gezegen! Kara delik gökyüzünde gezer ve kuleyi kendine çeker.':'Secret planet! A black hole drifts across the sky and pulls the tower.',
   '🌊 Dalgalar':'🌊 Waves', '🕳️ Kara delik çekimi':'🕳️ Black hole pull', '👹 Dev dalga':'👹 Giant wave', '👹 Dev çekim':'👹 Giant pull', '🔦 Karanlık':'🔦 Dark',
@@ -1455,6 +1460,32 @@ function showWin(){
     if (k < r.stars){ beep(660 + k*220, .18, 'triangle', .12); vib(20); }
   }, 300 + k*350));
 }
+
+// ---------- Yıldız sandıkları ----------
+// Her gezegende 10, 20 ve 30 yıldıza ulaşınca birer sandık açılır.
+const STAR_CHESTS = [{n:10, coins:50}, {n:20, coins:120, pw:'glue'}, {n:30, coins:250, pw:'undo'}];
+const planetStars = p => { let st = 0; for (let i = p*10; i < p*10 + 10; i++) st += save.lv[i] || 0; return st; };
+const chestGot = (p, k) => ((save.sc || {})[p] || []).includes(k);
+const starChestReady = () => PLANETS.some((P, p) => STAR_CHESTS.some((c, k) => planetStars(p) >= c.n && !chestGot(p, k)));
+function renderStarChests(p, st){
+  const box = $('pChests'); box.innerHTML = '';
+  STAR_CHESTS.forEach((c, k) => {
+    const got = chestGot(p, k), can = st >= c.n && !got, b = document.createElement('button');
+    b.className = 'schest' + (can ? ' can' : got ? ' got' : '');
+    b.textContent = got ? `✓ ${c.n}⭐` : `🎁 ${c.n}⭐`;
+    b.onclick = () => { initAudio(); if (can) openStarChest(p, k); else beep(200, .06, 'square', .05); };
+    box.appendChild(b);
+  });
+}
+function openStarChest(p, k){
+  const c = STAR_CHESTS[k]; save.sc = save.sc || {}; (save.sc[p] = save.sc[p] || []).push(k);
+  save.coins += c.coins; if (c.pw) save.pw[c.pw] = (save.pw[c.pw] || 0) + 1;
+  persist();
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .18, 'triangle', .12), i*100)); vib([30, 30, 60]);
+  toast(`🎁 ${tx('Yıldız sandığı')} · ${c.n}⭐`, `+${c.coins} ${tx('jeton')}` + (c.pw ? ' + ' + tx(POWERS[c.pw].name) : ''));
+  renderLevels();
+}
+
 let viewPlanet = 0, introLi = 0;
 function openLevels(p){
   makeGame('menu');
@@ -1469,6 +1500,7 @@ function renderLevels(){
   $('pPrev').disabled = p === 0; $('pNext').disabled = p === PLANETS.length - 1;
   let st = 0; for (let i = p*10; i < p*10 + 10; i++) st += save.lv[i] || 0;
   $('pStars').textContent = `⭐ ${st}/30 · Uzay ${P.space}. katta`;
+  renderStarChests(p, st);
   const path = $('lvPath'); path.innerHTML = '';
   if (!open){
     const m = document.createElement('div'); m.className = 'lockmsg';
@@ -3662,6 +3694,7 @@ function show(id){
     $('questBadge').classList.toggle('hidden', !questReady());
     $('seasonBadge').classList.toggle('hidden', !ssReady());
     $('wheelBadge').classList.toggle('hidden', !wheelReady());
+    $('lvBadge').classList.toggle('hidden', !starChestReady());
     $('evNote').textContent = evActive() ? '🎄 Yılbaşı etkinliği! Görevler → 🎄 Yılbaşı' : '';
   }
   if (id === 'quests') renderQuests();
