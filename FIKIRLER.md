@@ -71,11 +71,11 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 24. [x] **30 günlük seri**: 30 gün üst üste giren oyuncuya özel maskot
 
 ### 🎨 Görünüm ve ses
-25. [ ] **Müzik seçici**: Her gezegenin şarkısını Sonsuz Kule'de de seçebilme
-26. [ ] **Gerçek saate göre gökyüzü**: Sonsuz Kule'de akşam gün batımı, gece yıldızlar
-27. [ ] **Tekrar izle**: Kule yıkılınca son 5 saniyeyi tekrar izleme
-28. [ ] **Maskot konuşuyor**: Mükemmelde "Harika!", tehlikede "Dikkat!" balonları
-29. [ ] **Yeni maskotlar**: Ejderha yavrusu, astronot köpek, uzaylı
+25. [x] **Müzik seçici**: Her gezegenin şarkısını Sonsuz Kule'de de seçebilme
+26. [x] **Gerçek saate göre gökyüzü**: Sonsuz Kule'de akşam gün batımı, gece yıldızlar
+27. [x] **Tekrar izle**: Kule yıkılınca son 5 saniyeyi tekrar izleme
+28. [x] **Maskot konuşuyor**: Mükemmelde "Harika!", tehlikede "Dikkat!" balonları
+29. [x] **Yeni maskotlar**: Ejderha yavrusu, astronot köpek, uzaylı
 
 ### 📈 Daha çok oyuncu ve para
 30. [ ] **Almanca dil desteği**: Almanya'daki arkadaşların da oynayabilsin

@@ -279,6 +279,8 @@ body.bigtext .ui.scroll{zoom:1.08}
 <div id="settings" class="ui hidden scroll">
   <h2>⚙️ Ayarlar</h2>
   <div class="item"><div class="info"><b>🎵 Müzik</b></div><button id="bMusic" class="btn small">Açık</button></div>
+  <div class="item"><div class="info"><b>🎶 Sonsuz Kule şarkısı</b><br><small>Gezegen şarkılarından birini seç</small></div><button id="bSong" class="btn small">Otomatik</button></div>
+  <div class="item"><div class="info"><b>🌗 Gerçek saate göre gökyüzü</b><br><small>Akşam gün batımı, gece yıldızlar (Gündüz gökyüzünde)</small></div><button id="bClock" class="btn small">Kapalı</button></div>
   <div class="item"><div class="info"><b>🔊 Ses efektleri</b></div><button id="bSfx" class="btn small">Açık</button></div>
   <div class="item"><div class="info"><b>📳 Titreşim</b></div><button id="bVib" class="btn small">Açık</button></div>
   <div class="item"><div class="info"><b>🔔 Bildirimler</b><br><small>Günlük ödül hazır olunca</small></div><button id="bNotif" class="btn small">Kapalı</button></div>
@@ -501,6 +503,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <button id="bCont" class="btn gold">▶ Devam et</button>
   <div id="contNote" class="note">(İleride burada ödüllü reklam olacak)</div>
   <button id="bAgain" class="btn big">Tekrar</button>
+  <button id="bReplay" class="btn small">🔁 Son 5 saniyeyi izle</button>
   <div class="row small"><button id="bChal" class="btn">⚔️ Meydan oku</button><button id="bPhoto" class="btn">📸 Fotoğraf</button><button id="bMenu" class="btn">Menü</button></div>
 </div>
 
@@ -531,6 +534,11 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '🎶 Sonsuz Kule şarkısı':'🎶 Endless Tower song', 'Gezegen şarkılarından birini seç':'Pick one of the planet songs', 'Otomatik':'Auto', '🌍 Yeşilova':'🌍 Greenvale', '🧊 Buzul':'🧊 Glacier',
+  '💎 Kristal':'💎 Crystal', '🟠 Kızıl Kum':'🟠 Red Sand', '🌗 Gerçek saate göre gökyüzü':'🌗 Sky follows the real clock', 'Akşam gün batımı, gece yıldızlar (Gündüz gökyüzünde)':'Sunset in the evening, stars at night (with the Day sky)',
+  '🔁 Son 5 saniyeyi izle':'🔁 Watch the last 5 seconds', '🔁 TEKRAR · yavaş':'🔁 REPLAY · slow',
+  'Harika!':'Great!', 'Süper!':'Super!', 'Vay be!':'Wow!', 'Bravo!':'Bravo!', 'Dikkat!':'Careful!', 'Sallanıyor!':"It's wobbling!", 'Eyvah!':'Uh-oh!', 'Ah!':'Oh no!', 'Olsun!':'No worries!', 'Hay aksi!':'Oops!',
+  'Rekor!':'Record!', 'Yaşasın!':'Hooray!', 'Durdurulamazsın!':"You're unstoppable!", 'Kombo!':'Combo!', 'Uzaylı':'Alien', 'Ejderha Yavrusu':'Baby Dragon', 'Astronot Köpek':'Space Dog',
   'güçlendirme paketi':'power-up pack', 'günlük seri!':'day streak!', '30 günlük seri!':'30 day streak!', 'Anka Kuşu maskotu senin!':'The Phoenix mascot is yours!', 'Takma adın yok':'No nickname',
   'En yüksek seviye!':'Max level!', '🏅 Sıralamada görünen rozetin':'🏅 Your badge on the leaderboard', 'Yok':'None', 'Başarım kazanınca rozet seçebilirsin':'Earn achievements to pick a badge',
   '📊 İstatistikler':'📊 Stats', '📒 Koleksiyon Albümü':'📒 Collection Album', 'Toplam blok':'Total blocks', 'En uzun kombo':'Longest combo', 'En yüksek kule':'Highest tower', 'Oyun':'Games',
@@ -1136,6 +1144,7 @@ const stars = Array.from({length:70}, () => ({x:Math.random()*W, y:Math.random()
 // ---------- Oyun durumu ----------
 let G;
 function makeGame(state){
+  if (state === 'play') recBuf = [];
   G = {
     blocks:[{x:W/2, y:0, w:150 + save.base*16, h:30, m:50, c:'#46557a', type:'base'}],
     cur:null, next:pickType(0), t:0, score:0, coins:0, combo:0,
@@ -1149,7 +1158,12 @@ function makeGame(state){
     spaceY:SKY_TOP_Y + 200, cloudY:CLOUD_SEA_Y, fw:[], flagged:false, flash:0,
   };
 }
-const skyObj = () => G.P ? G.P.sky : ((ownsSkin('sky', save.sky) && SKIES[save.sky]) || SKIES.day);
+const SONG_NAMES = ['🌍 Yeşilova', '🧊 Buzul', '💎 Kristal', '🟠 Kızıl Kum'];
+function clockSky(){   // saat 6–17 gündüz, 17–20 gün batımı, 20–6 gece
+  const h = new Date().getHours();
+  return h >= 6 && h < 17 ? SKIES.day : h >= 17 && h < 20 ? SKIES.sunset : SKIES.night;
+}
+const skyObj = () => G.P ? G.P.sky : save.clock && (save.sky === 'day' || !ownsSkin('sky', save.sky)) ? clockSky() : ((ownsSkin('sky', save.sky) && SKIES[save.sky]) || SKIES.day);
 const topBlock = () => G.blocks[G.blocks.length - 1];
 const topY = () => { const b = topBlock(); return b.y + b.h; };
 const hookOff = () => Math.max(120, Math.min(200, H*.55 - 150));
@@ -1206,7 +1220,7 @@ function slideOff(i){
 }
 
 function startGame(){
-  makeGame('play');
+  makeGame('play'); recBuf = [];
   G.seed = newCode().slice(0, 6); G.rng = seeded('c' + G.seed);   // meydan okuma için aynı blok sırası
   G.next = pickType(0);
   if (!G.tut) G.ghost = pickGhost();
@@ -1299,7 +1313,7 @@ function land(){
     if (G.mode === 'duo'){ G.placed++; G.lastPlacer = G.turn; }
     const rb = recBase();
     if (rb >= 3 && !G.flagged && G.score === rb + 1){   // rekor geçildi: bayrak dik, havai fişek
-      G.flagged = true; nb.flag = true;
+      G.flagged = true; nb.flag = true; setTimeout(() => mascotSay('record'), 50);
       G.banner = {txt:'🚩 YENİ REKOR!', sub:`${rb} katı geçtin!`, t:3};
       fireworks(6);
       [523, 659, 784, 1047, 1319].forEach((f, k) => setTimeout(() => beep(f, .22, 'triangle', .12), k*100)); vib([40, 30, 40, 30, 80]);
@@ -1341,6 +1355,7 @@ function land(){
       for (let k = 0; k < 6; k++) burst(c.x + (k - 2.5)*16, c.y + c.h, `hsl(${k*60},100%,65%)`, 8);
     }
     G.coins += gain;
+    if (perfect) mascotSay(G.combo >= 5 ? 'combo' : 'perfect');
     if (perfect){ addText(G.combo > 1 ? `Mükemmel! x${G.combo}` : 'Mükemmel!', c.x, c.y + 50, G.combo >= 5 ? `hsl(${(G.combo*47) % 360},100%,72%)` : '#fff7a8', G.combo >= 5 ? 28 : 22); beep(520 + G.combo*80, .12, 'triangle'); burst(c.x, c.y, '#fff7a8', 18); }
     else { beep(220, .08, 'square', .08); burst(c.x, c.y, skinColor(c.type), 8); }
     vib(perfect ? 25 : 12);
@@ -1354,7 +1369,7 @@ function land(){
     G.falling.push({...c, vx:d*80, vr:d*2.5, r:0});
     G.cur = null; loseHeart(); G.combo = 0; G.shake = 8;
     beep(160, .3, 'sawtooth', .1, -100); vib(80);
-    addText('Kaçırdın!', W/2, topY() + 70, '#ff8a8a');
+    addText('Kaçırdın!', W/2, topY() + 70, '#ff8a8a'); mascotSay('miss');
     if (G.hearts <= 0) gameOver('Canın kalmadı!'); else G.spawnT = .5;
   }
 }
@@ -1432,6 +1447,7 @@ function gameOver(msg){
     if (wkRecord && save.team) teamSubmit().catch(() => {});
     if (record) uploadGhost();
     if (record) lbRankAfterGame('e'); else if (wkRecord) lbRankAfterGame('w'); else if (trRecord) lbRankAfterGame('t');
+    $('bReplay').classList.toggle('hidden', recBuf.length < 10);
     $('bChal').classList.toggle('hidden', !G.seed || !!G.L || !!G.wk || !!G.mode);
     $('bCont').classList.toggle('hidden', !!G.chal || G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');   // haftalıkta ve zamana karşıda devam yok
     $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');
@@ -1521,6 +1537,38 @@ function startChallenge(c){
   G.next = pickType(0); spawn(); qProg('games', 1); show(null);
 }
 
+
+// ---------- Tekrar izle ----------
+// Oyun sırasında son 5 saniye kaydedilir (her 2 karede bir). Oyun bitince yavaş çekimde tekrar oynatılır.
+const REC_MAX = 150;
+let recBuf = [], recSkip = 0, replay = null;
+const snapB = b => ({x:b.x, y:b.y, w:b.w, h:b.h, type:b.type, label:b.label, flag:b.flag, side:b.side, r:b.r, cloud:b.cloud, phase:b.phase});
+function recordFrame(){
+  if ((recSkip = (recSkip + 1) % 2)) return;
+  recBuf.push({camY:G.camY, wind:G.wind, blocks:G.blocks.map(snapB), falling:G.falling.map(snapB), cur:G.cur ? snapB(G.cur) : null, ms:G.ms ? {...G.ms} : null});
+  if (recBuf.length > REC_MAX) recBuf.shift();
+}
+function startReplay(){
+  if (recBuf.length < 10) return;
+  replay = {frames:recBuf.slice(), i:0, keep:{blocks:G.blocks, falling:G.falling, cur:G.cur, camY:G.camY, state:G.state, ms:G.ms, wind:G.wind}};
+  show(null); $('pw').classList.add('hidden');
+}
+function replayStep(dt){
+  const R = replay; R.i += dt*30*.5;   // yarı hızda
+  const f = R.frames[Math.min(R.frames.length - 1, R.i | 0)];
+  G.blocks = f.blocks; G.falling = f.falling; G.cur = f.cur; G.camY = f.camY; G.wind = f.wind; G.ms = f.ms; G.state = 'play';
+  if (R.i >= R.frames.length + 15) endReplay();
+}
+function endReplay(){
+  const k = replay.keep; Object.assign(G, k); G.state = k.state; replay = null; show('over');
+}
+function drawReplayLabel(){
+  ctx.save(); ctx.globalAlpha = .6 + .4*Math.sin(performance.now()/200);
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; rr(W/2 - 70, 40, 140, 30, 15); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '900 15px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🔁 TEKRAR · yavaş', W/2, 55);
+  ctx.restore();
+}
+
 // ---------- Güçlendirmeler ----------
 function usePower(kind){
   if (G.state !== 'play') return;
@@ -1585,7 +1633,7 @@ function note(midi, t, d, wave, v){
 }
 function musicTick(){
   if (!AC || !save.music || !G || G.state !== 'play' || document.hidden) return;
-  const m = MUSIC[G.P ? (G.P.music || 0) : G.zone], spb = 60/m.bpm/2;
+  const m = MUSIC[G.P ? (G.P.music || 0) : (save.song >= 0 ? save.song : G.zone)], spb = 60/m.bpm/2;
   if (nextNoteT < AC.currentTime) nextNoteT = AC.currentTime + .05;
   while (nextNoteT < AC.currentTime + .25){
     note(m.notes[noteIdx % m.notes.length], nextNoteT, spb*1.6, m.wave, m.vol);
@@ -2497,7 +2545,7 @@ function render(){
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${.55*slowK})`);
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }
-  if (G.state !== 'menu'){ drawHUD(); drawTutorial(); }
+  if (G.state !== 'menu' && !replay){ drawHUD(); drawTutorial(); }
 }
 
 function drawHUD(){
@@ -4376,7 +4424,8 @@ function show(id){
   $('pw').classList.toggle('hidden', id !== null || !!(G && (G.wk || G.noPw)));
   if (id === null) updatePw();
   const onOff = (id, on) => { $(id).textContent = on ? 'Açık' : 'Kapalı'; $(id).classList.toggle('gold', !!on); };
-  onOff('bBigText', save.bigText); onOff('bCB', save.cb);
+  onOff('bBigText', save.bigText); onOff('bCB', save.cb); onOff('bClock', save.clock);
+  $('bSong').textContent = save.song >= 0 ? SONG_NAMES[save.song] : 'Otomatik';
   onOff('bMusic', save.music); onOff('bSfx', save.sfx !== false); onOff('bVib', save.vib !== false); onOff('bNotif', save.notif);
   $('bLang').textContent = LANG === 'en' ? 'English' : 'Türkçe';
   if (id === 'menu'){
@@ -4417,6 +4466,9 @@ const MASCOTS = {
   frog:    {name:'Kurbağa', price:300},
   penguin: {name:'Penguen', price:350},
   robot:   {name:'Robot',   price:450},
+  alien:   {name:'Uzaylı',  price:400},
+  dragon:  {name:'Ejderha Yavrusu', price:500},
+  spacedog:{name:'Astronot Köpek', price:550},
   bat:     {name:'Yarasa',  event:'cadi'},
   phoenix: {name:'Anka Kuşu', streak:true},
 };
@@ -4463,6 +4515,35 @@ function paintMascot(c, x, y, kind, hat, t, mood = 0){
     c.fillStyle = '#ffa630'; c.beginPath(); c.moveTo(-2.5, -15); c.lineTo(2.5, -15); c.lineTo(0, -12); c.fill();
     c.fillRect(-6, -1.5, 4, 2); c.fillRect(2, -1.5, 4, 2);
     headY = -24;
+  } else if (kind === 'alien'){
+    c.fillStyle = '#7ddc5a'; c.beginPath(); c.ellipse(0, -7, 6, 7, 0, 0, 7); c.fill();
+    c.beginPath(); c.ellipse(0, -20, 9, 8, 0, 0, 7); c.fill();
+    c.strokeStyle = '#7ddc5a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-4, -27); c.lineTo(-7, -33); c.moveTo(4, -27); c.lineTo(7, -33); c.stroke();
+    c.fillStyle = Math.sin(t*5) > 0 ? '#ff6b9a' : '#ffd54a'; c.beginPath(); c.arc(-7, -34, 2, 0, 7); c.arc(7, -34, 2, 0, 7); c.fill();
+    c.fillStyle = '#111'; c.beginPath(); c.ellipse(-3.5, -20, 2.6, 3.6, -.3, 0, 7); c.ellipse(3.5, -20, 2.6, 3.6, .3, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(-3, -21.5, .9, 0, 7); c.arc(4, -21.5, .9, 0, 7); c.fill();
+    headY = -28;
+  } else if (kind === 'dragon'){
+    const fl = Math.sin(t*7)*2;
+    c.fillStyle = '#4fbf6a'; c.beginPath(); c.moveTo(-5, -10); c.quadraticCurveTo(-14, -16 - fl, -15, -6); c.lineTo(-6, -6); c.fill();   // kanat
+    c.beginPath(); c.moveTo(6, -4); c.quadraticCurveTo(14, -2, 15, -8); c.lineTo(12, -9); c.lineTo(16, -11); c.quadraticCurveTo(13, -4, 8, -1); c.fill();   // kuyruk
+    c.beginPath(); c.ellipse(0, -7, 7, 7, 0, 0, 7); c.fill();
+    c.beginPath(); c.ellipse(1, -18, 7, 6, 0, 0, 7); c.fill();
+    c.fillStyle = '#b8f0c2'; c.beginPath(); c.ellipse(0, -5, 4, 5, 0, 0, 7); c.fill();
+    c.fillStyle = '#ffd54a'; c.beginPath(); c.moveTo(-3, -23); c.lineTo(-2, -28); c.lineTo(0, -23); c.moveTo(3, -23); c.lineTo(4, -28); c.lineTo(6, -23); c.fill();
+    eye(-1, -19, 1.7); eye(4, -19, 1.7);
+    c.fillStyle = '#2f8f46'; c.beginPath(); c.arc(6, -16, .9, 0, 7); c.fill();
+    headY = -24;
+  } else if (kind === 'spacedog'){
+    c.fillStyle = '#c8a27a'; c.beginPath(); c.ellipse(0, -7, 7, 7, 0, 0, 7); c.fill();
+    c.fillStyle = '#e9eef7'; rr(-6, -13, 12, 9, 3, c); c.fill(); c.fillStyle = '#ff6b6b'; c.fillRect(-2, -11, 4, 2);   // uzay giysisi
+    c.fillStyle = '#c8a27a'; c.beginPath(); c.arc(0, -19, 7, 0, 7); c.fill();
+    c.fillStyle = '#8d6e4a'; c.beginPath(); c.ellipse(-7, -18, 3, 6, .3, 0, 7); c.ellipse(7, -18, 3, 6, -.3, 0, 7); c.fill();
+    c.fillStyle = '#fff3e0'; c.beginPath(); c.ellipse(0, -16, 4, 3, 0, 0, 7); c.fill();
+    c.fillStyle = '#222'; c.beginPath(); c.arc(0, -17.5, 1.4, 0, 7); c.fill();
+    eye(-2.8, -20.5, 1.6); eye(2.8, -20.5, 1.6);
+    c.strokeStyle = 'rgba(220,240,255,.95)'; c.fillStyle = 'rgba(180,220,255,.22)'; c.lineWidth = 1.4; c.beginPath(); c.arc(0, -19, 10, 0, 7); c.fill(); c.stroke();
+    headY = -29;
   } else if (kind === 'phoenix'){
     const fl = Math.sin(t*8)*2;
     c.fillStyle = '#ff9f43'; c.beginPath(); c.moveTo(-3, -6); c.quadraticCurveTo(-16, -4 + fl, -13, 4); c.quadraticCurveTo(-6, 0, -2, -2); c.fill();   // alev kuyruk
@@ -4522,6 +4603,8 @@ function paintMascot(c, x, y, kind, hat, t, mood = 0){
 function updateMascot(dt){
   if (save.mascot === 'none') return;
   const M = G.ms || (G.ms = {x:W/2 + 40, y:topY(), vy:0, side:1});
+  if (M.say) M.say.t -= dt;
+  if (G.state === 'play' && G.danger > .85 && !M.fall) mascotSay('danger');
   if (M.fall){ M.vy -= 1500*dt; M.y += M.vy*dt; M.x += M.vx*dt; M.r += M.vr*dt; return; }
   const top = topBlock(), ty = topY();
   if (G.state === 'over' && G.slowT > 0 && !G.blocks.includes(M.on)){ M.fall = true; M.vx = (Math.random() - .5)*160; M.vy = 380; M.vr = 8; M.r = 0; return; }
@@ -4532,6 +4615,22 @@ function updateMascot(dt){
   if (M.y <= ty && M.vy <= 0){ M.y = ty; M.vy = 0; M.jump = false; M.on = top; }
   if (M.y > ty + 400) M.y = ty;
 }
+
+// Maskot konuşma balonu
+const SAYS = {perfect:['Harika!', 'Süper!', 'Mükemmel!', 'Vay be!', 'Bravo!'], danger:['Dikkat!', 'Sallanıyor!', 'Eyvah!'], miss:['Ah!', 'Olsun!', 'Hay aksi!'], record:['Rekor!', 'Yaşasın!'], combo:['Durdurulamazsın!', 'Kombo!']};
+function mascotSay(kind){
+  if (!G.ms || save.mascot === 'none' || (G.ms.say && G.ms.say.t > .4 && kind !== 'record')) return;
+  const L = SAYS[kind]; G.ms.say = {txt:L[Math.floor(Math.random()*L.length)], t:1.4};
+}
+function drawSay(x, y){
+  const S = G.ms && G.ms.say; if (!S || S.t <= 0) return;
+  const txt = tx(S.txt); ctx.save(); ctx.globalAlpha = Math.min(1, S.t*3); ctx.font = '800 12px system-ui';
+  const w = ctx.measureText(txt).width + 14, bx = Math.min(W - w - 4, Math.max(4, x + 8)), by = y - 62;
+  ctx.fillStyle = '#fff'; rr(bx, by, w, 22, 11); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(bx + 8, by + 21); ctx.lineTo(bx + 4, by + 29); ctx.lineTo(bx + 16, by + 21); ctx.fill();
+  ctx.fillStyle = '#1b2a4a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx + 7, by + 11.5);
+  ctx.restore();
+}
 function drawMascot(){
   const M = G.ms; if (!M || save.mascot === 'none' || G.state === 'rocket') return;
   const t = performance.now()/1000, bob = M.jump || M.fall ? 0 : Math.abs(Math.sin(t*3))*1.2;
@@ -4539,6 +4638,7 @@ function drawMascot(){
   if (M.fall){ ctx.save(); ctx.translate(M.x, sy(M.y) - 14); ctx.rotate(M.r); ctx.translate(-M.x, -(sy(M.y) - 14)); }
   const fx = M.x, fy = sy(M.y) - bob;
   ctx.save(); ctx.translate(fx, fy); ctx.scale(1.25, 1.25); paintMascot(ctx, 0, 0, save.mascot, save.hat, t, scared ? 1 : 0); ctx.restore();
+  if (!M.fall) drawSay(fx, fy);
   if (M.fall) ctx.restore();
 }
 function petItem(kind, id, def){
@@ -4773,6 +4873,10 @@ tapBtn('bProf', () => show('prof'));
 tapBtn('pfBack', () => show('menu'));
 tapBtn('pfAlbum', () => show('album'));
 tapBtn('alBack', () => show('prof'));
+tapBtn('bSong', () => { save.song = (save.song ?? -1) + 1; if (save.song >= MUSIC.length) save.song = -1; persist(); show('settings'); });
+tapBtn('bClock', () => { save.clock = !save.clock; persist(); show('settings'); });
+tapBtn('bReplay', startReplay);
+cv.addEventListener('pointerdown', () => { if (replay) endReplay(); });
 tapBtn('bWheel', () => show('wheel'));
 tapBtn('whSpin', spinWheel);
 tapBtn('whBack', () => { if (!whBusy) show('menu'); });
@@ -4826,7 +4930,9 @@ function loop(now){
   const dt = Math.min(.033, (now - last)/1000); last = now;
   let ts = 1;
   if (G.slowT > 0){ G.slowT -= dt; ts = .25 + .75*(1 - Math.sin(Math.min(1, Math.max(0, G.slowT)/SLOW_DUR)*Math.PI)); }
+  if (replay){ replayStep(dt); render(); if (replay) drawReplayLabel(); requestAnimationFrame(loop); return; }
   if (!adActive) update(dt*ts);   // reklam açıkken oyun durur
+  if (G.state === 'play' || (G.state === 'over' && G.slowT > 0)) recordFrame();
   render();
   requestAnimationFrame(loop);
 }
