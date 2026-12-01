@@ -37,6 +37,72 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.t == request.time;
     }
+
+    // Arkadaşa hediye: belge adı alıcı_gönderen_tarih (günde bir kez). Sadece alıcı okuyabilir ve silebilir.
+    match /gifts/{gid} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['to', 'from', 'name', 'd', 't'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.d is string && request.resource.data.d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && gid == request.resource.data.to + '_' + request.auth.uid + '_' + request.resource.data.d
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.t == request.time;
+      allow read, delete: if request.auth != null && resource.data.to == request.auth.uid;
+    }
+
+    // Hayalet yarışı: herkes kendi en iyi oyununun kat zamanlarını yazar, giriş yapan herkes okuyabilir.
+    match /ghosts/{uid} {
+      allow get: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'score', 'ts', 't'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.score is int && request.resource.data.score > 0 && request.resource.data.score <= 999
+        && request.resource.data.ts is list && request.resource.data.ts.size() <= 1000
+        && request.resource.data.t == request.time;
+    }
+
+    // Takımlar: kodu bilen okuyabilir. Herkes sadece kendini ekleyip çıkarabilir, en fazla 10 üye.
+    match /teams/{tid} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && tid.matches('[A-Z2-9]{6}')
+        && request.resource.data.keys().hasOnly(['name', 'mem', 't'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 40
+        && request.resource.data.mem.keys().hasOnly([request.auth.uid])
+        && request.resource.data.mem[request.auth.uid] is string
+        && request.resource.data.t == request.time;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem', 't'])
+        && request.resource.data.mem.diff(resource.data.mem).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.mem.size() <= 10
+        && request.resource.data.t == request.time;
+    }
+
+    // Haftalık takım puanı: her üye sadece kendi puanını yazar, toplam (sum) buna göre doğru artmalı.
+    match /tw/{week}/teams/{tid} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && week.matches('w[0-9]{4}-[0-9]{2}-[0-9]{2}') && isMember(tid)
+        && request.resource.data.keys().hasOnly(['name', 'm', 'sum', 't'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.m.keys().hasOnly([request.auth.uid])
+        && request.resource.data.m[request.auth.uid] is int
+        && request.resource.data.m[request.auth.uid] > 0 && request.resource.data.m[request.auth.uid] <= 999
+        && request.resource.data.sum == request.resource.data.m[request.auth.uid]
+        && request.resource.data.t == request.time;
+      allow update: if request.auth != null && isMember(tid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'sum', 't'])
+        && request.resource.data.m.diff(resource.data.m).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.m[request.auth.uid] is int
+        && request.resource.data.m[request.auth.uid] <= 999
+        && request.resource.data.m[request.auth.uid] >= resource.data.m.get(request.auth.uid, 0)
+        && request.resource.data.sum == resource.data.sum + request.resource.data.m[request.auth.uid] - resource.data.m.get(request.auth.uid, 0)
+        && request.resource.data.t == request.time;
+    }
+  }
+
+  function isMember(tid) {
+    return exists(/databases/$(database)/documents/teams/$(tid))
+      && get(/databases/$(database)/documents/teams/$(tid)).data.mem.keys().hasAny([request.auth.uid]);
   }
 
   function validSave(code) {
