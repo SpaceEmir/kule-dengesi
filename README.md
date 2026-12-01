@@ -3,17 +3,16 @@
 Telefonda oynanan bir kule dengesi oyunu. Vinçten sallanan blokları bırak, kuleyi rüzgâra karşı dengede tut ve uzaya ulaş!
 
 ## Özellikler
-- 🚀 Seviyeler: 7 gezegen, 70 seviye, yıldızlar, her gezegende bir 👹 patron seviyesi, roketle gezegenler arası uçuş, Ateş Taşı'nda lav topları
-- ♾️ Sonsuz Kule: Yer → Bulutların Üstü → Uzay bölgeleri, 🚩 rekor bayrağı ve havai fişek
-- 🎮 Modlar: Zamana Karşı, Hayatta Kalma (deprem), 🧩 15 bulmaca, 👥 iki kişilik, 🏁 Haftalık Meydan Okuma, 🏆 Hafta Sonu Turnuvası
-- Özel bloklar: Geniş, Küçük, Ağır, Kaygan, Balon, Bomba, Sıcak, Mantar, Yapışkan, Mıknatıs, Cam, Yay, Hayalet, Hediye Kutusu
-- Güçlendirmeler: Yapıştırıcı, Rüzgârı Durdur, Yardım Çizgisi, Geri Al; 🔥 kombo şovu
-- 📋 Günlük ve haftalık görevler, 🎄 Yılbaşı etkinliği (Aralık), 🏅 başarımlar, 🎟️ sezon kartı, 🎁 günlük ödül, 🎡 şans çarkı
-- 🛒 Mağaza: yükseltmeler, görünümler, 🐱 maskot ve şapkalar, 🎨 kendi bloğunu tasarla, premium bölüm (şimdilik test modu, gerçek para alınmaz)
-- 🏆 Sıralama tablosu (Sonsuz Kule, haftalık, 👥 arkadaşlar) ve ☁️ bulut kaydı (Firebase, kurallar: `firestore.rules`)
-- 📸 Kule fotoğrafı paylaşma, 📲 ana ekrana ekleme (internetsiz de açılır)
-- ⚙️ Ayarlar: müzik, ses, titreşim, bildirim, Türkçe / English, büyük yazılar, renk körü modu, 8 harflik kodla ilerlemeyi yeni telefona taşıma
-- İlk açılışta kısa eğitim, kule yıkılırken ağır çekim
+- 🚀 Seviyeler: 9 gezegen (🌊 Su Gezegeni ve gizli 🕳️ Kara Delik dahil), 90 seviye, yıldızlar, 🎁 yıldız sandıkları, 👹 patron seviyeleri, 🔦 karanlık seviyeler, roketle uçuş
+- ♾️ Sonsuz Kule: bölgeler, 🚩 rekor bayrağı, 👻 arkadaşının hayalet kulesi, ⚔️ meydan okuma linki
+- 🎮 Modlar: Zamana Karşı, Hayatta Kalma, 🧩 15 bulmaca, 🛠️ seviye yapıcı, 👥 iki kişilik, 🏁 Haftalık, 🏆 Hafta Sonu Turnuvası
+- 25+ blok türü (Altın, Bulut, Sünger dahil) ve 6 güçlendirme (Yapıştırıcı, Rüzgâr Dur, Yardım Çizgisi, Geri Al, Kalkan, Yavaş Vinç)
+- 🎉 Etkinlikler: Yılbaşı, 23 Nisan, Bayram, Yaz, Cadılar Bayramı, oyunun doğum günü
+- 📋 Görevler, 🏅 başarımlar, 🎟️ sezon kartı, 🎁 günlük ödül, 🎡 şans çarkı, ⬆️ oyuncu seviyesi, 🔥 30 günlük seri, 📒 koleksiyon albümü, 👤 profil
+- 🛒 Mağaza: görünümler, 🏷️ günün indirimi, 🐱 maskotlar ve şapkalar, 🎨 blok tasarla, premium bölüm ve 🎒 başlangıç paketi (şimdilik test modu)
+- 🏆 Sıralama (Sonsuz, haftalık, 👥 arkadaşlar, 🛡️ takımlar), 🎁 arkadaşa hediye, 📨 davet, ☁️ bulut kaydı (Firebase, kurallar: `firestore.rules`)
+- 📸 Kule fotoğrafı, 🔁 tekrar izleme, 📲 ana ekrana ekleme (internetsiz açılır)
+- ⚙️ Ayarlar: müzik ve şarkı seçimi, ses, titreşim, bildirim, Türkçe / English / Deutsch, büyük yazılar, renk körü modu, gerçek saate göre gökyüzü
 
 ## Nasıl oynanır
 `index.html` dosyasını bir tarayıcıda aç. Tüm oyun bu tek dosyada.
