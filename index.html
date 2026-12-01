@@ -411,7 +411,7 @@ body.bigtext .ui.scroll{zoom:1.08}
 
 <div id="quests" class="ui hidden scroll">
   <h2>📋 Görevler</h2>
-  <div class="tabs"><button class="tab qtab" data-q="d">Günlük</button><button class="tab qtab" data-q="w">Haftalık</button><button class="tab qtab hidden" data-q="x" id="qTabX">🎄 Yılbaşı</button></div>
+  <div class="tabs"><button class="tab qtab" data-q="d">Günlük</button><button class="tab qtab" data-q="w">Haftalık</button><button class="tab qtab hidden" data-q="x" id="qTabX"></button></div>
   <div class="stats">Jeton: <b id="qCoins">0</b></div>
   <div id="qTimer" class="sub"></div>
   <div id="qList" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -487,6 +487,11 @@ function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (t
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const EXACT = {
+  '23 Nisan':'April 23rd', 'Bayram':'Holiday', 'Yaz':'Summer', 'Cadılar Bayramı':'Halloween', 'Doğum Günü':'Birthday', 'Rengârenk':'Colorful', 'Lokum':'Turkish Delight', 'Dondurma':'Ice Cream',
+  'Pasta':'Cake', 'Uçurtmalı Gökyüzü':'Kite Sky', 'Plaj':'Beach', 'Cadılar Gecesi':'Spooky Night', 'Yarasa':'Bat', '🧱 Bloklar':'🧱 Blocks', '🐾 Maskot':'🐾 Mascot', '🎩 Şapka':'🎩 Hat',
+  'Yeni maskot!':'New mascot!', 'Yeni şapka!':'New hat!', 'Şapka zaten sende':'You already have this hat', 'Bayram harçlığı':'Holiday pocket money', "Kule Dengesi'nin doğum günü!":"It's Tower Balance's birthday!", 'Hediyen':'Your gift',
+  'YENİ: Bayram bloğu, koyunca +5 jeton!':'NEW: Party block, +5 coins when placed!', 'YENİ: Bayram şekeri, koyunca +5 jeton!':'NEW: Holiday candy, +5 coins when placed!', 'YENİ: Dondurma, koyunca +5 jeton!':'NEW: Ice cream, +5 coins when placed!',
+  'YENİ: Kumdan kale, koyunca +5 jeton!':'NEW: Sand castle, +5 coins when placed!', 'YENİ: Balkabağı, koyunca +5 jeton!':'NEW: Pumpkin, +5 coins when placed!', 'YENİ: Pasta, koyunca +5 jeton!':'NEW: Cake, +5 coins when placed!',
   'ALTIN':'GOLD', 'SÜNGER':'SPONGE', 'BULUT':'CLOUD', 'Altın':'Gold', 'Bulut':'Cloud', 'Sünger':'Sponge', 'YENİ: Altın blok! Mükemmel koy, 25 jeton!':'NEW: Gold block! Place it perfectly for 25 coins!',
   'YENİ: Bulut blok, birazdan kaybolur!':'NEW: Cloud block, it disappears soon!', 'YENİ: Sünger, üstüne düşeni ortalar!':'NEW: Sponge, it centers the block on top!',
   '✨ ALTIN +25':'✨ GOLD +25', 'Altın kaçtı! Mükemmel olmalıydı':'Gold missed! It had to be perfect',
@@ -633,6 +638,10 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^(\d+) etkinlik bloğu yerleştir$/, 'Place $1 event blocks'], [/^(.+) etkinliği ödülü$/, (m, n) => tx(n) + ' event reward'],
+  [/^(\S+) (.+) etkinliği! Görevler → \S+ .+$/, (m, i, n) => `${i} ${tx(n)} event! Quests → ${i} ${tx(n)}`], [/^Ödül: (.+) maskotu$/, (m, n) => 'Reward: ' + tx(n) + ' mascot'],
+  [/^(\S+) Büyük hediye · ● (\d+)$/, '$1 Big gift · ● $2'], [/^(\S+) Büyük hediye açıldı ✓$/, '$1 Big gift opened ✓'], [/^(\S+) Etkinlik$/, '$1 Event'],
+  [/^(\S+) (.+) GÖREVİ TAMAM!$/, (m, i, n) => `${i} EVENT QUEST DONE!`], [/^Ödül: (.+ şapkası)$/, (m, n) => 'Reward: ' + tx(n)],
   [/^(.+) 🛠️ Senin seviyen$/, '$1 🛠️ Your level'],
   [/^🔒 Gizli gezegen! (.+)'\S+ roket seviyesini tamamla ve (\d+) yıldız topla \(şu an (\d+)\)$/, (m, p, n, c) => `🔒 Secret planet! Finish ${tx(p)}'s rocket level and collect ${n} stars (now ${c})`],
   [/^🕳️ Gizli gezegen için (\d+) yıldız topla \(şu an (\d+)\)$/, '🕳️ Collect $1 stars for the secret planet (now $2)'],
@@ -932,6 +941,12 @@ const TYPES = {
   spring:  {w:90, h:26, m:1,   c:'#06d6a0', label:'YAY'},      // üstüne konan blok yana doğru zıplar
   ghost:   {w:90, h:28, m:1,   c:'#cdb4db', label:''},         // sallanırken neredeyse görünmez
   gift:    {w:84, h:30, m:1,   c:'#d62839', label:''},         // Yılbaşı: konunca +5 jeton
+  confetti:{w:88, h:28, m:1,   c:'#ffffff', label:''},         // 23 Nisan
+  candy2:  {w:86, h:28, m:1,   c:'#ff6b9a', label:''},         // Bayram şekeri
+  icecream:{w:84, h:30, m:1,   c:'#ffc4dd', label:''},         // Yaz: dondurma
+  sandc:   {w:90, h:30, m:1.1, c:'#e3c27a', label:''},         // Yaz: kumdan kale
+  pumpkin: {w:86, h:30, m:1.1, c:'#ff8c1a', label:''},         // Cadılar Bayramı
+  cake:    {w:88, h:30, m:1,   c:'#f7c6d9', label:''},         // Doğum günü
   goldb:   {w:86, h:28, m:1.2, c:'#ffcc33', label:'ALTIN'},    // çok nadir: mükemmel konursa 25 jeton
   cloud:   {w:96, h:26, m:.6,  c:'#f4f8ff', label:''},         // konduktan 3 sn sonra kaybolur
   sponge:  {w:94, h:30, m:.9,  c:'#ffe066', label:'SÜNGER'},   // üstüne düşeni ortaya doğru kaydırır
@@ -943,7 +958,7 @@ const INTRO = {
   bomb:'YENİ: Bomba, süre bitmeden bırak!',
   hot:'YENİ: Sıcak blok, soğuyunca küçülür!', mush:'YENİ: Mantar, üstüne konan zıplar!',
   sticky:'YENİ: Yapışkan, üstüne konan tam ortaya yapışır!', magnet:'YENİ: Mıknatıs, düşen bloğu çeker!',
-  glass:'YENİ: Cam, üstüne ağır blok koyma!', goldb:'YENİ: Altın blok! Mükemmel koy, 25 jeton!', cloud:'YENİ: Bulut blok, birazdan kaybolur!', sponge:'YENİ: Sünger, üstüne düşeni ortalar!', gift:'YENİ: Hediye kutusu, koyunca +5 jeton!', spring:'YENİ: Yay, üstüne konan yana zıplar!', ghost:'YENİ: Hayalet blok, iyi bak!',
+  glass:'YENİ: Cam, üstüne ağır blok koyma!', goldb:'YENİ: Altın blok! Mükemmel koy, 25 jeton!', cloud:'YENİ: Bulut blok, birazdan kaybolur!', sponge:'YENİ: Sünger, üstüne düşeni ortalar!', gift:'YENİ: Hediye kutusu, koyunca +5 jeton!', confetti:'YENİ: Bayram bloğu, koyunca +5 jeton!', candy2:'YENİ: Bayram şekeri, koyunca +5 jeton!', icecream:'YENİ: Dondurma, koyunca +5 jeton!', sandc:'YENİ: Kumdan kale, koyunca +5 jeton!', pumpkin:'YENİ: Balkabağı, koyunca +5 jeton!', cake:'YENİ: Pasta, koyunca +5 jeton!', spring:'YENİ: Yay, üstüne konan yana zıplar!', ghost:'YENİ: Hayalet blok, iyi bak!',
 };
 // ---------- Görünümler (skin) ----------
 // price: jetonla fiyat. premium: gerçek parayla satılacak ürün (şimdilik test modunda ücretsiz açılır).
@@ -958,8 +973,12 @@ const BLOCK_SKINS = {
   stone:  {name:'Taş',    premium:'₺24,99', pattern:'stone', base:'#4a4a52', colors:{normal:'#9a9aa3', wide:'#8b8f99', small:'#b0aca6', heavy:'#6e6e78'}},
   crystal:{name:'Kristal',premium:'₺24,99', pattern:'crystal', base:'#4b2f86', colors:{normal:'#c58bff', wide:'#ff8be0', small:'#8bd6ff', heavy:'#9a6bff'}},
   dragon: {name:'Ejderha', season:true, pattern:'dragon', base:'#3b1f1f', colors:{normal:'#d64545', wide:'#2f9e6e', small:'#e8a33d', heavy:'#6b3fa0'}},
-  xtree:  {name:'Yılbaşı Ağacı', event:true, pattern:'xtree', base:'#5a3a22', colors:{normal:'#2f8f46', wide:'#3aa257', small:'#c0392b', heavy:'#256f37'}},
+  xtree:  {name:'Yılbaşı Ağacı', event:'xmas', pattern:'xtree', base:'#5a3a22', colors:{normal:'#2f8f46', wide:'#3aa257', small:'#c0392b', heavy:'#256f37'}},
   rainbow:{name:'Gökkuşağı', wheel:true, pattern:'rainbow', base:'#3d3d6b', colors:{normal:'#ff6b6b', wide:'#ffd93d', small:'#6bcb77', heavy:'#4d96ff'}},
+  renkli: {name:'Rengârenk', event:'k23', pattern:'confettiP', base:'#46557a', colors:{normal:'#ff4d6d', wide:'#ffd54a', small:'#5ec8a6', heavy:'#7fb5ff'}},
+  lokum:  {name:'Lokum', event:'bay', pattern:'powder', base:'#8d6e63', colors:{normal:'#ffb3c7', wide:'#fff0b3', small:'#c3f0c8', heavy:'#f7a1b5'}},
+  dondurma:{name:'Dondurma', event:'yaz', pattern:'drip', base:'#c58a5a', colors:{normal:'#ffc4dd', wide:'#c9f2ff', small:'#fff3b0', heavy:'#c6a0ff'}},
+  pasta:  {name:'Pasta', event:'dg', pattern:'cakeP', base:'#c58a5a', colors:{normal:'#f7c6d9', wide:'#fff3e0', small:'#ffd8a8', heavy:'#e6b8ff'}},
   gold:   {name:'Altın',  premium:'₺24,99', pattern:'gold', base:'#7a5a12', colors:{normal:'#f2c230', wide:'#e8b923', small:'#ffd65c', heavy:'#c99a1a'}},
 };
 const DESIGN_PRICE = 400;
@@ -974,7 +993,10 @@ const SKIES = {
   aurora:{name:'Kuzey Işıkları', premium:'₺24,99', top:[6,22,40], bot:[18,60,80], top2:[2,6,18], bot2:[10,30,50], stars:.8, cloud:.15, aurora:true},
   rain:  {name:'Yağmurlu',    premium:'₺24,99', top:[70,85,105], bot:[150,165,180], top2:[15,20,30], bot2:[50,60,80], stars:0, cloud:1, rain:true},
   sea:   {name:'Deniz Altı',  premium:'₺24,99', top:[10,60,110], bot:[30,170,190], top2:[2,10,30], bot2:[8,50,90], stars:0, cloud:0, sea:true},
-  xmas:  {name:'Yılbaşı Gecesi', event:true, top:[14,26,66], bot:[52,86,140], top2:[5,8,26], bot2:[30,30,80], stars:.9, cloud:.25, snow:true, lights:true},
+  xmas:  {name:'Yılbaşı Gecesi', event:'xmas', top:[14,26,66], bot:[52,86,140], top2:[5,8,26], bot2:[30,30,80], stars:.9, cloud:.25, snow:true, lights:true},
+  ucurtma:{name:'Uçurtmalı Gökyüzü', event:'k23', top:[100,180,240], bot:[210,236,255], top2:[10,14,40], bot2:[60,40,110], stars:0, cloud:.6, kites:true},
+  plaj:  {name:'Plaj', event:'yaz', top:[80,190,255], bot:[255,236,190], top2:[10,14,40], bot2:[60,40,110], stars:0, cloud:.4, beach:true},
+  cadi:  {name:'Cadılar Gecesi', event:'cadi', top:[30,10,50], bot:[110,50,90], top2:[5,0,12], bot2:[40,10,40], stars:.8, cloud:.15, moon:true, bats:true},
   space: {name:'Uzay',        price:800, top:[20,8,40],     bot:[70,20,90],    top2:[0,0,0],    bot2:[30,0,50],    stars:1,  cloud:.08, planet:true},
 };
 const curSkin = () => (ownsSkin('blocks', save.blockSkin) && BLOCK_SKINS[save.blockSkin]) || BLOCK_SKINS.classic;
@@ -1004,7 +1026,7 @@ function pickType(n){
   if (n >= 6)  pool.push(['goldb', 2]);
   if (n >= 9)  pool.push(['sponge', 6]);
   if (n >= 12) pool.push(['cloud', 5]);
-  if (n >= 3 && evActive() && !(G && G.wk) && !(G && G.mode)) pool.push(['gift', 9]);   // Yılbaşı etkinliği
+  if (n >= 3 && !(G && G.wk) && !(G && G.mode)){ const E = curEvent(); if (E) E.blocks.forEach(t => pool.push([t, 9/E.blocks.length])); }   // etkinlik blokları
   if (G && G.wk && G.wk.mod.pool) G.wk.mod.pool(pool, n);
   let r = rand() * pool.reduce((s, p) => s + p[1], 0);
   for (const [t, wgt] of pool){ if ((r -= wgt) < 0) return t; }
@@ -1220,7 +1242,7 @@ function land(){
     if (c.type === 'balloon') addText(`Rüzgâr -%${Math.round((1 - windMul())*100)}`, c.x, c.y + 80, '#ff9fc0', 18);
     if (c.type === 'ice' && !perfect){ nb.vx = Math.sign(dx)*80; wait = .9; }   // ortalanmadıysa kaymaya başlar
     else if (G.P && G.P.slip && !perfect){ nb.vx = Math.sign(dx)*38; wait = .7; }   // Buzul: zemin kaygan
-    if (c.type === 'gift'){ gain += 5; evProg('gift', 1); addText('🎁 +5', c.x, c.y + 80, '#ffd54a', 20);
+    if (EVENT_BLOCKS.includes(c.type)){ gain += 5; evProg('gift', 1); addText('🎁 +5', c.x, c.y + 80, '#ffd54a', 20);
       for (const col of ['#ff4d6d', '#ffd54a', '#5ec8a6', '#7fe0ff']) burst(c.x, c.y + c.h, col, 6); }
     if (c.type === 'hot') nb.heat = 2.5;
     if (c.type === 'cloud') nb.cloud = 3;   // 3 sn sonra kaybolur
@@ -1851,6 +1873,14 @@ function paintBlock(c, w, h, type, label, skinId){
   } else if (P === 'checker'){   // dama
     c.fillStyle = 'rgba(0,0,0,.18)';
     for (let x = -w/2, i = 0; x < w/2; x += 10, i++) for (let y = -h/2, j = 0; y < h/2; y += 10, j++) if ((i + j) % 2) c.fillRect(x, y, 10, 10);
+  } else if (P === 'confettiP'){   // konfeti benekleri
+    const cc = ['#ffffff', '#ffd54a', '#1b2a4a']; for (let i = 0; i < 10; i++){ c.fillStyle = cc[i % 3]; c.globalAlpha = .55; c.fillRect(-w/2 + 4 + (i*29 % (w - 8)), -h/2 + 4 + (i*11 % (h - 8)), 4, 3); } c.globalAlpha = 1;
+  } else if (P === 'powder'){   // pudra şekeri
+    c.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 18; i++){ c.beginPath(); c.arc(-w/2 + 3 + (i*23 % (w - 6)), -h/2 + 3 + (i*7 % (h - 6)), 1.4, 0, 7); c.fill(); }
+  } else if (P === 'drip'){   // eriyen krem
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(-w/2, -h/2); c.lineTo(w/2, -h/2); for (let x = w/2; x >= -w/2; x -= 9) c.lineTo(x, -h/2 + 4 + ((x/9 | 0) % 2 ? 6 : 1)); c.fill();
+  } else if (P === 'cakeP'){   // pasta katları
+    c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(-w/2, -h/2, w, 5); c.fillStyle = 'rgba(120,60,40,.35)'; c.fillRect(-w/2, 1, w, 3);
   } else if (P === 'rainbow'){   // gökkuşağı şeritleri
     const rc = ['#ff6b6b', '#ffa94d', '#ffd93d', '#6bcb77', '#4d96ff', '#9b5de5'];
     for (let i = 0; i < 6; i++){ c.fillStyle = rc[i]; c.globalAlpha = .55; c.fillRect(-w/2, -h/2 + i*h/6, w, h/6 + .5); }
@@ -1925,6 +1955,33 @@ function paintBlock(c, w, h, type, label, skinId){
   if (type === 'sponge'){   // sünger delikleri
     c.fillStyle = 'rgba(180,140,20,.45)';
     for (const [sx2, sy2, r] of [[-w*.32, -4, 3.5], [-w*.12, 6, 2.5], [w*.05, -6, 3], [w*.25, 4, 3.8], [w*.38, -5, 2.2], [-w*.4, 7, 2]]){ c.beginPath(); c.arc(sx2, sy2, r, 0, 7); c.fill(); }
+  }
+  if (type === 'confetti'){   // rengârenk konfeti
+    const cc = ['#ff4d6d', '#ffd54a', '#5ec8a6', '#7fb5ff', '#c58bff', '#ff9f43'];
+    for (let i = 0; i < 14; i++){ c.fillStyle = cc[i % 6]; c.fillRect(-w/2 + 5 + (i*37 % (w - 10)), -h/2 + 4 + (i*13 % (h - 8)), 4, 3); }
+  }
+  if (type === 'candy2'){   // ambalajlı şeker: iki uçta büküm
+    c.fillStyle = 'rgba(255,255,255,.55)'; for (let x = -w/2 + 10; x < w/2 - 8; x += 12) c.fillRect(x, -h/2, 5, h);
+    c.fillStyle = shade(col, -.2); for (const sx2 of [-1, 1]){ c.beginPath(); c.moveTo(sx2*w/2, -6); c.lineTo(sx2*(w/2 + 9), -12); c.lineTo(sx2*(w/2 + 9), 12); c.lineTo(sx2*w/2, 6); c.fill(); }
+  }
+  if (type === 'icecream'){   // dondurma: krem damlaları ve süs
+    c.fillStyle = '#fff4f8'; c.beginPath(); c.moveTo(-w/2, -h/2); c.lineTo(w/2, -h/2);
+    for (let x = w/2; x >= -w/2; x -= 10) c.lineTo(x, -h/2 + 5 + ((x/10) % 2 ? 5 : 0)); c.fill();
+    const sp = ['#ff4d6d', '#7fe0ff', '#ffd54a', '#9dff7a']; for (let i = 0; i < 8; i++){ c.fillStyle = sp[i % 4]; c.fillRect(-w/2 + 8 + i*9, 2 + (i % 2)*5, 3, 1.6); }
+  }
+  if (type === 'sandc'){   // kumdan kale: mazgallar
+    c.fillStyle = shade(col, -.15); for (let x = -w/2 + 4; x < w/2 - 4; x += 14) c.fillRect(x, -h/2 - 6, 8, 7);
+    c.fillStyle = 'rgba(120,80,30,.35)'; c.fillRect(-5, 0, 10, h/2);
+  }
+  if (type === 'pumpkin'){   // balkabağı yüzü
+    c.strokeStyle = shade(col, -.25); c.lineWidth = 1.5; for (const x of [-w*.25, w*.25]){ c.beginPath(); c.moveTo(x, -h/2); c.quadraticCurveTo(x*1.2, 0, x, h/2); c.stroke(); }
+    c.fillStyle = '#3a1d00'; c.beginPath(); c.moveTo(-14, -6); c.lineTo(-6, -6); c.lineTo(-10, -12); c.fill(); c.beginPath(); c.moveTo(6, -6); c.lineTo(14, -6); c.lineTo(10, -12); c.fill();
+    c.beginPath(); c.moveTo(-14, 2); c.lineTo(14, 2); c.lineTo(8, 9); c.lineTo(3, 5); c.lineTo(-3, 9); c.lineTo(-8, 5); c.fill();
+  }
+  if (type === 'cake'){   // pasta: krem ve mumlar
+    c.fillStyle = '#ffffff'; c.fillRect(-w/2, -h/2, w, 7); c.fillStyle = '#ff6b9a'; for (let x = -w/2 + 4; x < w/2; x += 8){ c.beginPath(); c.arc(x, -h/2 + 7, 3, 0, Math.PI); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(-w/2, 4, w, 2);
+    for (const x of [-12, 0, 12]){ c.fillStyle = '#7fb5ff'; c.fillRect(x - 1.5, -h/2 - 9, 3, 9); c.fillStyle = '#ffc93c'; c.beginPath(); c.ellipse(x, -h/2 - 11, 2, 3, 0, 0, 7); c.fill(); }
   }
   if (type === 'gift'){   // hediye kutusu: kurdele ve fiyonk
     c.fillStyle = '#ffd54a'; c.fillRect(-4, -h/2, 8, h); c.fillRect(-w/2, -3, w, 6);
@@ -2110,6 +2167,27 @@ function paintSky(c, w, h, f, id){
     }
     c.restore();
   }
+  if (S.kites){   // uçurtmalar
+    const tt = performance.now()/1000; c.save(); c.globalAlpha = Math.max(0, 1 - f*1.3);
+    [[.2, .2, '#ff4d6d'], [.55, .12, '#ffd54a'], [.8, .28, '#5ec8a6']].forEach(([kx, ky, col], i) => { const x = w*kx + Math.sin(tt + i)*6*k, y = h*ky + Math.cos(tt*1.3 + i)*4*k, z = 11*k;
+      c.fillStyle = col; c.beginPath(); c.moveTo(x, y - z); c.lineTo(x + z*.7, y); c.lineTo(x, y + z*1.2); c.lineTo(x - z*.7, y); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = Math.max(.5, k); c.beginPath(); c.moveTo(x, y + z*1.2); c.quadraticCurveTo(x - 8*k, y + 30*k, x + 4*k, y + 50*k); c.stroke(); });
+    c.restore();
+  }
+  if (S.beach){   // güneş ve deniz ufku
+    c.save(); c.globalAlpha = Math.max(0, 1 - f*1.3);
+    c.fillStyle = '#fff3a0'; c.beginPath(); c.arc(w*.78, h*.18, 22*k, 0, 7); c.fill();
+    c.fillStyle = 'rgba(40,150,220,.55)'; c.fillRect(0, h*.62, w, h*.1);
+    c.fillStyle = 'rgba(255,255,255,.5)'; for (let x = 0; x < w; x += 18*k) c.fillRect(x, h*.62, 9*k, 1.5*k);
+    c.restore();
+  }
+  if (S.bats){   // yarasalar
+    const tt = performance.now()/1000; c.save(); c.fillStyle = 'rgba(10,0,20,.85)';
+    for (let i = 0; i < 4; i++){ const x = ((tt*20*(1 + i*.3) + i*90*k) % (w + 40)) - 20, y = h*(.15 + i*.08) + Math.sin(tt*3 + i)*6*k, fl = Math.sin(tt*14 + i)*4*k;
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 6*k, y - 4*k - fl, x - 12*k, y + fl*.3); c.quadraticCurveTo(x - 6*k, y + 1*k, x, y + 3*k);
+      c.quadraticCurveTo(x + 6*k, y + 1*k, x + 12*k, y + fl*.3); c.quadraticCurveTo(x + 6*k, y - 4*k - fl, x, y); c.fill(); }
+    c.restore();
+  }
   if (S.moon){
     const mx = w*.8, my = h*.25, r = 22*k;
     c.fillStyle = '#f4f1d0'; c.beginPath(); c.arc(mx, my, r, 0, 7); c.fill();
@@ -2175,7 +2253,7 @@ function render(){
   }
 
   // Yılbaşı: Sonsuz Kule zemininde süslü ağaç
-  if (evActive() && !G.P && gy < H + 120) drawXmasTree(52, gy);
+  const EVd = curEvent(); if (EVd && !G.P && gy < H + 120) drawEventDecor(EVd, 52, gy);
 
   // Roket seviyesinde uzay çizgisi
   if (G.L && G.L.g === 'rocket' && G.state === 'play'){
@@ -2272,12 +2350,8 @@ function render(){
     }
   }
 
-  // Yılbaşı: Aralık boyunca Sonsuz Kule'de ve menüde hafif kar
-  if (evActive() && !G.P && !skyObj().snow && G.state !== 'rocket'){
-    const t = performance.now()/1000; ctx.fillStyle = 'rgba(255,255,255,.7)';
-    for (let i = 0; i < 30; i++){ const x = ((i*97.3 + Math.sin(t*.7 + i)*14) % W + W) % W, y = (i*61.7 + t*(16 + (i % 4)*8)) % (H + 10) - 5;
-      ctx.beginPath(); ctx.arc(x, y, 1.1 + (i % 3)*.5, 0, 7); ctx.fill(); }
-  }
+  // Etkinlik: Sonsuz Kule'de ve menüde yağan süsler (kar, konfeti, şeker, yaprak)
+  { const E = curEvent(); if (E && !G.P && !(E.fall === 'snow' && skyObj().snow) && G.state !== 'rocket') drawEventFall(E); }
   // Gezegen süsleri: kar, kor, spor
   if (G.P && (G.P.snow || G.P.embers || G.P.spores) && G.state !== 'rocket'){
     const P = G.P, t = performance.now()/1000;
@@ -2548,6 +2622,7 @@ function renderQuests(){
   ensureQuests();
   const ev = ensureEvent();
   $('qTabX').classList.toggle('hidden', !ev);
+  if (ev) $('qTabX').textContent = `${ev.icon} ${ev.name}`;
   if (qTab === 'x' && !ev) qTab = 'd';
   if (qTab === 'x'){
     document.querySelectorAll('.qtab').forEach(t => { t.classList.toggle('on', t.dataset.q === 'x'); t.classList.toggle('dot', t.dataset.q !== 'x' && t.dataset.q !== 'x' && setReady(t.dataset.q)); });
@@ -2599,43 +2674,69 @@ function openChest(){
 }
 
 
-// ---------- Yılbaşı etkinliği (sadece Aralık) ----------
-// Aralık boyunca: Sonsuz Kule'de hediye kutusu blokları, kar, süslü ağaç ve özel görevler.
-// Görev ödülleri: jeton, "Yılbaşı Gecesi" gökyüzü ve "Yılbaşı Ağacı" blokları (sadece bu etkinlikte kazanılır).
-function evActive(){ return new Date().getMonth() === 11; }
-const EV_QUESTS = [
-  {k:'gift',    n:15, txt:n => `${n} hediye kutusu bloğu yerleştir`,  r:{coins:150}},
-  {k:'perfect', n:40, txt:n => `${n} mükemmel koyuş yap`,             r:{sky:'xmas'}},
-  {k:'height',  n:25, txt:n => `Sonsuz Kule'de ${n}. kata çık`,       r:{blocks:'xtree'}, max:true},
-  {k:'games',   n:20, txt:n => `${n} oyun oyna`,                      r:{coins:300}},
-];
+// ---------- Etkinlikler ----------
+// Yılın belli günlerinde kendiliğinden başlar: özel bloklar (+5 jeton), süsler, 4 görev ve büyük hediye.
+// Bayram tarihleri her yıl değişir (yaklaşık tarihler, gerekirse buradan düzelt).
+const BAYRAMLAR = ['2027-03-09', '2027-05-16', '2028-02-26', '2028-05-04', '2029-02-14', '2029-04-23', '2030-02-04', '2030-04-12', '2031-01-24', '2031-04-02'];
+const inBayram = d => BAYRAMLAR.some(x => { const s0 = new Date(x + 'T00:00'), e0 = new Date(s0); s0.setDate(s0.getDate() - 1); e0.setDate(e0.getDate() + 4); return d >= s0 && d < e0; });
+const EVENTS = {
+  xmas: {name:'Yılbaşı', icon:'🎄', when:d => d.getMonth() === 11, end:d => new Date(d.getFullYear() + 1, 0, 1),
+         blocks:['gift'], fall:'snow', decor:'tree', chestIcon:'🎅',
+         quests:[{k:'gift', n:15, r:{coins:150}}, {k:'perfect', n:40, r:{sky:'xmas'}}, {k:'height', n:25, r:{blocks:'xtree'}, max:true}, {k:'games', n:20, r:{coins:300}}]},
+  k23:  {name:'23 Nisan', icon:'🎈', when:d => d.getMonth() === 3 && d.getDate() >= 16 && d.getDate() <= 30, end:d => new Date(d.getFullYear(), 4, 1),
+         blocks:['confetti'], fall:'confetti', decor:'balloons', chestIcon:'🎈',
+         quests:[{k:'gift', n:12, r:{coins:150}}, {k:'games', n:10, r:{blocks:'renkli'}}, {k:'perfect', n:30, r:{sky:'ucurtma'}}, {k:'height', n:23, r:{coins:230}, max:true}]},
+  bay:  {name:'Bayram', icon:'🍬', when:d => inBayram(d), end:d => { const n0 = new Date(d); n0.setDate(n0.getDate() + 1); while (inBayram(n0)) n0.setDate(n0.getDate() + 1); n0.setHours(0, 0, 0, 0); return n0; },
+         blocks:['candy2'], fall:'candy', decor:'bowl', chestIcon:'🍬', allowance:50,
+         quests:[{k:'gift', n:10, r:{coins:120}}, {k:'perfect', n:25, r:{blocks:'lokum'}}, {k:'games', n:8, r:{coins:150}}, {k:'height', n:20, r:{coins:200}, max:true}]},
+  yaz:  {name:'Yaz', icon:'🏖️', when:d => d.getMonth() === 6 || d.getMonth() === 7, end:d => new Date(d.getFullYear(), 8, 1),
+         blocks:['icecream', 'sandc'], fall:null, decor:'beach', chestIcon:'🏖️',
+         quests:[{k:'gift', n:20, r:{coins:150}}, {k:'perfect', n:50, r:{sky:'plaj'}}, {k:'height', n:30, r:{blocks:'dondurma'}, max:true}, {k:'games', n:30, r:{coins:300}}]},
+  cadi: {name:'Cadılar Bayramı', icon:'🎃', when:d => d.getMonth() === 9 && d.getDate() >= 18, end:d => new Date(d.getFullYear(), 10, 1),
+         blocks:['pumpkin'], fall:'leaves', decor:'pumpkins', chestIcon:'🎃',
+         quests:[{k:'gift', n:13, r:{coins:130}}, {k:'perfect', n:31, r:{sky:'cadi'}}, {k:'games', n:13, r:{mascot:'bat'}}, {k:'height', n:31, r:{coins:310}, max:true}]},
+  dg:   {name:'Doğum Günü', icon:'🎂', when:d => d.getMonth() === 10 && d.getDate() >= 26, end:d => new Date(d.getFullYear(), 11, 1),
+         blocks:['cake'], fall:'confetti', decor:'cake', chestIcon:'🎂', gift:200,
+         quests:[{k:'gift', n:10, r:{coins:100}}, {k:'games', n:5, r:{hat:'party'}}, {k:'perfect', n:20, r:{blocks:'pasta'}}, {k:'height', n:20, r:{coins:200}, max:true}]},
+};
+const EV_QTXT = {gift:n => `${n} etkinlik bloğu yerleştir`, perfect:n => `${n} mükemmel koyuş yap`, height:n => `Sonsuz Kule'de ${n}. kata çık`, games:n => `${n} oyun oyna`};
+const EVENT_BLOCKS = ['gift', 'confetti', 'candy2', 'icecream', 'sandc', 'pumpkin', 'cake'];
 const EV_CHEST = 500;
+function curEvent(){ const d = new Date(); for (const id in EVENTS) if (EVENTS[id].when(d)) return Object.assign({id}, EVENTS[id]); return null; }
+function evActive(){ return !!curEvent(); }
 function ensureEvent(){
-  if (!evActive()) return false;
-  const id = 'x' + new Date().getFullYear();
+  const E = curEvent(); if (!E) return null;
+  const id = (E.id === 'xmas' ? 'x' : E.id) + new Date().getFullYear() + (E.id === 'bay' ? '-' + new Date().getMonth() : '');
   if (!save.ev || save.ev.id !== id){ save.ev = {id, p:{}, got:[], chest:false}; persist(); }
-  return true;
+  return E;
 }
 function evProg(k, amt, isMax){
-  if (!ensureEvent()) return;
-  const q = EV_QUESTS.find(e => e.k === k); if (!q) return;
+  const E = ensureEvent(); if (!E) return;
+  const q = E.quests.find(e => e.k === k); if (!q) return;
   const before = save.ev.p[k] || 0;
   const v = Math.min(q.n, isMax || q.max ? Math.max(before, amt) : before + amt);
   if (v === before) return;
   save.ev.p[k] = v;
-  if (v >= q.n && before < q.n && G && G.state === 'play') G.banner = {txt:'🎄 YILBAŞI GÖREVİ TAMAM!', sub:q.txt(q.n), t:3};
+  if (v >= q.n && before < q.n && G && G.state === 'play') G.banner = {txt:`${E.icon} ${E.name.toLocaleUpperCase('tr')} GÖREVİ TAMAM!`, sub:EV_QTXT[q.k](q.n), t:3};
   persist();
 }
-const evReady = () => ensureEvent() && (EV_QUESTS.some((q, i) => (save.ev.p[q.k] || 0) >= q.n && !save.ev.got.includes(i)) || (!save.ev.chest && save.ev.got.length === EV_QUESTS.length));
-const evRewardText = r => r.coins ? `● ${r.coins}` : r.sky ? '🌌 Gökyüzü' : '🎄 Bloklar';
+const evReady = () => { const E = ensureEvent(); return !!E && (E.quests.some((q, i) => (save.ev.p[q.k] || 0) >= q.n && !save.ev.got.includes(i)) || (!save.ev.chest && save.ev.got.length === E.quests.length)); };
+const evRewardText = r => r.coins ? `● ${r.coins}` : r.sky ? '🌌 Gökyüzü' : r.blocks ? '🧱 Bloklar' : r.mascot ? '🐾 Maskot' : '🎩 Şapka';
+function evRewardName(r){
+  if (r.sky) return `Ödül: ${SKIES[r.sky].name} gökyüzü`;
+  if (r.blocks) return `Ödül: ${BLOCK_SKINS[r.blocks].name} blokları`;
+  if (r.mascot) return `Ödül: ${MASCOTS[r.mascot].name} maskotu`;
+  if (r.hat) return `Ödül: ${HATS[r.hat].name}`;
+  return '';
+}
 function renderEvent(){
-  const box = $('qList'); box.innerHTML = '';
-  EV_QUESTS.forEach((q, i) => {
+  const E = ensureEvent(), box = $('qList'); box.innerHTML = '';
+  E.quests.forEach((q, i) => {
     const p = save.ev.p[q.k] || 0, done = p >= q.n, got = save.ev.got.includes(i), el = document.createElement('div');
     el.className = 'item quest' + (got ? ' got' : '');
-    const rn = q.r.sky ? `<br><small>Ödül: ${SKIES[q.r.sky].name} gökyüzü</small>` : q.r.blocks ? `<br><small>Ödül: ${BLOCK_SKINS[q.r.blocks].name} blokları</small>` : '';
-    el.innerHTML = `<div class="info"><div class="qdiff">🎄 Yılbaşı</div><b>${q.txt(q.n)}</b>
-      <div class="qbar"><i style="width:${p/q.n*100}%"></i></div><small>${p} / ${q.n}</small>${rn}</div>`;
+    const rn = evRewardName(q.r);
+    el.innerHTML = `<div class="info"><div class="qdiff">${E.icon} ${E.name}</div><b>${EV_QTXT[q.k](q.n)}</b>
+      <div class="qbar"><i style="width:${p/q.n*100}%"></i></div><small>${p} / ${q.n}</small>${rn ? '<br><small>' + rn + '</small>' : ''}</div>`;
     const b = document.createElement('button');
     b.className = 'btn small' + (done && !got ? ' gold' : '');
     b.textContent = got ? '✓' : evRewardText(q.r);
@@ -2643,30 +2744,92 @@ function renderEvent(){
     b.onclick = () => { initAudio(); claimEvent(i); };
     el.appendChild(b); box.appendChild(el);
   });
-  const all = save.ev.got.length === EV_QUESTS.length, cb = $('qChest');
+  const all = save.ev.got.length === E.quests.length, cb = $('qChest');
   cb.disabled = !all || save.ev.chest;
   cb.className = 'btn' + (all && !save.ev.chest ? ' gold' : '');
-  cb.textContent = save.ev.chest ? '🎅 Büyük hediye açıldı ✓' : `🎅 Büyük hediye · ● ${EV_CHEST}`;
+  cb.textContent = save.ev.chest ? `${E.chestIcon} Büyük hediye açıldı ✓` : `${E.chestIcon} Büyük hediye · ● ${EV_CHEST}`;
   $('qChestNote').textContent = save.ev.chest ? '' : 'Dört görevin ödülünü alınca açılır';
-  const now = new Date(), end = new Date(now.getFullYear() + 1, 0, 1), ms = end - now;
+  const now = new Date(), ms = E.end(now) - now;
   $('qTimer').textContent = `Etkinliğin bitmesine: ${Math.floor(ms/864e5)} gün ${Math.floor(ms/36e5) % 24} saat`;
   $('qCoins').textContent = save.coins;
 }
 function claimEvent(i){
-  const q = EV_QUESTS[i]; if (!q || save.ev.got.includes(i) || (save.ev.p[q.k] || 0) < q.n) return;
+  const E = ensureEvent(), q = E && E.quests[i]; if (!q || save.ev.got.includes(i) || (save.ev.p[q.k] || 0) < q.n) return;
   save.ev.got.push(i);
-  if (q.r.coins) save.coins += q.r.coins;
-  if (q.r.sky && !save.ownedSky.includes(q.r.sky)){ save.ownedSky.push(q.r.sky); toast('🌌 ' + tx('Yeni gökyüzü!'), tx(SKIES[q.r.sky].name)); }
-  if (q.r.blocks && !save.ownedBlocks.includes(q.r.blocks)){ save.ownedBlocks.push(q.r.blocks); toast('🎄 ' + tx('Yeni bloklar!'), tx(BLOCK_SKINS[q.r.blocks].name)); }
+  const r = q.r;
+  if (r.coins) save.coins += r.coins;
+  if (r.sky && !save.ownedSky.includes(r.sky)){ save.ownedSky.push(r.sky); toast('🌌 ' + tx('Yeni gökyüzü!'), tx(SKIES[r.sky].name)); }
+  if (r.blocks && !save.ownedBlocks.includes(r.blocks)){ save.ownedBlocks.push(r.blocks); toast('🧱 ' + tx('Yeni bloklar!'), tx(BLOCK_SKINS[r.blocks].name)); }
+  if (r.mascot && !save.ownM.includes(r.mascot)){ save.ownM.push(r.mascot); toast('🐾 ' + tx('Yeni maskot!'), tx(MASCOTS[r.mascot].name)); }
+  if (r.hat){ if (!save.ownH.includes(r.hat)){ save.ownH.push(r.hat); toast('🎩 ' + tx('Yeni şapka!'), tx(HATS[r.hat].name)); } else { save.coins += 120; toast('🎩 ' + tx('Şapka zaten sende'), '+120 ' + tx('jeton')); } }
   persist();
   [659, 784, 988, 1319].forEach((f, k) => setTimeout(() => beep(f, .16, 'triangle', .11), k*90)); vib(30);
   renderQuests();
 }
 function openEventChest(){
-  if (save.ev.chest || save.ev.got.length !== EV_QUESTS.length) return;
+  const E = ensureEvent(); if (!E || save.ev.chest || save.ev.got.length !== E.quests.length) return;
   save.ev.chest = true; save.coins += EV_CHEST; persist();
   [523, 659, 784, 1047, 1319].forEach((f, k) => setTimeout(() => beep(f, .2, 'triangle', .12), k*110)); vib([30, 30, 60]);
   renderQuests();
+}
+// Bayram harçlığı (her bayram günü) ve doğum günü hediyesi (yılda bir)
+function eventGifts(){
+  const E = ensureEvent(); if (!E) return;
+  const today = dateStr(new Date());
+  if (E.allowance && save.ev.al !== today){ save.ev.al = today; save.coins += E.allowance; persist(); toast(`🍬 ${tx('Bayram harçlığı')}`, `+${E.allowance} ${tx('jeton')}`); }
+  if (E.gift && !save.ev.gift){ save.ev.gift = true; save.coins += E.gift; persist(); toast(`🎂 ${tx('Kule Dengesi\'nin doğum günü!')}`, `${tx('Hediyen')}: +${E.gift} ${tx('jeton')}`); }
+}
+// Etkinlik süsleri: zeminde kulenin solunda
+function drawEventDecor(E, x, gy){
+  if (E.decor === 'tree') return drawXmasTree(x, gy);
+  const t = performance.now()/1000;
+  ctx.save(); ctx.translate(x, gy); ctx.scale(1.6, 1.6);
+  if (E.decor === 'balloons'){
+    const cols = ['#ff4d6d', '#ffd54a', '#5ec8a6', '#7fb5ff', '#c58bff'];
+    cols.forEach((c, i) => { const bx = -14 + i*7, by = -60 - (i % 2)*12 + Math.sin(t*1.5 + i)*3;
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(bx, by + 9); ctx.stroke();
+      ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(bx, by, 7, 9, 0, 0, 7); ctx.fill(); });
+    ctx.fillStyle = '#8d6e63'; ctx.fillRect(-3, -6, 6, 6);
+  } else if (E.decor === 'bowl'){
+    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.ellipse(0, -10, 22, 10, 0, 0, Math.PI); ctx.fill();
+    const cc = ['#ff6b9a', '#ffd54a', '#7fe0ff', '#9dff7a', '#ffffff'];
+    for (let i = 0; i < 7; i++){ ctx.fillStyle = cc[i % 5]; ctx.beginPath(); ctx.ellipse(-15 + i*5, -12 - (i % 3)*3, 4, 2.5, i, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#e74c3c'; ctx.fillRect(-22, -11, 44, 2);
+  } else if (E.decor === 'beach'){
+    ctx.strokeStyle = '#8d6e63'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(4, -48); ctx.stroke();
+    ['#ff4d6d', '#ffffff', '#ff4d6d', '#ffffff'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(4, -50); ctx.arc(4, -48, 26, Math.PI + i*Math.PI/4, Math.PI + (i + 1)*Math.PI/4); ctx.fill(); });
+    ctx.fillStyle = '#7fe0ff'; ctx.beginPath(); ctx.arc(18, -5, 5, 0, 7); ctx.fill();
+  } else if (E.decor === 'pumpkins'){
+    for (const [px, r] of [[-10, 11], [10, 8]]){
+      ctx.fillStyle = '#ff8c1a'; ctx.beginPath(); ctx.ellipse(px, -r, r*1.2, r, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#3d7a2a'; ctx.fillRect(px - 1.5, -r*2 - 3, 3, 5);
+      ctx.fillStyle = `rgba(255,230,90,${.7 + .3*Math.sin(t*6 + px)})`;
+      ctx.beginPath(); ctx.moveTo(px - r*.5, -r*1.2); ctx.lineTo(px - r*.2, -r*1.2); ctx.lineTo(px - r*.35, -r*1.5); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(px + r*.2, -r*1.2); ctx.lineTo(px + r*.5, -r*1.2); ctx.lineTo(px + r*.35, -r*1.5); ctx.fill();
+      ctx.fillRect(px - r*.45, -r*.7, r*.9, r*.25);
+    }
+  } else if (E.decor === 'cake'){
+    ctx.fillStyle = '#f7c6d9'; rr(-20, -18, 40, 18, 4); ctx.fill();
+    ctx.fillStyle = '#ffffff'; rr(-14, -30, 28, 13, 4); ctx.fill();
+    ctx.fillStyle = '#ff6b9a'; for (let i = -18; i < 20; i += 6){ ctx.beginPath(); ctx.arc(i, -18, 2.5, 0, Math.PI); ctx.fill(); }
+    for (const cx2 of [-8, 0, 8]){ ctx.fillStyle = '#7fb5ff'; ctx.fillRect(cx2 - 1.2, -40, 2.4, 10);
+      ctx.fillStyle = `rgba(255,200,60,${.7 + .3*Math.sin(t*12 + cx2)})`; ctx.beginPath(); ctx.ellipse(cx2, -43, 2, 3.4, 0, 0, 7); ctx.fill(); }
+  }
+  ctx.restore();
+}
+// Yağan süsler: kar, konfeti, şeker, yaprak
+function drawEventFall(E){
+  if (!E.fall) return;
+  const t = performance.now()/1000, cols = E.fall === 'leaves' ? ['#ff8c1a', '#c0392b', '#e5a00d'] : E.fall === 'candy' ? ['#ff6b9a', '#ffd54a', '#7fe0ff', '#9dff7a'] : ['#ff4d6d', '#ffd54a', '#5ec8a6', '#7fb5ff', '#c58bff'];
+  for (let i = 0; i < 30; i++){
+    const x = ((i*97.3 + Math.sin(t*.7 + i)*14) % W + W) % W, y = (i*61.7 + t*(16 + (i % 4)*8)) % (H + 10) - 5;
+    if (E.fall === 'snow'){ ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(x, y, 1.1 + (i % 3)*.5, 0, 7); ctx.fill(); continue; }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t*2 + i); ctx.fillStyle = cols[i % cols.length]; ctx.globalAlpha = .8;
+    if (E.fall === 'leaves'){ ctx.beginPath(); ctx.ellipse(0, 0, 4, 2, 0, 0, 7); ctx.fill(); }
+    else if (E.fall === 'candy'){ ctx.beginPath(); ctx.ellipse(0, 0, 3, 2, 0, 0, 7); ctx.fill(); ctx.fillRect(-5, -1, 2, 2); ctx.fillRect(3, -1, 2, 2); }
+    else ctx.fillRect(-2, -1, 4, 2.4);
+    ctx.restore();
+  }
 }
 // Süslü yılbaşı ağacı (zeminde, kulenin yanında)
 function drawXmasTree(x, gy){
@@ -3851,7 +4014,7 @@ function show(id){
     $('seasonBadge').classList.toggle('hidden', !ssReady());
     $('wheelBadge').classList.toggle('hidden', !wheelReady());
     $('lvBadge').classList.toggle('hidden', !starChestReady());
-    $('evNote').textContent = evActive() ? '🎄 Yılbaşı etkinliği! Görevler → 🎄 Yılbaşı' : '';
+    { const E = curEvent(); $('evNote').textContent = E ? `${E.icon} ${E.name} etkinliği! Görevler → ${E.icon} ${E.name}` : ''; if (E) eventGifts(); }
   }
   if (id === 'quests') renderQuests();
   if (id === 'weekly') renderWeekly();
@@ -3878,6 +4041,7 @@ const MASCOTS = {
   frog:    {name:'Kurbağa', price:300},
   penguin: {name:'Penguen', price:350},
   robot:   {name:'Robot',   price:450},
+  bat:     {name:'Yarasa',  event:'cadi'},
 };
 const HATS = {
   none:   {name:'Şapka yok',        price:0},
@@ -3921,6 +4085,16 @@ function paintMascot(c, x, y, kind, hat, t, mood = 0){
     c.fillStyle = '#ffa630'; c.beginPath(); c.moveTo(-2.5, -15); c.lineTo(2.5, -15); c.lineTo(0, -12); c.fill();
     c.fillRect(-6, -1.5, 4, 2); c.fillRect(2, -1.5, 4, 2);
     headY = -24;
+  } else if (kind === 'bat'){
+    const fl = Math.sin(t*10)*3;
+    c.fillStyle = '#3b2a4a';
+    c.beginPath(); c.moveTo(-5, -12); c.quadraticCurveTo(-14, -20 - fl, -20, -10 + fl*.4); c.quadraticCurveTo(-12, -11, -5, -6); c.fill();
+    c.beginPath(); c.moveTo(5, -12); c.quadraticCurveTo(14, -20 - fl, 20, -10 + fl*.4); c.quadraticCurveTo(12, -11, 5, -6); c.fill();
+    c.beginPath(); c.ellipse(0, -10, 7, 9, 0, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(-6, -16); c.lineTo(-4, -23); c.lineTo(-1, -17); c.moveTo(6, -16); c.lineTo(4, -23); c.lineTo(1, -17); c.fill();
+    c.fillStyle = '#ffd54a'; c.beginPath(); c.arc(-2.6, -12, 1.8, 0, 7); c.arc(2.6, -12, 1.8, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.fillRect(-2, -7, 1.3, 2); c.fillRect(.7, -7, 1.3, 2);
+    headY = -22;
   } else if (kind === 'robot'){
     c.fillStyle = '#9aa7c7'; rr(-8, -14, 16, 13, 3, c); c.fill();
     c.fillStyle = '#c3cde6'; rr(-7.5, -28, 15, 12, 3, c); c.fill();
@@ -3977,6 +4151,9 @@ function drawMascot(){
 }
 function petItem(kind, id, def){
   const own = (kind === 'm' ? save.ownM : save.ownH).includes(id) || def.price === 0;
+  if (def.event && !own){   // sadece etkinlikte kazanılır: mağazada görünür ama alınamaz
+    def.price = def.price ?? Infinity;
+  }
   const sel = (kind === 'm' ? save.mascot : save.hat) === id;
   const d = document.createElement('div'); d.className = 'item';
   d.appendChild(previewCanvas(c => {
@@ -3988,6 +4165,7 @@ function petItem(kind, id, def){
   const b = document.createElement('button'); b.className = 'btn small';
   if (sel){ b.textContent = 'Seçili'; b.disabled = true; }
   else if (own) b.textContent = 'Seç';
+  else if (def.event){ b.textContent = `${EVENTS[def.event].icon} Etkinlik`; b.disabled = true; }
   else { b.textContent = def.price + ' ●'; b.disabled = save.coins < def.price; }
   b.onclick = () => {
     if (!own){ save.coins -= def.price; (kind === 'm' ? save.ownM : save.ownH).push(id); beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 90); vib(30); }
@@ -4067,13 +4245,13 @@ function skinItem(kind, id, def){
   }));
   const info = document.createElement('div'); info.className = 'info';
   const viaSub = owned && def.premium && !(kind === 'blocks' ? save.ownedBlocks : save.ownedSky).includes(id);
-  info.innerHTML = `<b>${def.name}</b>${def.season ? '<br><span class="prem">🎟️ Sezon kartı ödülü</span>' : ''}${def.event ? '<br><span class="prem">🎄 Yılbaşı etkinliği ödülü</span>' : ''}${def.wheel ? '<br><span class="prem">🎡 Şans çarkı: 5 parça topla</span>' : ''}${def.premium ? `<br><span class="prem">💎 Premium${viaSub ? ' · paketinde' : ''}</span>` : ''}`;
+  info.innerHTML = `<b>${def.name}</b>${def.season ? '<br><span class="prem">🎟️ Sezon kartı ödülü</span>' : ''}${def.event ? `<br><span class="prem">${EVENTS[def.event].icon} ${EVENTS[def.event].name} etkinliği ödülü</span>` : ''}${def.wheel ? '<br><span class="prem">🎡 Şans çarkı: 5 parça topla</span>' : ''}${def.premium ? `<br><span class="prem">💎 Premium${viaSub ? ' · paketinde' : ''}</span>` : ''}`;
   d.appendChild(info);
   const b = document.createElement('button'); b.className = 'btn small';
   if (selected){ b.textContent = 'Seçili'; b.disabled = true; }
   else if (owned) b.textContent = 'Seç';
   else if (def.season){ b.textContent = '🎟️ Sezon'; b.disabled = true; }
-  else if (def.event){ b.textContent = '🎄 Etkinlik'; b.disabled = true; }
+  else if (def.event){ b.textContent = `${EVENTS[def.event].icon} Etkinlik`; b.disabled = true; }
   else if (def.wheel){ b.textContent = `🧩 ${save.pieces || 0}/5`; b.disabled = true; }
   else if (def.premium) b.textContent = def.premium;
   else { b.textContent = def.price + ' ●'; b.disabled = save.coins < def.price; }

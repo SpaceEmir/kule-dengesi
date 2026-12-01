@@ -51,11 +51,11 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 10. [x] **Yavaş vinç güçlendirmesi**: 5 saniye boyunca vinç yavaş sallanır
 
 ### 🎉 Etkinlikler (yılın belli günlerinde)
-11. [ ] **23 Nisan Çocuk Bayramı**: Rengârenk bloklar, çocuklara özel görevler ve ödüller
-12. [ ] **Bayram etkinliği** (Ramazan ve Kurban Bayramı): Bayram şekeri blokları, bayram harçlığı jetonu
-13. [ ] **Yaz etkinliği**: Plaj gökyüzü, dondurma ve kumdan kale blokları
-14. [ ] **Cadılar Bayramı** (Ekim): Balkabağı blokları, gece gökyüzü, yarasa maskot
-15. [ ] **Oyunun doğum günü**: Her yıl o gün herkese pasta blokları ve hediye
+11. [x] **23 Nisan Çocuk Bayramı**: Rengârenk bloklar, çocuklara özel görevler ve ödüller
+12. [x] **Bayram etkinliği** (Ramazan ve Kurban Bayramı): Bayram şekeri blokları, bayram harçlığı jetonu
+13. [x] **Yaz etkinliği**: Plaj gökyüzü, dondurma ve kumdan kale blokları
+14. [x] **Cadılar Bayramı** (Ekim): Balkabağı blokları, gece gökyüzü, yarasa maskot
+15. [x] **Oyunun doğum günü**: Her yıl o gün herkese pasta blokları ve hediye
 
 ### 👥 Arkadaşlarla
 16. [ ] **Meydan okuma linki**: "Bu kuleyi geçebilir misin?" linki, arkadaşın aynı bloklarla oynar
