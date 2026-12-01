@@ -263,6 +263,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div id="ssXp" class="note" style="margin-top:0"></div>
   <div id="ssDays" class="note" style="margin-top:-8px"></div>
   <button id="ssBuy" class="btn gold">💎 Premium Kart · ₺49,99</button>
+  <button id="ssAd" class="btn small">▶ Reklam izle: +50 XP</button>
   <div class="ssrow sshead"><div class="sstier">#</div><div class="sscell">Ücretsiz</div><div class="sscell prem">💎 Premium</div></div>
   <div id="ssList" style="display:flex;flex-direction:column;gap:6px"></div>
   <div class="note">XP: blok yerleştir, mükemmel yap, seviye geç, görev tamamla</div>
@@ -448,6 +449,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div id="lbMe" class="note" style="margin-top:0"></div>
   <div id="lbFriend" class="hidden" style="display:flex;flex-direction:column;gap:8px;align-items:center">
     <div class="item"><div class="info"><b>Senin arkadaş kodun</b><br><span id="fcMine" class="notx" style="font-size:22px;font-weight:900;letter-spacing:2px">…</span></div><button id="fcCopy" class="btn small">Kopyala</button></div>
+    <button id="fcInvite" class="btn small gold">📨 Davet et: ikiniz de 100 jeton!</button>
     <div class="item"><div class="info"><b>Arkadaş ekle</b><input id="fcIn" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123"></div><button id="fcAdd" class="btn small gold">Ekle</button></div>
   </div>
   <div id="lbTeam" class="hidden" style="display:flex;flex-direction:column;gap:8px;align-items:center"></div>
@@ -528,12 +530,15 @@ const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
   pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0, ss:null, mascot:'cat', hat:'none', ownM:['none', 'cat'], ownH:['none'], custom:{pattern:'none', base:'#46557a', colors:{normal:'#f6c453', wide:'#5ec8a6', small:'#ef7b6c', heavy:'#8a94b8'}}},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
-function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); if (typeof cloudSoon === 'function') cloudSoon(); }
+function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); try { cloudSoon(); } catch (e){} }   // bulut kodu henüz yüklenmediyse sonra kaydedilir
 // ---------- Dil (Türkçe / English) ----------
 // Oyun Türkçe yazıldı. İngilizce seçilince ekrana yazılan her yazı aşağıdaki tablolarla çevrilir.
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
 const LANG = save.lang || (l => l.startsWith('tr') ? 'tr' : l.startsWith('de') ? 'de' : 'en')((navigator.language || 'tr').toLowerCase());
 const EXACT = {
+  'Başlangıç Paketi':'Starter Pack', 'Günün indirimi: %50':'Deal of the day: 50% off', 'Göster':'Show', '📨 Davet et: ikiniz de 100 jeton!':'📨 Invite: you both get 100 coins!',
+  "Kule Dengesi'ni oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!":'Play Tower Balance! If you join with this link we both get 100 coins!', 'Yeni arkadaşın':'Your new friend', 'Davet ödülü!':'Invite reward!',
+  'Arkadaşın listende':'Your friend is on your list', 'Sezon kartı':'Season pass', "Bugünlük reklam XP'si bitti":'No more ad XP today',
   '🎶 Sonsuz Kule şarkısı':'🎶 Endless Tower song', 'Gezegen şarkılarından birini seç':'Pick one of the planet songs', 'Otomatik':'Auto', '🌍 Yeşilova':'🌍 Greenvale', '🧊 Buzul':'🧊 Glacier',
   '💎 Kristal':'💎 Crystal', '🟠 Kızıl Kum':'🟠 Red Sand', '🌗 Gerçek saate göre gökyüzü':'🌗 Sky follows the real clock', 'Akşam gün batımı, gece yıldızlar (Gündüz gökyüzünde)':'Sunset in the evening, stars at night (with the Day sky)',
   '🔁 Son 5 saniyeyi izle':'🔁 Watch the last 5 seconds', '🔁 TEKRAR · yavaş':'🔁 REPLAY · slow',
@@ -705,6 +710,8 @@ const EXACT = {
   'Kod hatalı':'Invalid code', 'Kodu eksiksiz yapıştırdığından emin ol':'Make sure you pasted the whole code', 'Günlük':'Daily', 'Haftalık':'Weekly', '🏆 HAFTALIK GÖREV TAMAM!':'🏆 WEEKLY QUEST COMPLETE!', 'Teşekkürler!':'Thanks!', 'Reklam izle':'Watch an ad', 'Bugün kalan':'Left today', 'İzle':'Watch',
 };
 const PATTERNS = [
+  [/^🎒 Sadece yeni oyunculara · (\d+) gün kaldı$/, '🎒 New players only · $1 days left'], [/^(\d+) jeton \+ her güçlendirmeden (\d+) \+ 🤖 Robot maskot · %70 indirim!$/, '$1 coins + $2 of each power-up + 🤖 Robot mascot · 70% off!'],
+  [/^(.+) \((Bloklar|Gökyüzü|Maskot)\)$/, (m, n, k) => `${tx(n)} (${tx(k)})`], [/^(▶ Reklam izle|🎟️ Hemen al): \+(\d+) XP \((\d+)\/(\d+)\)$/, (m, a, x, n, t) => `${a.startsWith('▶') ? '▶ Watch an ad' : '🎟️ Get now'}: +${x} XP (${n}/${t})`],
   [/^⬆️ Seviye (\d+)!$/, '⬆️ Level $1!'], [/^Seviye (\d+) · (\d+)\/(\d+) XP$/, 'Level $1 · $2/$3 XP'], [/^🔥 Seri: (\d+) gün · Anka Kuşu'na (\d+) gün$/, '🔥 Streak: $1 days · $2 days to the Phoenix'],
   [/^🔥 Seri: (\d+) gün(.*)$/, (m, n, r) => `🔥 Streak: ${n} days` + (r.includes('30. günde') ? ' · Phoenix mascot on day 30!' : r)], [/^(.+) · (\d+)\/(\d+)$/, (m, n, a, b) => `${tx(n)} · ${a}/${b}`], [/^(\d+)\/(\d+) kart$/, '$1/$2 cards'],
   [/^👤 Lv (\d+)$/, '👤 Lv $1'],
@@ -1491,6 +1498,7 @@ function collapse(s){
 
 function gameOver(msg){
   G.state = 'over';
+  if (save.invBy && !save.invDone) setTimeout(finishInvite, 1500);
   const gained = G.coins; save.coins += gained; G.coins = 0; qProg('coins', gained);
   const record = !G.L && !G.wk && !G.mode && !G.chal && G.score > save.best; if (record) save.best = G.score;
   let modeRec = false;
@@ -3337,6 +3345,29 @@ function ownsSkin(kind, id){
   const sb = subActive();
   return !!(sb && def.premium && (sb.allPremium || (sb.skins || []).some(([k, i]) => k === kind && i === id)));
 }
+
+// ---------- Başlangıç paketi ----------
+// Oyunu ilk açtığın günden itibaren 7 gün boyunca, tek seferlik, çok indirimli paket.
+const STARTER = {price:'₺14,99', coins:600, pw:3, mascot:'robot'};
+if (!save.firstDay) save.firstDay = dateStr(new Date());   // açılışın sonunda kaydedilir
+const starterOpen = () => save.starter !== 'bought' && Date.now() < new Date(save.firstDay + 'T00:00').getTime() + 7*864e5;
+
+// ---------- Günün indirimi ----------
+// Her gün jetonla alınan bir görünüm ya da maskot yarı fiyatına. Tarihe göre seçilir, herkeste aynıdır.
+function dealToday(){
+  const list = [...Object.entries(BLOCK_SKINS).filter(([id, d]) => d.price > 0 && id !== 'custom').map(([id]) => ['blocks', id]),
+    ...Object.entries(SKIES).filter(([, d]) => d.price > 0).map(([id]) => ['sky', id]),
+    ...Object.entries(MASCOTS).filter(([, d]) => d.price > 0).map(([id]) => ['m', id]), ...Object.entries(HATS).filter(([, d]) => d.price > 0).map(([id]) => ['h', id])];
+  const r = seeded('deal' + dateStr(new Date()))();
+  return list[Math.floor(r*list.length)];
+}
+const dealPrice = (kind, id, price) => { const d = dealToday(); return d && d[0] === kind && d[1] === id ? Math.round(price/2) : price; };
+function dealName(){
+  const [k, id] = dealToday();
+  const def = k === 'blocks' ? BLOCK_SKINS[id] : k === 'sky' ? SKIES[id] : k === 'm' ? MASCOTS[id] : HATS[id];
+  return {k, id, def, kind:k === 'blocks' ? 'Bloklar' : k === 'sky' ? 'Gökyüzü' : 'Maskot'};
+}
+
 let pendingBuy = null, buyBack = 'shop';
 function buy(pid){
   buyBack = pid === 'pass' ? 'season' : 'shop';
@@ -3354,6 +3385,7 @@ function productInfo(pid){
   if (t === 'coins'){ const c = COIN_PACKS.find(x => x.id === a); return {icon:c.icon, name:`${c.coins} Jeton`, price:c.price}; }
   if (t === 'noads') return {icon:'🚫', name:'Reklamsız', price:'₺19,99 / ay'};
   if (t === 'pass') return {icon:'🎟️', name:'Premium Sezon Kartı', price:'₺49,99'};
+  if (t === 'pack') return {icon:'🎒', name:'Başlangıç Paketi', price:STARTER.price};
   if (t === 'sub'){ const sb = SUBS[a]; return {icon:sb.icon, name:sb.name + ' Paketi', price:sb.price}; }
   const def = (a === 'blocks' ? BLOCK_SKINS : SKIES)[b]; return {icon:'💎', name:def.name, price:def.premium};
 }
@@ -3362,6 +3394,7 @@ function grant(pid){
   if (t === 'coins') save.coins += COIN_PACKS.find(x => x.id === a).coins;
   if (t === 'noads') save.noAds = true;
   if (t === 'pass'){ ensureSeason(); save.ss.pass = true; }
+  if (t === 'pack'){ save.starter = 'bought'; save.coins += STARTER.coins; for (const k in POWERS) save.pw[k] = (save.pw[k] || 0) + STARTER.pw; if (!save.ownM.includes(STARTER.mascot)) save.ownM.push(STARTER.mascot); }
   if (t === 'sub'){
     const until = new Date(); until.setDate(until.getDate() + 30);
     save.sub = {plan:a, until:until.toISOString()};
@@ -3391,6 +3424,11 @@ function renderPremium(el){
     d.appendChild(b); el.appendChild(d);
   };
   const sb = subActive();
+  if (starterOpen()){   // yeni oyunculara ilk 7 gün
+    const left = Math.max(0, Math.ceil((new Date(save.firstDay + 'T00:00').getTime() + 7*864e5 - Date.now())/864e5));
+    head(`🎒 Sadece yeni oyunculara · ${left} gün kaldı`);
+    row('🎒', 'Başlangıç Paketi', `${STARTER.coins} jeton + her güçlendirmeden ${STARTER.pw} + 🤖 Robot maskot · %70 indirim!`, STARTER.price, 'pack:starter');
+  }
   head('Paketler (aylık)');
   for (const k in SUBS){
     const S = SUBS[k], d = document.createElement('div'); d.className = 'item subcard sub-' + k;
@@ -3850,6 +3888,14 @@ function addXP(n){
   ensureSeason();
   const before = ssTier(); save.ss.xp += n;
   if (ssTier() > before) toast(`🎟️ ${tx('Sezon seviyesi')} ${ssTier()}!`, tx('Ödülünü Sezon Kartından al'));
+}
+
+// Reklam izleyerek sezon XP'si: günde 3 kez +50 XP
+const SS_AD_XP = 50, SS_AD_MAX = 3;
+function ssAdLeft(){ const d = dateStr(new Date()); if (!save.ssAd || save.ssAd.d !== d) save.ssAd = {d, n:0}; return SS_AD_MAX - save.ssAd.n; }
+function ssAdWatch(){
+  if (ssAdLeft() <= 0) return;
+  showRewardedAd(() => { save.ssAd.n++; addXP(SS_AD_XP); persist(); toast('🎟️ +' + SS_AD_XP + ' XP', tx('Sezon kartı')); show('season'); });
 }
 function claimSS(tier, prem){
   ensureSeason(); const S = save.ss, list = prem ? S.p : S.f;
@@ -4334,9 +4380,10 @@ async function claimGifts(){
     const snap = await F.getDocs(F.query(F.collection(db, 'gifts'), F.where('to', '==', uid), F.limit(30)));
     if (!snap.size) return;
     const names = [];
-    for (const d of snap.docs){ names.push(d.data().name); await F.deleteDoc(d.ref); }
-    save.coins += GIFT_COINS * names.length; persist();
-    toast(`🎁 ${tx('Arkadaşlarından hediye')}: +${GIFT_COINS * names.length}`, [...new Set(names)].slice(0, 3).join(', '));
+    let sum = 0;
+    for (const d of snap.docs){ const v = d.data(); names.push(v.name); sum += v.k === 'inv' ? INVITE_COINS : GIFT_COINS; await F.deleteDoc(d.ref); }
+    save.coins += sum; persist();
+    toast(`🎁 ${tx('Arkadaşlarından hediye')}: +${sum}`, [...new Set(names)].slice(0, 3).join(', '));
   } catch (e){ console.warn('Hediyeler:', e); }
 }
 
@@ -4461,6 +4508,36 @@ async function claimTeamPrize(){   // geçen haftanın takım ödülü
   } catch (e){ console.warn('Takım ödülü:', e); }
 }
 
+
+// ----- Arkadaşını davet et -----
+// Davet linki: ...?d=ARKADAŞKODU  Yeni oyuncu ilk oyununu bitirince ikisi de 100 jeton kazanır ve arkadaş olurlar.
+const INVITE_COINS = 100;
+async function shareInvite(){
+  let c; try { c = await myFriendCode(); } catch (e){ return toast('⚠️ ' + tx('Bağlanılamadı'), tx('İnternet bağlantını kontrol et')); }
+  const url = `https://spaceemir.github.io/kule-dengesi/?d=${c}`, text = tx('Kule Dengesi\'ni oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!');
+  if (navigator.share) navigator.share({text, url}).catch(() => {});
+  else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(() => toast('📨 ' + tx('Link kopyalandı'), tx('Arkadaşına gönder')));
+  else prompt(tx('Bu linki kopyala:'), url);
+}
+function readInvite(){
+  const d = (new URLSearchParams(location.search).get('d') || '').toUpperCase();
+  if (!/^[A-Z2-9]{6}$/.test(d)) return;
+  history.replaceState(null, '', location.pathname);
+  if (!save.st.games && !save.invBy) { save.invBy = d; persist(); }   // sadece yeni oyuncular
+}
+async function finishInvite(){   // ilk oyun bitince: davet edene hediye, yeni oyuncuya 100 jeton
+  if (!save.invBy || save.invDone) return;
+  try {
+    const {F, db, uid} = await cloud(), snap = await F.getDoc(F.doc(db, 'fc', save.invBy));
+    if (!snap.exists() || snap.data().uid === uid){ save.invBy = null; persist(); return; }
+    const to = snap.data().uid, d = dateStr(new Date());
+    await F.setDoc(F.doc(db, 'gifts', `${to}_${uid}_${d}`), {to, from:uid, name:save.nick || tx('Yeni arkadaşın'), d, k:'inv', t:F.serverTimestamp()});
+    save.invDone = true; save.coins += INVITE_COINS;
+    save.friends = save.friends || []; if (!save.friends.some(f => f.u === to)) save.friends.push({c:save.invBy, u:to});
+    persist(); toast('📨 ' + tx('Davet ödülü!'), `+${INVITE_COINS} ${tx('jeton')} · ${tx('Arkadaşın listende')}`);
+  } catch (e){ console.warn('Davet:', e); }
+}
+
 function copyFriendCode(){
   const c = save.fcode; if (!c) return;
   const done = () => toast('👥 ' + tx('Kod kopyalandı'), c);
@@ -4544,7 +4621,7 @@ function show(id){
   if (id === 'weekly') renderWeekly();
   if (id === 'achs') renderAch();
   if (id === 'modes') renderModes();
-  if (id === 'season') renderSeason();
+  if (id === 'season'){ renderSeason(); const n = ssAdLeft(); $('ssAd').textContent = n > 0 ? `${noAds() ? '🎟️ Hemen al' : '▶ Reklam izle'}: +${SS_AD_XP} XP (${n}/${SS_AD_MAX})` : 'Bugünlük reklam XP\'si bitti'; $('ssAd').disabled = n <= 0; }
   if (id === 'lb') renderLB();
   if (id === 'wheel') renderWheel();
   if (id === 'design') renderDesign();
@@ -4762,9 +4839,9 @@ function petItem(kind, id, def){
   else if (def.event){ b.textContent = `${EVENTS[def.event].icon} Etkinlik`; b.disabled = true; }
   else if (def.streak){ b.textContent = '🔥 30 gün'; b.disabled = true; }
   else if (def.album){ b.textContent = '📒 Albüm'; b.disabled = true; }
-  else { b.textContent = def.price + ' ●'; b.disabled = save.coins < def.price; }
+  else { const dp = dealPrice(kind, id, def.price); b.textContent = (dp < def.price ? '🏷️ ' : '') + dp + ' ●'; b.disabled = save.coins < dp; }
   b.onclick = () => {
-    if (!own){ save.coins -= def.price; (kind === 'm' ? save.ownM : save.ownH).push(id); beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 90); vib(30); }
+    if (!own){ save.coins -= dealPrice(kind, id, def.price); (kind === 'm' ? save.ownM : save.ownH).push(id); beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 90); vib(30); }
     else beep(520, .06);
     if (kind === 'm') save.mascot = id; else save.hat = id;
     persist(); renderShop();
@@ -4850,11 +4927,11 @@ function skinItem(kind, id, def){
   else if (def.event){ b.textContent = `${EVENTS[def.event].icon} Etkinlik`; b.disabled = true; }
   else if (def.wheel){ b.textContent = `🧩 ${save.pieces || 0}/5`; b.disabled = true; }
   else if (def.premium) b.textContent = def.premium;
-  else { b.textContent = def.price + ' ●'; b.disabled = save.coins < def.price; }
+  else { const dp = dealPrice(kind, id, def.price); b.textContent = (dp < def.price ? '🏷️ ' : '') + dp + ' ●'; b.disabled = save.coins < dp; }
   b.onclick = () => {
     if (!owned && def.premium){ buy('skin:' + kind + ':' + id); return; }
     if (!owned){
-      save.coins -= def.price;
+      save.coins -= dealPrice(kind, id, def.price);
       (kind === 'blocks' ? save.ownedBlocks : save.ownedSky).push(id);
       beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 90); vib(30);
     } else beep(520, .06);
@@ -4879,6 +4956,11 @@ function renderShop(){
     }
     return;
   }
+  { const D = dealName(), dd = document.createElement('div'); dd.className = 'item'; dd.style.background = '#ff4d6d33';
+    dd.innerHTML = `<div class="picon">🏷️</div><div class="info"><b>Günün indirimi: %50</b><br><small>${D.def.name} (${D.kind})</small></div>`;
+    const go = document.createElement('button'); go.className = 'btn small'; go.textContent = 'Göster';
+    go.onclick = () => { initAudio(); shopTab = D.k === 'm' || D.k === 'h' ? 'pet' : D.k; renderShop(); };
+    dd.appendChild(go); el.appendChild(dd); }
   if (shopTab === 'prem'){ renderPremium(el); return; }
   if (shopTab === 'pet'){
     const h = document.createElement('div'); h.className = 'sechead'; h.textContent = 'Maskot'; el.appendChild(h);
@@ -4988,6 +5070,7 @@ tapBtn('lbBack', () => show(lbFrom));
 tapBtn('lbNickOk', saveNick);
 tapBtn('fcAdd', addFriend);
 tapBtn('fcCopy', copyFriendCode);
+tapBtn('fcInvite', shareInvite);
 $('fcIn').addEventListener('keydown', e => { if (e.key === 'Enter') addFriend(); });
 $('lbNick').addEventListener('keydown', e => { if (e.key === 'Enter') saveNick(); });
 document.querySelectorAll('.lbtab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); lbTab = t.dataset.lb; renderLB(); }));
@@ -4997,6 +5080,7 @@ tapBtn('bModes', () => show('modes'));
 tapBtn('bSeason', () => show('season'));
 tapBtn('ssBack', () => show('menu'));
 tapBtn('ssBuy', () => buy('pass'));
+tapBtn('ssAd', ssAdWatch);
 tapBtn('modeWeekly', () => show('weekly'));
 tapBtn('modeBack', () => show('menu'));
 tapBtn('setBack', () => show('menu'));
@@ -5014,6 +5098,7 @@ cv.addEventListener('pointerdown', e => {
 
 // ---------- Döngü ----------
 makeGame('menu');
+readInvite();
 const chalLink = readChallenge();
 if (!save.tut && !chalLink) startTutorial();   // ilk açılış: doğrudan eğitimli oyun
 else if (chalLink){ save.tut = true; showChallenge(chalLink); }

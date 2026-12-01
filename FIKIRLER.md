@@ -79,10 +79,10 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 
 ### 📈 Daha çok oyuncu ve para
 30. [x] **Almanca dil desteği**: Almanya'daki arkadaşların da oynayabilsin
-31. [ ] **Başlangıç paketi**: Yeni oyunculara ilk hafta tek seferlik indirimli paket
-32. [ ] **Günün indirimi**: Mağazada her gün bir görünüm %50 indirimli
+31. [x] **Başlangıç paketi**: Yeni oyunculara ilk hafta tek seferlik indirimli paket
+32. [x] **Günün indirimi**: Mağazada her gün bir görünüm %50 indirimli
 33. [ ] **Arkadaşını davet et**: Davet eden ve gelen ikisi de 100 jeton kazanır
-34. [ ] **Reklamla sezon XP'si**: Reklam izleyerek sezon kartında ilerleme
+34. [x] **Reklamla sezon XP'si**: Reklam izleyerek sezon kartında ilerleme
 
 ## ✅ Yapılanlar
 ### 🏗️ Temel oyun

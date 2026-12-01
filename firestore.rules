@@ -38,10 +38,11 @@ service cloud.firestore {
         && request.resource.data.t == request.time;
     }
 
-    // Arkadaşa hediye: belge adı alıcı_gönderen_tarih (günde bir kez). Sadece alıcı okuyabilir ve silebilir.
+    // Arkadaşa hediye ve davet ödülü (k: 'inv'): belge adı alıcı_gönderen_tarih (günde bir kez). Sadece alıcı okuyabilir ve silebilir.
     match /gifts/{gid} {
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['to', 'from', 'name', 'd', 't'])
+        && request.resource.data.keys().hasOnly(['to', 'from', 'name', 'd', 'k', 't'])
+        && (!('k' in request.resource.data) || request.resource.data.k == 'inv')
         && request.resource.data.from == request.auth.uid
         && request.resource.data.to is string && request.resource.data.to != request.auth.uid
         && request.resource.data.d is string && request.resource.data.d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
