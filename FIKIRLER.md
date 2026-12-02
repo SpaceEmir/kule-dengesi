@@ -59,9 +59,9 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 
 ### 👥 Arkadaşlarla
 16. [x] **Meydan okuma linki**: "Bu kuleyi geçebilir misin?" linki, arkadaşın aynı bloklarla oynar
-17. [ ] **Arkadaşa hediye**: Her gün bir arkadaşına 10 jeton gönder
-18. [ ] **Hayalet yarışı**: Arkadaşının en iyi oyunu yanında yarı saydam bir kule olarak yükselir
-19. [ ] **Takımlar**: 10 kişilik takım kur, haftalık takım puanı, kazanan takıma ödül
+17. [x] **Arkadaşa hediye**: Her gün bir arkadaşına 10 jeton gönder
+18. [x] **Hayalet yarışı**: Arkadaşının en iyi oyunu yanında yarı saydam bir kule olarak yükselir
+19. [x] **Takımlar**: 10 kişilik takım kur, haftalık takım puanı, kazanan takıma ödül
 
 ### 🏅 İlerleme ve koleksiyon
 20. [x] **Oyuncu seviyesi**: Oynadıkça 1'den 100'e seviye atla, her seviyede küçük bir ödül
@@ -81,7 +81,7 @@ Sıralamak için numaralı yazdım. İstediklerine ok koy, yine sırala.
 30. [x] **Almanca dil desteği**: Almanya'daki arkadaşların da oynayabilsin
 31. [x] **Başlangıç paketi**: Yeni oyunculara ilk hafta tek seferlik indirimli paket
 32. [x] **Günün indirimi**: Mağazada her gün bir görünüm %50 indirimli
-33. [ ] **Arkadaşını davet et**: Davet eden ve gelen ikisi de 100 jeton kazanır
+33. [x] **Arkadaşını davet et**: Davet eden ve gelen ikisi de 100 jeton kazanır
 34. [x] **Reklamla sezon XP'si**: Reklam izleyerek sezon kartında ilerleme
 
 ## ✅ Yapılanlar
