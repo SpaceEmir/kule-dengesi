@@ -502,8 +502,9 @@ body.bigtext .ui.scroll{zoom:1.08}
   <h2 id="oMsg">Kule yıkıldı!</h2>
   <div class="score" id="oScore">0</div>
   <div id="oInfo" class="stats"></div>
-  <button id="bCont" class="btn gold">▶ Devam et</button>
+  <button id="bCont" class="btn gold">📺 Reklamla devam et</button>
   <div id="contNote" class="note">(İleride burada ödüllü reklam olacak)</div>
+  <button id="bContBuy" class="btn gold">❤️ Devam hakkı al · ₺24,99</button>
   <button id="bAgain" class="btn big">Tekrar</button>
   <button id="bReplay" class="btn small">🔁 Son 5 saniyeyi izle</button>
   <div class="row small"><button id="bChal" class="btn">⚔️ Meydan oku</button><button id="bPhoto" class="btn">📸 Fotoğraf</button><button id="bMenu" class="btn">Menü</button></div>
@@ -644,7 +645,7 @@ const EXACT = {
   'Bu haftaki en iyin:':'Your best this week:',
   'Gerçek oyunda burada Google Play / App Store ödeme ekranı açılacak.':'In the real game, the Google Play / App Store payment screen will open here.',
   'Şimdi gerçek para alınmıyor, ürünü denemek için ücretsiz alabilirsin.':'No real money is charged now, you can get it for free to try it.',
-  'Ücretsiz dene':'Try for free', '▶ 2 katını al':'▶ Get 2x', '▶ Devam et':'▶ Continue', '🧪 Test sürümü':'🧪 Test version',
+  'Ücretsiz dene':'Try for free', '▶ 2 katını al':'▶ Get 2x', '▶ Devam et':'▶ Continue', '📺 Reklamla devam et':'📺 Continue with an ad', 'Devam hakkı kullan':'Use a continue', 'Devam hakkı al':'Buy continues', 'devam hakkı':'continue', '❤️ Devam hakları':'❤️ Continues', 'Kule yıkılınca kaldığın yerden devam et':'Keep going after your tower falls', 'Elinde':'You have', '10 Devam Hakkı':'10 Continues', '🧪 Test sürümü':'🧪 Test version',
   'Bir gün kaçırdın, seri baştan başladı. Bugünden itibaren her gün gel!':'You missed a day, so your streak restarted. Come back every day from now on!',
   'Bugünkü ödülünü aldın. Yarın tekrar gel!':"You claimed today's reward. Come back tomorrow!",
   'Blok vinçte sallanıyor.':'The block is swinging on the crane.', 'Ekrana dokun, blok düşsün!':'Tap the screen to drop it!',
@@ -790,6 +791,7 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
+  '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '10 Continues':'10 Fortsetzungen',
   'Tower Balance':'Turm-Balance', 'Tap, drop, keep it balanced!':'Tippen, fallen lassen, im Gleichgewicht halten!',
   '🚀 Levels':'🚀 Level', 'Levels':'Level', '♾️ Endless Tower':'♾️ Endloser Turm', 'Endless Tower':'Endloser Turm', '🎮 Modes':'🎮 Modi', 'Modes':'Modi',
   'Weekly':'Woche', '🏁 Weekly':'🏁 Woche', 'Leaderboard':'Rangliste', '🏆 Leaderboard':'🏆 Rangliste', 'Wheel':'Glücksrad', 'Shop':'Shop', 'Quests':'Aufgaben', '📋 Quests':'📋 Aufgaben',
@@ -1559,8 +1561,7 @@ function gameOver(msg){
     if (record) lbRankAfterGame('e'); else if (wkRecord) lbRankAfterGame('w'); else if (trRecord) lbRankAfterGame('t');
     $('bReplay').classList.toggle('hidden', recBuf.length < 10);
     $('bChal').classList.toggle('hidden', !G.seed || !!G.L || !!G.wk || !!G.mode);
-    $('bCont').classList.toggle('hidden', !!G.chal || G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');   // haftalıkta ve zamana karşıda devam yok
-    $('contNote').classList.toggle('hidden', G.continued || !!G.wk || G.mode === 'ta' || G.mode === 'pz' || G.mode === 'duo');
+    updContBtns();
     show('over');
   }, G.slowT > 0 ? 2300 : 1100);   // ağır çekimde yıkılışı izlemek için biraz bekle
 }
@@ -1753,6 +1754,25 @@ function musicTick(){
 }
 setInterval(musicTick, 60);
 
+// Devam etmenin iki yolu: oyun başına 1 kez reklamla, ya da mağazadan alınan devam haklarıyla (oyun başına en çok 3).
+const CONT_PACK = 10, CONT_PRICE = '₺24,99', CONT_MAX = 3, CONT_AD_DAILY = 3;
+const canContinue = () => !G.chal && !G.wk && G.mode !== 'ta' && G.mode !== 'pz' && G.mode !== 'duo';   // haftalıkta, zamana karşıda... devam yok
+function updContBtns(){
+  const ok = canContinue(), n = save.conts || 0;
+  $('bCont').classList.toggle('hidden', !ok || !!G.contAd);
+  $('contNote').classList.toggle('hidden', !ok || !!G.contAd);
+  $('bContBuy').classList.toggle('hidden', !ok || (G.contBuy || 0) >= CONT_MAX);
+  $('bContBuy').textContent = n > 0 ? `❤️ ${tx('Devam hakkı kullan')} (${n})` : `❤️ ${tx('Devam hakkı al')} · ${CONT_PRICE}`;
+}
+function useContinue(){
+  if ((save.conts || 0) <= 0) return buy('cont:' + CONT_PACK);
+  save.conts--; G.contBuy = (G.contBuy || 0) + 1; persist(); continueGame();
+}
+function contAdLeft(){ const today = dateStr(new Date()); if (save.cadDay !== today){ save.cadDay = today; save.cadN = 0; } return CONT_AD_DAILY - save.cadN; }
+function watchForCont(){
+  if (contAdLeft() <= 0) return;
+  showRewardedAd(() => { save.cadN++; save.conts = (save.conts || 0) + 1; persist(); toast('❤️ +1 ' + tx('devam hakkı'), tx('Teşekkürler!')); renderShop(); });
+}
 function continueGame(){
   // TODO: Gerçek uygulamada burada ödüllü reklam gösterilecek, bitince devam edilecek.
   G.continued = true; G.state = 'play'; G.hearts = Math.max(1, G.hearts); G.unstable = 0;
@@ -3370,7 +3390,7 @@ function dealName(){
 
 let pendingBuy = null, buyBack = 'shop';
 function buy(pid){
-  buyBack = pid === 'pass' ? 'season' : 'shop';
+  buyBack = pid === 'pass' ? 'season' : pid.startsWith('cont') && !$('over').classList.contains('hidden') ? 'over' : 'shop';
   const p = productInfo(pid);
   if (TEST_PURCHASES){
     pendingBuy = pid;
@@ -3384,6 +3404,7 @@ function productInfo(pid){
   const [t, a, b] = pid.split(':');
   if (t === 'coins'){ const c = COIN_PACKS.find(x => x.id === a); return {icon:c.icon, name:`${c.coins} Jeton`, price:c.price}; }
   if (t === 'noads') return {icon:'🚫', name:'Reklamsız', price:'₺19,99 / ay'};
+  if (t === 'cont') return {icon:'❤️', name:`${a} Devam Hakkı`, price:CONT_PRICE};
   if (t === 'pass') return {icon:'🎟️', name:'Premium Sezon Kartı', price:'₺49,99'};
   if (t === 'pack') return {icon:'🎒', name:'Başlangıç Paketi', price:STARTER.price};
   if (t === 'sub'){ const sb = SUBS[a]; return {icon:sb.icon, name:sb.name + ' Paketi', price:sb.price}; }
@@ -3393,6 +3414,7 @@ function grant(pid){
   const [t, a, b] = pid.split(':');
   if (t === 'coins') save.coins += COIN_PACKS.find(x => x.id === a).coins;
   if (t === 'noads') save.noAds = true;
+  if (t === 'cont') save.conts = (save.conts || 0) + (+a);
   if (t === 'pass'){ ensureSeason(); save.ss.pass = true; }
   if (t === 'pack'){ save.starter = 'bought'; save.coins += STARTER.coins; for (const k in POWERS) save.pw[k] = (save.pw[k] || 0) + STARTER.pw; if (!save.ownM.includes(STARTER.mascot)) save.ownM.push(STARTER.mascot); }
   if (t === 'sub'){
@@ -3439,6 +3461,12 @@ function renderPremium(el){
     b.onclick = () => buy('sub:' + k);
     d.appendChild(b); el.appendChild(d);
   }
+  head('❤️ Devam hakları');
+  { const left = contAdLeft(), d = document.createElement('div'); d.className = 'item';
+    d.innerHTML = `<div class="picon">📺</div><div class="info"><b>${tx('Reklam izle')}: +1 ${tx('devam hakkı')}</b><br><small>${tx('Bugün kalan')}: ${left}/${CONT_AD_DAILY} · ${tx('Elinde')}: ${save.conts || 0}</small></div>`;
+    const b = document.createElement('button'); b.className = 'btn small gold'; b.textContent = tx('İzle'); b.disabled = left <= 0;
+    b.onclick = watchForCont; d.appendChild(b); el.appendChild(d); }
+  row('❤️', `${CONT_PACK} Devam Hakkı`, 'Kule yıkılınca kaldığın yerden devam et', CONT_PRICE, 'cont:' + CONT_PACK);
   head('Jetonlar');
   { const left = adCoinsLeft(), d = document.createElement('div'); d.className = 'item';
     d.innerHTML = `<div class="picon">📺</div><div class="info"><b>${tx('Reklam izle')}: +${AD_COINS} ${tx('jeton')}</b><br><small>${tx('Bugün kalan')}: ${left}/${AD_DAILY}</small></div>`;
@@ -5006,14 +5034,15 @@ tapBtn('wAgain', () => G.custom ? startCustom(G.custom) : startLevel(G.li));
 tapBtn('wMap', () => { if (G.custom){ makeGame('menu'); show('maker'); } else openLevels(planetOf(G.li)); });
 tapBtn('wNext', () => G.L.g === 'rocket' ? openLevels(planetOf(G.li) + 1) : showIntro(G.li + 1));
 tapBtn('bPhoto', sharePhoto);
-tapBtn('bCont', () => showRewardedAd(continueGame));
+tapBtn('bCont', () => showRewardedAd(() => { G.contAd = true; continueGame(); }));
+tapBtn('bContBuy', useContinue);
 tapBtn('bDaily', () => show('daily'));
 tapBtn('bQuests', () => show('quests'));
 tapBtn('bWeekly', () => show('weekly'));
 tapBtn('bAch', () => show('achs'));
 tapBtn('adGet', () => closeAd(true));
 tapBtn('adSkip', () => closeAd(false));
-tapBtn('buyOk', () => { const p = pendingBuy; pendingBuy = null; show(buyBack); if (p) grant(p); if (buyBack === 'shop') renderShop(); else renderSeason(); });
+tapBtn('buyOk', () => { const p = pendingBuy; pendingBuy = null; show(buyBack); if (p) grant(p); if (buyBack === 'shop') renderShop(); else if (buyBack === 'season') renderSeason(); else updContBtns(); });
 tapBtn('buyNo', () => { pendingBuy = null; show(buyBack); });
 tapBtn('achBack', () => show('menu'));
 tapBtn('wkStart', startWeekly);
