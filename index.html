@@ -419,12 +419,13 @@ body.bigtext .ui.scroll{zoom:1.08}
   <button id="alBack" class="btn">Geri</button>
 </div>
 
-<div id="wheel" class="ui hidden">
+<div id="wheel" class="ui hidden scroll">
   <h2>🎡 Şans Çarkı</h2>
   <div class="wheelbox"><div class="wpin"></div><canvas id="wheelCv" width="560" height="560"></canvas><div class="whub">⭐</div></div>
   <div id="whPieces" class="stats" style="margin-top:6px"></div>
   <button id="whSpin" class="btn big">Çevir!</button>
   <div id="whNote" class="note"></div>
+  <button id="whBuy" class="btn gold">🎡 3 çevirme al · ₺6,99</button>
   <button id="whBack" class="btn">Menü</button>
 </div>
 
@@ -645,7 +646,7 @@ const EXACT = {
   'Bu haftaki en iyin:':'Your best this week:',
   'Gerçek oyunda burada Google Play / App Store ödeme ekranı açılacak.':'In the real game, the Google Play / App Store payment screen will open here.',
   'Şimdi gerçek para alınmıyor, ürünü denemek için ücretsiz alabilirsin.':'No real money is charged now, you can get it for free to try it.',
-  'Ücretsiz dene':'Try for free', '▶ 2 katını al':'▶ Get 2x', '▶ Devam et':'▶ Continue', '📺 Reklamla devam et':'📺 Continue with an ad', 'Devam hakkı kullan':'Use a continue', 'Devam hakkı al':'Buy continues', 'devam hakkı':'continue', '❤️ Devam hakları':'❤️ Continues', 'Kule yıkılınca kaldığın yerden devam et':'Keep going after your tower falls', 'Elinde':'You have', '1 Devam Hakkı':'1 Continue', '🧪 Test sürümü':'🧪 Test version',
+  'Ücretsiz dene':'Try for free', '▶ 2 katını al':'▶ Get 2x', '▶ Devam et':'▶ Continue', '📺 Reklamla devam et':'📺 Continue with an ad', 'Devam hakkı kullan':'Use a continue', 'Devam hakkı al':'Buy continues', 'devam hakkı':'continue', '❤️ Devam hakları':'❤️ Continues', 'Kule yıkılınca kaldığın yerden devam et':'Keep going after your tower falls', 'Elinde':'You have', '1 Devam Hakkı':'1 Continue', '3 Çark Çevirme':'3 Wheel Spins', '🎡 Şans çarkı':'🎡 Lucky Wheel', 'çevirme al':'spins', 'hakkın var':'left', 'Ücretsiz ve reklamlı çevirmeden sonra':'After your free and ad spins', '🧪 Test sürümü':'🧪 Test version',
   'Bir gün kaçırdın, seri baştan başladı. Bugünden itibaren her gün gel!':'You missed a day, so your streak restarted. Come back every day from now on!',
   'Bugünkü ödülünü aldın. Yarın tekrar gel!':"You claimed today's reward. Come back tomorrow!",
   'Blok vinçte sallanıyor.':'The block is swinging on the crane.', 'Ekrana dokun, blok düşsün!':'Tap the screen to drop it!',
@@ -791,7 +792,7 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
-  '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '1 Continue':'1 Fortsetzung',
+  '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '1 Continue':'1 Fortsetzung', '3 Wheel Spins':'3 Glücksrad-Drehungen', '🎡 Lucky Wheel':'🎡 Glücksrad', 'spins':'Drehungen kaufen', 'left':'übrig', 'After your free and ad spins':'Nach deinen Gratis- und Werbe-Drehungen',
   'Tower Balance':'Turm-Balance', 'Tap, drop, keep it balanced!':'Tippen, fallen lassen, im Gleichgewicht halten!',
   '🚀 Levels':'🚀 Level', 'Levels':'Level', '♾️ Endless Tower':'♾️ Endloser Turm', 'Endless Tower':'Endloser Turm', '🎮 Modes':'🎮 Modi', 'Modes':'Modi',
   'Weekly':'Woche', '🏁 Weekly':'🏁 Woche', 'Leaderboard':'Rangliste', '🏆 Leaderboard':'🏆 Rangliste', 'Wheel':'Glücksrad', 'Shop':'Shop', 'Quests':'Aufgaben', '📋 Quests':'📋 Aufgaben',
@@ -3390,7 +3391,7 @@ function dealName(){
 
 let pendingBuy = null, buyBack = 'shop';
 function buy(pid){
-  buyBack = pid === 'pass' ? 'season' : pid.startsWith('cont') && !$('over').classList.contains('hidden') ? 'over' : 'shop';
+  buyBack = pid === 'pass' ? 'season' : pid.startsWith('cont') && !$('over').classList.contains('hidden') ? 'over' : pid.startsWith('spin') && !$('wheel').classList.contains('hidden') ? 'wheel' : 'shop';
   const p = productInfo(pid);
   if (TEST_PURCHASES){
     pendingBuy = pid;
@@ -3405,6 +3406,7 @@ function productInfo(pid){
   if (t === 'coins'){ const c = COIN_PACKS.find(x => x.id === a); return {icon:c.icon, name:`${c.coins} Jeton`, price:c.price}; }
   if (t === 'noads') return {icon:'🚫', name:'Reklamsız', price:'₺19,99 / ay'};
   if (t === 'cont') return {icon:'❤️', name:`${a} Devam Hakkı`, price:CONT_PRICE};
+  if (t === 'spin') return {icon:'🎡', name:`${a} Çark Çevirme`, price:SPIN_PRICE};
   if (t === 'pass') return {icon:'🎟️', name:'Premium Sezon Kartı', price:'₺49,99'};
   if (t === 'pack') return {icon:'🎒', name:'Başlangıç Paketi', price:STARTER.price};
   if (t === 'sub'){ const sb = SUBS[a]; return {icon:sb.icon, name:sb.name + ' Paketi', price:sb.price}; }
@@ -3415,6 +3417,7 @@ function grant(pid){
   if (t === 'coins') save.coins += COIN_PACKS.find(x => x.id === a).coins;
   if (t === 'noads') save.noAds = true;
   if (t === 'cont') save.conts = (save.conts || 0) + (+a);
+  if (t === 'spin') save.whSpins = (save.whSpins || 0) + (+a);
   if (t === 'pass'){ ensureSeason(); save.ss.pass = true; }
   if (t === 'pack'){ save.starter = 'bought'; save.coins += STARTER.coins; for (const k in POWERS) save.pw[k] = (save.pw[k] || 0) + STARTER.pw; if (!save.ownM.includes(STARTER.mascot)) save.ownM.push(STARTER.mascot); }
   if (t === 'sub'){
@@ -3467,6 +3470,8 @@ function renderPremium(el){
     const b = document.createElement('button'); b.className = 'btn small gold'; b.textContent = tx('İzle'); b.disabled = left <= 0;
     b.onclick = watchForCont; d.appendChild(b); el.appendChild(d); }
   row('❤️', `${CONT_PACK} Devam Hakkı`, 'Kule yıkılınca kaldığın yerden devam et', CONT_PRICE, 'cont:' + CONT_PACK);
+  head('🎡 Şans çarkı');
+  row('🎡', `${SPIN_PACK} Çark Çevirme`, `${tx('Elinde')}: ${save.whSpins || 0} · ${tx('Ücretsiz ve reklamlı çevirmeden sonra')}`, SPIN_PRICE, 'spin:' + SPIN_PACK);
   head('Jetonlar');
   { const left = adCoinsLeft(), d = document.createElement('div'); d.className = 'item';
     d.innerHTML = `<div class="picon">📺</div><div class="info"><b>${tx('Reklam izle')}: +${AD_COINS} ${tx('jeton')}</b><br><small>${tx('Bugün kalan')}: ${left}/${AD_DAILY}</small></div>`;
@@ -4002,8 +4007,10 @@ function renderWheel(){
   const b = $('whSpin');
   if (!save.whFree){ b.textContent = 'Çevir! (ücretsiz)'; b.disabled = false; b.className = 'btn big'; }
   else if (!save.whAd){ b.textContent = noAds() ? '🎡 Bir daha çevir' : '▶ Reklam izle, bir daha çevir'; b.disabled = false; b.className = 'btn gold'; }
+  else if (save.whSpins > 0){ b.textContent = `🎡 ${tx('Çevir!')} (${save.whSpins} ${tx('hakkın var')})`; b.disabled = false; b.className = 'btn gold'; }
   else { b.textContent = 'Yarın yine gel!'; b.disabled = true; b.className = 'btn'; }
-  $('whNote').textContent = save.whFree && save.whAd ? 'Her gün 1 ücretsiz çevirme hakkın var' : '';
+  $('whNote').textContent = save.whFree && save.whAd && !(save.whSpins > 0) ? 'Her gün 1 ücretsiz çevirme hakkın var' : '';
+  $('whBuy').textContent = `🎡 ${SPIN_PACK} ${tx('çevirme al')} · ${SPIN_PRICE}`; $('whBuy').disabled = whBusy;
   b.disabled = b.disabled || whBusy;
 }
 function spinWheel(){
@@ -4011,7 +4018,10 @@ function spinWheel(){
   wheelDay();
   if (!save.whFree){ save.whFree = true; persist(); doSpin(); }
   else if (!save.whAd) showRewardedAd(() => { save.whAd = true; persist(); show('wheel'); doSpin(); });
+  else if (save.whSpins > 0){ save.whSpins--; persist(); doSpin(); }
 }
+// Satın alınan çevirmeler: ücretsiz ve reklamlı çevirmeden sonra kullanılır.
+const SPIN_PACK = 3, SPIN_PRICE = '₺6,99';
 function doSpin(){
   whBusy = true; renderWheel();
   let r = Math.random() * WHEEL.reduce((t, sg) => t + sg.w, 0), i = 0;
@@ -5042,7 +5052,7 @@ tapBtn('bWeekly', () => show('weekly'));
 tapBtn('bAch', () => show('achs'));
 tapBtn('adGet', () => closeAd(true));
 tapBtn('adSkip', () => closeAd(false));
-tapBtn('buyOk', () => { const p = pendingBuy; pendingBuy = null; show(buyBack); if (p) grant(p); if (buyBack === 'shop') renderShop(); else if (buyBack === 'season') renderSeason(); else updContBtns(); });
+tapBtn('buyOk', () => { const p = pendingBuy; pendingBuy = null; show(buyBack); if (p) grant(p); if (buyBack === 'shop') renderShop(); else if (buyBack === 'season') renderSeason(); else if (buyBack === 'wheel') renderWheel(); else updContBtns(); });
 tapBtn('buyNo', () => { pendingBuy = null; show(buyBack); });
 tapBtn('achBack', () => show('menu'));
 tapBtn('wkStart', startWeekly);
@@ -5092,6 +5102,7 @@ tapBtn('bReplay', startReplay);
 cv.addEventListener('pointerdown', () => { if (replay) endReplay(); });
 tapBtn('bWheel', () => show('wheel'));
 tapBtn('whSpin', spinWheel);
+tapBtn('whBuy', () => { if (!whBusy) buy('spin:' + SPIN_PACK); });
 tapBtn('whBack', () => { if (!whBusy) show('menu'); });
 tapBtn('bLB', () => { lbFrom = 'menu'; lbTab = 'e'; show('lb'); });
 tapBtn('wkLB', () => { lbFrom = 'weekly'; lbTab = 'w'; show('lb'); });
