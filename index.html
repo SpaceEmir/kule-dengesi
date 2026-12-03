@@ -645,7 +645,7 @@ const EXACT = {
   'Bu haftaki en iyin:':'Your best this week:',
   'Gerçek oyunda burada Google Play / App Store ödeme ekranı açılacak.':'In the real game, the Google Play / App Store payment screen will open here.',
   'Şimdi gerçek para alınmıyor, ürünü denemek için ücretsiz alabilirsin.':'No real money is charged now, you can get it for free to try it.',
-  'Ücretsiz dene':'Try for free', '▶ 2 katını al':'▶ Get 2x', '▶ Devam et':'▶ Continue', '📺 Reklamla devam et':'📺 Continue with an ad', 'Devam hakkı kullan':'Use a continue', 'Devam hakkı al':'Buy continues', 'devam hakkı':'continue', '❤️ Devam hakları':'❤️ Continues', 'Kule yıkılınca kaldığın yerden devam et':'Keep going after your tower falls', 'Elinde':'You have', '10 Devam Hakkı':'10 Continues', '🧪 Test sürümü':'🧪 Test version',
+  'Ücretsiz dene':'Try for free', '▶ 2 katını al':'▶ Get 2x', '▶ Devam et':'▶ Continue', '📺 Reklamla devam et':'📺 Continue with an ad', 'Devam hakkı kullan':'Use a continue', 'Devam hakkı al':'Buy continues', 'devam hakkı':'continue', '❤️ Devam hakları':'❤️ Continues', 'Kule yıkılınca kaldığın yerden devam et':'Keep going after your tower falls', 'Elinde':'You have', '1 Devam Hakkı':'1 Continue', '🧪 Test sürümü':'🧪 Test version',
   'Bir gün kaçırdın, seri baştan başladı. Bugünden itibaren her gün gel!':'You missed a day, so your streak restarted. Come back every day from now on!',
   'Bugünkü ödülünü aldın. Yarın tekrar gel!':"You claimed today's reward. Come back tomorrow!",
   'Blok vinçte sallanıyor.':'The block is swinging on the crane.', 'Ekrana dokun, blok düşsün!':'Tap the screen to drop it!',
@@ -791,7 +791,7 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
-  '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '10 Continues':'10 Fortsetzungen',
+  '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '1 Continue':'1 Fortsetzung',
   'Tower Balance':'Turm-Balance', 'Tap, drop, keep it balanced!':'Tippen, fallen lassen, im Gleichgewicht halten!',
   '🚀 Levels':'🚀 Level', 'Levels':'Level', '♾️ Endless Tower':'♾️ Endloser Turm', 'Endless Tower':'Endloser Turm', '🎮 Modes':'🎮 Modi', 'Modes':'Modi',
   'Weekly':'Woche', '🏁 Weekly':'🏁 Woche', 'Leaderboard':'Rangliste', '🏆 Leaderboard':'🏆 Rangliste', 'Wheel':'Glücksrad', 'Shop':'Shop', 'Quests':'Aufgaben', '📋 Quests':'📋 Aufgaben',
@@ -1755,7 +1755,7 @@ function musicTick(){
 setInterval(musicTick, 60);
 
 // Devam etmenin iki yolu: oyun başına 1 kez reklamla, ya da mağazadan alınan devam haklarıyla (oyun başına en çok 3).
-const CONT_PACK = 10, CONT_PRICE = '₺24,99', CONT_MAX = 3, CONT_AD_DAILY = 3;
+const CONT_PACK = 1, CONT_PRICE = '₺24,99', CONT_MAX = 3, CONT_AD_DAILY = 3;
 const canContinue = () => !G.chal && !G.wk && G.mode !== 'ta' && G.mode !== 'pz' && G.mode !== 'duo';   // haftalıkta, zamana karşıda... devam yok
 function updContBtns(){
   const ok = canContinue(), n = save.conts || 0;
