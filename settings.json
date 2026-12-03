@@ -1,0 +1,146 @@
+{
+  "_bilgi": "Kule Dengesi ayarları. Bir sayıyı ya da fiyatı değiştir, kaydet ve gönder: oyun yeni değeri kullanır. Gerçek para fiyatları tırnak içinde yazılır (\"₺24,99\"), jetonlar ve diğer sayılar tırnaksız yazılır. \"ad\" yazan yerler sadece bilgi içindir, oyundaki adı değiştirmez. Bir değeri silersen oyun eski (varsayılan) değeri kullanır.",
+
+  "gercek_para": {
+    "_bilgi": "Şimdilik test modu: gerçek para alınmaz. Oyun Google Play'e çıkınca bu fiyatlar mağaza hesabında da aynı yazılmalı.",
+    "jeton_paketleri": {
+      "c100":  {"ad": "Jeton Kesesi",   "jeton": 100,  "fiyat": "₺5,99"},
+      "c200":  {"ad": "Jeton Kasası",   "jeton": 200,  "fiyat": "₺10,99"},
+      "c500":  {"ad": "Jeton Arabası",  "jeton": 500,  "fiyat": "₺20,99"},
+      "c1000": {"ad": "Hazine Sandığı", "jeton": 1000, "fiyat": "₺39,99"}
+    },
+    "reklamsiz": "₺19,99 / ay",
+    "premium_sezon_karti": "₺49,99",
+    "devam_hakki": {"adet": 1, "fiyat": "₺24,99"},
+    "cark_cevirme": {"adet": 3, "fiyat": "₺6,99"},
+    "baslangic_paketi": {"fiyat": "₺14,99", "jeton": 600, "her_guclendirmeden": 3, "kac_gun_acik": 7},
+    "aylik_paketler": {
+      "starter": {"ad": "Starter", "fiyat": "₺35 / ay",     "jeton": 500},
+      "pro":     {"ad": "Pro",     "fiyat": "₺159,99 / ay", "her_gun_jeton": 500},
+      "master":  {"ad": "Master",  "fiyat": "₺319,99 / ay", "her_gun_jeton": 1000}
+    },
+    "premium_gorunumler": {
+      "diamond": {"ad": "Elmas (blok)",             "fiyat": "₺24,99"},
+      "lego":    {"ad": "Lego (blok)",              "fiyat": "₺24,99"},
+      "gold":    {"ad": "Altın (blok)",             "fiyat": "₺24,99"},
+      "stone":   {"ad": "Taş (blok)",               "fiyat": "₺24,99"},
+      "crystal": {"ad": "Kristal (blok)",           "fiyat": "₺24,99"},
+      "aurora":  {"ad": "Kuzey Işıkları (gökyüzü)", "fiyat": "₺24,99"},
+      "rain":    {"ad": "Yağmurlu (gökyüzü)",       "fiyat": "₺24,99"},
+      "sea":     {"ad": "Deniz Altı (gökyüzü)",     "fiyat": "₺24,99"}
+    }
+  },
+
+  "jetonla_alinanlar": {
+    "guclendirmeler": {
+      "glue":   {"ad": "Yapıştırıcı",     "fiyat": 60},
+      "calm":   {"ad": "Rüzgârı Durdur",  "fiyat": 80},
+      "aim":    {"ad": "Yardım Çizgisi",  "fiyat": 50},
+      "undo":   {"ad": "Geri Al",         "fiyat": 70},
+      "shield": {"ad": "Kalkan",          "fiyat": 90},
+      "slowc":  {"ad": "Yavaş Vinç",      "fiyat": 60}
+    },
+    "gelistirmeler": {
+      "_bilgi": "Fiyat = ilk_fiyat + (şu anki seviye × her_seviyede_artis)",
+      "base":  {"ad": "Geniş Temel", "en_cok_seviye": 5, "ilk_fiyat": 40,  "her_seviyede_artis": 40},
+      "slow":  {"ad": "Yavaş Vinç",  "en_cok_seviye": 5, "ilk_fiyat": 50,  "her_seviyede_artis": 50},
+      "heart": {"ad": "Ekstra Can",  "en_cok_seviye": 2, "ilk_fiyat": 120, "her_seviyede_artis": 150}
+    },
+    "blok_gorunumleri": {
+      "wood":  {"ad": "Tahta", "fiyat": 150},
+      "candy": {"ad": "Şeker", "fiyat": 300},
+      "ice":   {"ad": "Buz",   "fiyat": 400},
+      "neon":  {"ad": "Neon",  "fiyat": 600}
+    },
+    "gokyuzleri": {
+      "sunset": {"ad": "Gün Batımı",  "fiyat": 200},
+      "cotton": {"ad": "Pamuk Şeker", "fiyat": 300},
+      "night":  {"ad": "Gece",        "fiyat": 350},
+      "space":  {"ad": "Uzay",        "fiyat": 800}
+    },
+    "maskotlar": {
+      "frog":     {"ad": "Kurbağa",         "fiyat": 300},
+      "penguin":  {"ad": "Penguen",         "fiyat": 350},
+      "alien":    {"ad": "Uzaylı",          "fiyat": 400},
+      "robot":    {"ad": "Robot",           "fiyat": 450},
+      "dragon":   {"ad": "Ejderha Yavrusu", "fiyat": 500},
+      "spacedog": {"ad": "Astronot Köpek",  "fiyat": 550}
+    },
+    "sapkalar": {
+      "party":  {"ad": "Parti şapkası",     "fiyat": 120},
+      "santa":  {"ad": "Noel Baba şapkası", "fiyat": 200},
+      "helmet": {"ad": "Astronot kaskı",    "fiyat": 400},
+      "crown":  {"ad": "Taç",               "fiyat": 600}
+    },
+    "kendi_blogunu_tasarla": 400,
+    "gunun_indirimi_yuzde": 50
+  },
+
+  "oduller": {
+    "gunluk_odul_takvimi": [20, 30, 40, 50, 75, 100, 250],
+    "reklam_izle_jeton": 25,
+    "reklam_izle_gunde_kac_kez": 5,
+    "gunluk_gorevler": {"oduller": [30, 50, 80], "bonus_sandik": 100},
+    "haftalik_gorevler": {"oduller": [150, 250, 400], "bonus_sandik": 500},
+    "haftalik_meydan_okuma_hedefleri": [
+      {"kat": 10, "jeton": 20},
+      {"kat": 20, "jeton": 40},
+      {"kat": 30, "jeton": 70},
+      {"kat": 40, "jeton": 120}
+    ],
+    "hafta_sonu_turnuvasi": {"birinci": 1000, "ikinci_ucuncu": 600, "dorduncu_onuncu": 300, "digerleri": 50, "deneme_hakki": 3},
+    "takim_odulleri": [300, 200, 100],
+    "arkadasa_hediye_jeton": 10,
+    "davet_jeton": 100,
+    "yildiz_sandiklari": [
+      {"yildiz": 10, "jeton": 50},
+      {"yildiz": 20, "jeton": 120},
+      {"yildiz": 30, "jeton": 250}
+    ],
+    "gunluk_seri": [
+      {"gun": 7,  "jeton": 100},
+      {"gun": 14, "jeton": 200}
+    ],
+    "etkinlik_sandigi": 500,
+    "sans_carki": {
+      "_bilgi": "sans: o dilimin çıkma ağırlığı (büyük sayı = daha sık). jeton: dilimdeki jeton miktarı.",
+      "dilimler": [
+        {"ad": "10 jeton",       "jeton": 10,  "sans": 22},
+        {"ad": "25 jeton",       "jeton": 25,  "sans": 18},
+        {"ad": "Yapıştırıcı",                  "sans": 12},
+        {"ad": "50 jeton",       "jeton": 50,  "sans": 11},
+        {"ad": "Yardım Çizgisi",               "sans": 12},
+        {"ad": "Gökkuşağı parçası",            "sans": 9},
+        {"ad": "Rüzgârı Durdur",               "sans": 10},
+        {"ad": "100 jeton",      "jeton": 100, "sans": 6}
+      ]
+    }
+  },
+
+  "sinirlar": {
+    "devam_oyun_basina_satin_alinan_en_cok": 3,
+    "devam_reklamla_hak_gunde": 3,
+    "takim_en_cok_uye": 10,
+    "arkadas_en_cok": 30,
+    "kara_delik_icin_yildiz": 200
+  },
+
+  "sezon_karti": {
+    "seviye_sayisi": 30,
+    "seviye_basina_xp": 100,
+    "reklamla_xp": 50,
+    "reklamla_xp_gunde_kac_kez": 3
+  },
+
+  "zamanlar": {
+    "_bilgi": "Tarihler AA-GG (ay-gün) şeklinde, başlangıç ve bitiş günü dahil. Bayram tarihleri her yıl değiştiği için ayrı listede (YYYY-AA-GG, bayramın ilk günü).",
+    "etkinlikler": {
+      "xmas": {"ad": "Yılbaşı",         "baslangic": "12-01", "bitis": "12-31"},
+      "k23":  {"ad": "23 Nisan",        "baslangic": "04-16", "bitis": "04-30"},
+      "yaz":  {"ad": "Yaz",             "baslangic": "07-01", "bitis": "08-31"},
+      "cadi": {"ad": "Cadılar Bayramı", "baslangic": "10-18", "bitis": "10-31"},
+      "dg":   {"ad": "Doğum Günü",      "baslangic": "11-26", "bitis": "11-30"}
+    },
+    "bayram_tarihleri": ["2027-03-09", "2027-05-16", "2028-02-26", "2028-05-04", "2029-02-14", "2029-04-23", "2030-02-04", "2030-04-12", "2031-01-24", "2031-04-02"]
+  }
+}

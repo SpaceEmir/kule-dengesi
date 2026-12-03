@@ -14,6 +14,10 @@ Telefonda oynanan bir kule dengesi oyunu. Vinçten sallanan blokları bırak, ku
 - 📸 Kule fotoğrafı, 🔁 tekrar izleme, 📲 ana ekrana ekleme (internetsiz açılır)
 - ⚙️ Ayarlar: müzik ve şarkı seçimi, ses, titreşim, bildirim, Türkçe / English / Deutsch, büyük yazılar, renk körü modu, gerçek saate göre gökyüzü
 
+## Fiyatları ve ödülleri değiştirmek
+Bütün fiyatlar, jeton ödülleri, sınırlar ve etkinlik tarihleri `settings.json` dosyasında.
+Bir değeri değiştirip kaydet ve gönder, oyun yeni değeri kullanır. Dosyada olmayan bir değer için oyun eski değerini kullanır.
+
 ## Nasıl oynanır
 `index.html` dosyasını bir tarayıcıda aç. Tüm oyun bu tek dosyada.
 

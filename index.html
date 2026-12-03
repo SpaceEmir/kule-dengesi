@@ -512,6 +512,47 @@ body.bigtext .ui.scroll{zoom:1.08}
 </div>
 
 <script>
+// ---------- Ayarlar (settings.json) ----------
+// Fiyatlar, ödüller, sınırlar ve tarihler settings.json dosyasında. Oradaki bir değer değişince oyun onu kullanır.
+// Dosyada olmayan (ya da okunamayan) değerler için aşağıdaki varsayılanlar kullanılır.
+const CFG = (() => { try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json?v=' + Date.now(), false); x.send();
+  if (x.status === 200) return JSON.parse(x.responseText); } catch (e){ console.warn('settings.json okunamadı:', e); } return {}; })();
+function C(path, def){   // C('oduller.davet_jeton', 100)
+  let v = CFG; for (const k of path.split('.')){ if (v == null || typeof v !== 'object' || !(k in v)) return def; v = v[k]; }
+  return v == null || typeof v !== typeof def && !(Array.isArray(def) && Array.isArray(v)) ? def : v;
+}
+
+// Listeler ve nesneler (paketler, görünümler, ödül tabloları...) burada settings.json'a göre güncellenir.
+function applySettings(){
+  const set = (arr, vals) => { if (Array.isArray(vals) && vals.length) arr.splice(0, arr.length, ...vals); };
+  const num = (v, d) => typeof v === 'number' ? v : d;
+  for (const c of COIN_PACKS){ const x = C('gercek_para.jeton_paketleri.' + c.id, {}); c.coins = num(x.jeton, c.coins); if (typeof x.fiyat === 'string') c.price = x.fiyat; }
+  for (const k in SUBS){ const S = SUBS[k], x = C('gercek_para.aylik_paketler.' + k, {});
+    if (typeof x.fiyat === 'string') S.price = x.fiyat;
+    if (S.coins){ S.coins = num(x.jeton, S.coins); S.perks[0] = `${S.coins} jeton`; }
+    if (S.daily){ S.daily = num(x.her_gun_jeton, S.daily); S.perks[0] = `Her gün ${S.daily} jeton`; } }
+  for (const L of [BLOCK_SKINS, SKIES]) for (const id of Object.keys(L)){ if (id === 'custom') continue; const d = L[id];
+    if (d.premium) d.premium = C('gercek_para.premium_gorunumler.' + id + '.fiyat', d.premium);
+    else if (d.price > 0) d.price = C((L === SKIES ? 'jetonla_alinanlar.gokyuzleri.' : 'jetonla_alinanlar.blok_gorunumleri.') + id + '.fiyat', d.price); }
+  for (const k in POWERS) POWERS[k].price = C('jetonla_alinanlar.guclendirmeler.' + k + '.fiyat', POWERS[k].price);
+  for (const u of UPG){ const x = C('jetonla_alinanlar.gelistirmeler.' + u.id, null); if (!x) continue;
+    u.max = num(x.en_cok_seviye, u.max); const a = num(x.ilk_fiyat, u.cost(0)), b = num(x.her_seviyede_artis, u.cost(1) - u.cost(0)); u.cost = l => a + l*b; }
+  for (const k in MASCOTS) if (MASCOTS[k].price > 0) MASCOTS[k].price = C('jetonla_alinanlar.maskotlar.' + k + '.fiyat', MASCOTS[k].price);
+  for (const k in HATS) if (HATS[k].price > 0) HATS[k].price = C('jetonla_alinanlar.sapkalar.' + k + '.fiyat', HATS[k].price);
+  set(DAILY, C('oduller.gunluk_odul_takvimi', null));
+  set(QSETS.d.reward, C('oduller.gunluk_gorevler.oduller', null)); QSETS.d.chest = C('oduller.gunluk_gorevler.bonus_sandik', QSETS.d.chest);
+  set(QSETS.w.reward, C('oduller.haftalik_gorevler.oduller', null)); QSETS.w.chest = C('oduller.haftalik_gorevler.bonus_sandik', QSETS.w.chest);
+  C('oduller.haftalik_meydan_okuma_hedefleri', []).forEach((x, i) => { if (WK_GOALS[i]){ WK_GOALS[i].n = num(x.kat, WK_GOALS[i].n); WK_GOALS[i].r = num(x.jeton, WK_GOALS[i].r); } });
+  C('oduller.yildiz_sandiklari', []).forEach((x, i) => { if (STAR_CHESTS[i]){ STAR_CHESTS[i].n = num(x.yildiz, STAR_CHESTS[i].n); STAR_CHESTS[i].coins = num(x.jeton, STAR_CHESTS[i].coins); } });
+  C('oduller.gunluk_seri', []).forEach((x, i) => { if (STREAK_GIFTS[i] && STREAK_GIFTS[i].coins){ STREAK_GIFTS[i].n = num(x.gun, STREAK_GIFTS[i].n); STREAK_GIFTS[i].coins = num(x.jeton, STREAK_GIFTS[i].coins); } });
+  C('oduller.sans_carki.dilimler', []).forEach((x, i) => { const sg = WHEEL[i]; if (!sg) return; sg.w = num(x.sans, sg.w); if (sg.coins){ sg.coins = num(x.jeton, sg.coins); sg.lbl = String(sg.coins); } });
+  for (const k in EVENTS){ const x = C('zamanlar.etkinlikler.' + k, null); if (!x || k === 'bay') continue;
+    const md = s => /^\d{2}-\d{2}$/.test(s || '') ? s.split('-').map(Number) : null, a = md(x.baslangic), b = md(x.bitis); if (!a || !b) continue;
+    const key = d => (d.getMonth() + 1)*100 + d.getDate();
+    EVENTS[k].when = d => key(d) >= a[0]*100 + a[1] && key(d) <= b[0]*100 + b[1];
+    EVENTS[k].end = d => new Date(d.getFullYear(), b[0] - 1, b[1] + 1); }
+}
+
 // ---------- Kurulum ----------
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
@@ -703,7 +744,7 @@ const EXACT = {
   '⚠️ DEPREM GELİYOR!':'⚠️ EARTHQUAKE INCOMING!', '🌋 DEPREM!':'🌋 EARTHQUAKE!', '👹 DEV RÜZGÂR GELİYOR!':'👹 GIANT WIND INCOMING!',
   '👹 Dev rüzgâr':'👹 Giant wind', '👹 Deprem':'👹 Earthquake',
   '📋 Görevler':'📋 Quests', '🎟️ Sezon':'🎟️ Season', 'Seviye':'Level', '🎟️ Sezon Kartı':'🎟️ Season Pass', 'Sezon seviyesi':'Season level', 'Ödülünü Sezon Kartından al':'Claim it from the Season Pass',
-  'Sezon tamamlandı! 🎉':'Season complete! 🎉', '💎 Premium Kart · ₺49,99':'💎 Premium Pass · ₺49,99', 'Ücretsiz':'Free',
+  'Sezon tamamlandı! 🎉':'Season complete! 🎉', '💎 Premium Kart':'💎 Premium Pass', 'Ücretsiz':'Free',
   'XP: blok yerleştir, mükemmel yap, seviye geç, görev tamamla':'XP: place blocks, make perfects, beat levels, complete quests',
   '🐉 Ejderha blokları':'🐉 Dragon blocks', 'Ejderha':'Dragon', '🎟️ Sezon kartı ödülü':'🎟️ Season pass reward', 'Premium Sezon Kartı':'Premium Season Pass',
   '💾 İlerlemeyi taşı':'💾 Transfer progress', 'Yeni telefona geçerken kayıt kodunu kullan':'Use a save code when you switch phones', 'Kodu al':'Get code', 'Kod gir':'Enter code',
@@ -982,7 +1023,7 @@ const PLANETS = [
    sky:{top:[10,6,26], bot:[44,22,80], top2:[0,0,6], bot2:[16,6,34], stars:1, cloud:0},
    ground:['#1a1430', '#6b4cff'], hole:true, secret:true, music:2},
 ];
-const HOLE_STARS = 200;   // Kara Delik için gereken yıldız
+const HOLE_STARS = C('sinirlar.kara_delik_icin_yildiz', 200);   // Kara Delik için gereken yıldız
 // g: hedef türü · n: kat/mükemmel sayısı · m: blok sınırı · t: saniye
 // wind: rüzgâr gücü · gust: kum fırtınası gücü · pool: gelebilecek bloklar · p3: 3. yıldız için mükemmel sayısı
 const BASIC = ['normal', 'wide'], MID = ['normal', 'wide', 'small'], HARD = ['normal', 'wide', 'small', 'heavy'];
@@ -1166,7 +1207,7 @@ const BLOCK_SKINS = {
   pasta:  {name:'Pasta', event:'dg', pattern:'cakeP', base:'#c58a5a', colors:{normal:'#f7c6d9', wide:'#fff3e0', small:'#ffd8a8', heavy:'#e6b8ff'}},
   gold:   {name:'Altın',  premium:'₺24,99', pattern:'gold', base:'#7a5a12', colors:{normal:'#f2c230', wide:'#e8b923', small:'#ffd65c', heavy:'#c99a1a'}},
 };
-const DESIGN_PRICE = 400;
+const DESIGN_PRICE = C('jetonla_alinanlar.kendi_blogunu_tasarla', 400);
 Object.defineProperty(BLOCK_SKINS, 'custom', {enumerable:true, get(){
   return {name:'Benim Tasarımım', price:DESIGN_PRICE, design:true, pattern:save.custom.pattern, base:save.custom.base, colors:save.custom.colors};
 }});
@@ -1756,7 +1797,7 @@ function musicTick(){
 setInterval(musicTick, 60);
 
 // Devam etmenin iki yolu: oyun başına 1 kez reklamla, ya da mağazadan alınan devam haklarıyla (oyun başına en çok 3).
-const CONT_PACK = 1, CONT_PRICE = '₺24,99', CONT_MAX = 3, CONT_AD_DAILY = 3;
+const CONT_PACK = C('gercek_para.devam_hakki.adet', 1), CONT_PRICE = C('gercek_para.devam_hakki.fiyat', '₺24,99'), CONT_MAX = C('sinirlar.devam_oyun_basina_satin_alinan_en_cok', 3), CONT_AD_DAILY = C('sinirlar.devam_reklamla_hak_gunde', 3);
 const canContinue = () => !G.chal && !G.wk && G.mode !== 'ta' && G.mode !== 'pz' && G.mode !== 'duo';   // haftalıkta, zamana karşıda... devam yok
 function updContBtns(){
   const ok = canContinue(), n = save.conts || 0;
@@ -2973,7 +3014,7 @@ function openChest(){
 // ---------- Etkinlikler ----------
 // Yılın belli günlerinde kendiliğinden başlar: özel bloklar (+5 jeton), süsler, 4 görev ve büyük hediye.
 // Bayram tarihleri her yıl değişir (yaklaşık tarihler, gerekirse buradan düzelt).
-const BAYRAMLAR = ['2027-03-09', '2027-05-16', '2028-02-26', '2028-05-04', '2029-02-14', '2029-04-23', '2030-02-04', '2030-04-12', '2031-01-24', '2031-04-02'];
+const BAYRAMLAR = C('zamanlar.bayram_tarihleri', ['2027-03-09', '2027-05-16', '2028-02-26', '2028-05-04', '2029-02-14', '2029-04-23', '2030-02-04', '2030-04-12', '2031-01-24', '2031-04-02']);
 const inBayram = d => BAYRAMLAR.some(x => { const s0 = new Date(x + 'T00:00'), e0 = new Date(s0); s0.setDate(s0.getDate() - 1); e0.setDate(e0.getDate() + 4); return d >= s0 && d < e0; });
 const EVENTS = {
   xmas: {name:'Yılbaşı', icon:'🎄', when:d => d.getMonth() === 11, end:d => new Date(d.getFullYear() + 1, 0, 1),
@@ -2997,7 +3038,7 @@ const EVENTS = {
 };
 const EV_QTXT = {gift:n => `${n} etkinlik bloğu yerleştir`, perfect:n => `${n} mükemmel koyuş yap`, height:n => `Sonsuz Kule'de ${n}. kata çık`, games:n => `${n} oyun oyna`};
 const EVENT_BLOCKS = ['gift', 'confetti', 'candy2', 'icecream', 'sandc', 'pumpkin', 'cake'];
-const EV_CHEST = 500;
+const EV_CHEST = C('oduller.etkinlik_sandigi', 500);
 function curEvent(){ const d = new Date(); for (const id in EVENTS) if (EVENTS[id].when(d)) return Object.assign({id}, EVENTS[id]); return null; }
 function evActive(){ return !!curEvent(); }
 function ensureEvent(){
@@ -3201,7 +3242,7 @@ function renderWeekly(){
 // ---------- Hafta sonu turnuvası ----------
 // Cumartesi 00:00 – Pazartesi 00:00. Herkes aynı bloklarla oynar, hafta sonu boyunca 3 hak (+1 reklamla).
 // Hafta sonu bitince oyunu açan oyuncu sırasına göre ödülünü alır.
-const TOUR_TRIES = 3;
+const TOUR_TRIES = C('oduller.hafta_sonu_turnuvasi.deneme_hakki', 3);
 function tourInfo(){
   const now = new Date(), d = new Date(now); d.setHours(0, 0, 0, 0);
   const day = d.getDay(), active = day === 6 || day === 0;
@@ -3219,7 +3260,7 @@ function ensureTour(){
   }
   return T;
 }
-const tourPrize = r => r === 1 ? 1000 : r <= 3 ? 600 : r <= 10 ? 300 : 50;
+const tourPrize = r => { const t = k => C('oduller.hafta_sonu_turnuvasi.' + k, 0); return r === 1 ? t('birinci') || 1000 : r <= 3 ? t('ikinci_ucuncu') || 600 : r <= 10 ? t('dorduncu_onuncu') || 300 : t('digerleri') || 50; };
 async function claimTourPrize(){   // biten turnuvanın ödülü (ilk fırsatta)
   const T = ensureTour();
   let p = save.trPending;
@@ -3369,9 +3410,9 @@ function ownsSkin(kind, id){
 
 // ---------- Başlangıç paketi ----------
 // Oyunu ilk açtığın günden itibaren 7 gün boyunca, tek seferlik, çok indirimli paket.
-const STARTER = {price:'₺14,99', coins:600, pw:3, mascot:'robot'};
+const STARTER = {price:C('gercek_para.baslangic_paketi.fiyat', '₺14,99'), coins:C('gercek_para.baslangic_paketi.jeton', 600), pw:C('gercek_para.baslangic_paketi.her_guclendirmeden', 3), mascot:'robot', days:C('gercek_para.baslangic_paketi.kac_gun_acik', 7)};
 if (!save.firstDay) save.firstDay = dateStr(new Date());   // açılışın sonunda kaydedilir
-const starterOpen = () => save.starter !== 'bought' && Date.now() < new Date(save.firstDay + 'T00:00').getTime() + 7*864e5;
+const starterOpen = () => save.starter !== 'bought' && Date.now() < new Date(save.firstDay + 'T00:00').getTime() + STARTER.days*864e5;
 
 // ---------- Günün indirimi ----------
 // Her gün jetonla alınan bir görünüm ya da maskot yarı fiyatına. Tarihe göre seçilir, herkeste aynıdır.
@@ -3382,7 +3423,8 @@ function dealToday(){
   const r = seeded('deal' + dateStr(new Date()))();
   return list[Math.floor(r*list.length)];
 }
-const dealPrice = (kind, id, price) => { const d = dealToday(); return d && d[0] === kind && d[1] === id ? Math.round(price/2) : price; };
+const dealPrice = (kind, id, price) => { const d = dealToday(); return d && d[0] === kind && d[1] === id ? Math.round(price*(100 - DEAL_PCT)/100) : price; };
+const DEAL_PCT = C('jetonla_alinanlar.gunun_indirimi_yuzde', 50);
 function dealName(){
   const [k, id] = dealToday();
   const def = k === 'blocks' ? BLOCK_SKINS[id] : k === 'sky' ? SKIES[id] : k === 'm' ? MASCOTS[id] : HATS[id];
@@ -3390,6 +3432,7 @@ function dealName(){
 }
 
 let pendingBuy = null, buyBack = 'shop';
+const NOADS_PRICE = C('gercek_para.reklamsiz', '₺19,99 / ay'), PASS_PRICE = C('gercek_para.premium_sezon_karti', '₺49,99');
 function buy(pid){
   buyBack = pid === 'pass' ? 'season' : pid.startsWith('cont') && !$('over').classList.contains('hidden') ? 'over' : pid.startsWith('spin') && !$('wheel').classList.contains('hidden') ? 'wheel' : 'shop';
   const p = productInfo(pid);
@@ -3404,10 +3447,10 @@ function buy(pid){
 function productInfo(pid){
   const [t, a, b] = pid.split(':');
   if (t === 'coins'){ const c = COIN_PACKS.find(x => x.id === a); return {icon:c.icon, name:`${c.coins} Jeton`, price:c.price}; }
-  if (t === 'noads') return {icon:'🚫', name:'Reklamsız', price:'₺19,99 / ay'};
+  if (t === 'noads') return {icon:'🚫', name:'Reklamsız', price:NOADS_PRICE};
   if (t === 'cont') return {icon:'❤️', name:`${a} Devam Hakkı`, price:CONT_PRICE};
   if (t === 'spin') return {icon:'🎡', name:`${a} Çark Çevirme`, price:SPIN_PRICE};
-  if (t === 'pass') return {icon:'🎟️', name:'Premium Sezon Kartı', price:'₺49,99'};
+  if (t === 'pass') return {icon:'🎟️', name:'Premium Sezon Kartı', price:PASS_PRICE};
   if (t === 'pack') return {icon:'🎒', name:'Başlangıç Paketi', price:STARTER.price};
   if (t === 'sub'){ const sb = SUBS[a]; return {icon:sb.icon, name:sb.name + ' Paketi', price:sb.price}; }
   const def = (a === 'blocks' ? BLOCK_SKINS : SKIES)[b]; return {icon:'💎', name:def.name, price:def.premium};
@@ -3450,7 +3493,7 @@ function renderPremium(el){
   };
   const sb = subActive();
   if (starterOpen()){   // yeni oyunculara ilk 7 gün
-    const left = Math.max(0, Math.ceil((new Date(save.firstDay + 'T00:00').getTime() + 7*864e5 - Date.now())/864e5));
+    const left = Math.max(0, Math.ceil((new Date(save.firstDay + 'T00:00').getTime() + STARTER.days*864e5 - Date.now())/864e5));
     head(`🎒 Sadece yeni oyunculara · ${left} gün kaldı`);
     row('🎒', 'Başlangıç Paketi', `${STARTER.coins} jeton + her güçlendirmeden ${STARTER.pw} + 🤖 Robot maskot · %70 indirim!`, STARTER.price, 'pack:starter');
   }
@@ -3478,7 +3521,7 @@ function renderPremium(el){
     const b = document.createElement('button'); b.className = 'btn small gold'; b.textContent = tx('İzle'); b.disabled = left <= 0;
     b.onclick = watchForCoins; d.appendChild(b); el.appendChild(d); }
   for (const c of COIN_PACKS) row(c.icon, `${c.coins} Jeton`, c.name, c.price, 'coins:' + c.id);
-  row('🚫', 'Reklamsız', 'Ödüllerini reklam izlemeden al', '₺19,99 / ay', 'noads', noAds() ? 'Aktif' : '');
+  row('🚫', 'Reklamsız', 'Ödüllerini reklam izlemeden al', NOADS_PRICE, 'noads', noAds() ? 'Aktif' : '');
   head('Premium görünümler');
   for (const [kind, id] of [['blocks', 'diamond'], ['blocks', 'lego'], ['blocks', 'gold'], ['blocks', 'stone'], ['blocks', 'crystal'], ['sky', 'aurora'], ['sky', 'rain'], ['sky', 'sea']]){
     const def = (kind === 'blocks' ? BLOCK_SKINS : SKIES)[id];
@@ -3555,7 +3598,7 @@ document.addEventListener('visibilitychange', notifyCheck);
 // ---------- Ödüllü reklamlar ----------
 // Telefon uygulaması olunca burada Google AdMob ödüllü reklamı gösterilecek (TODO).
 // Şimdilik tarayıcıda 5 saniyelik bir TEST reklamı çıkar. Reklamsız alan oyuncu reklam izlemeden ödülü alır.
-const AD_COINS = 25, AD_DAILY = 5;
+const AD_COINS = C('oduller.reklam_izle_jeton', 25), AD_DAILY = C('oduller.reklam_izle_gunde_kac_kez', 5);
 let adActive = false, adReward = null, adTimer = 0;
 function showRewardedAd(onReward){
   if (noAds()){ onReward(); return; }
@@ -3902,7 +3945,7 @@ function renderModes(){
 // ---------- Sezon kartı ----------
 // Her ay yeni bir sezon. Oynadıkça XP kazanırsın, her 100 XP bir seviye (30 seviye).
 // Ücretsiz sıra herkese açık; Premium sıra sezon kartı alınca açılır (30. seviyede özel Ejderha blokları).
-const SS_TIERS = 30, SS_XP = 100;
+const SS_TIERS = C('sezon_karti.seviye_sayisi', 30), SS_XP = C('sezon_karti.seviye_basina_xp', 100);
 const XP_MAP = {place:1, perfect:1, level:15, quest:25, games:2, bomb:3};
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const PW_CYCLE = ['glue', 'calm', 'aim'];
@@ -3924,7 +3967,7 @@ function addXP(n){
 }
 
 // Reklam izleyerek sezon XP'si: günde 3 kez +50 XP
-const SS_AD_XP = 50, SS_AD_MAX = 3;
+const SS_AD_XP = C('sezon_karti.reklamla_xp', 50), SS_AD_MAX = C('sezon_karti.reklamla_xp_gunde_kac_kez', 3);
 function ssAdLeft(){ const d = dateStr(new Date()); if (!save.ssAd || save.ssAd.d !== d) save.ssAd = {d, n:0}; return SS_AD_MAX - save.ssAd.n; }
 function ssAdWatch(){
   if (ssAdLeft() <= 0) return;
@@ -4021,7 +4064,7 @@ function spinWheel(){
   else if (save.whSpins > 0){ save.whSpins--; persist(); doSpin(); }
 }
 // Satın alınan çevirmeler: ücretsiz ve reklamlı çevirmeden sonra kullanılır.
-const SPIN_PACK = 3, SPIN_PRICE = '₺6,99';
+const SPIN_PACK = C('gercek_para.cark_cevirme.adet', 3), SPIN_PRICE = C('gercek_para.cark_cevirme.fiyat', '₺6,99');
 function doSpin(){
   whBusy = true; renderWheel();
   let r = Math.random() * WHEEL.reduce((t, sg) => t + sg.w, 0), i = 0;
@@ -4347,7 +4390,7 @@ async function renderBoard(box, seq, k, mine){
 // ----- Arkadaşlar -----
 // Her oyuncunun 6 harflik bir arkadaş kodu var ("fc/KOD" belgesi oyuncunun kimliğini tutar).
 // Arkadaşının kodunu ekleyince sadece arkadaşlarının olduğu bir sıralama görünür.
-const FRIEND_MAX = 30;
+const FRIEND_MAX = C('sinirlar.arkadas_en_cok', 30);
 async function myFriendCode(){
   if (save.fcode) return save.fcode;
   const {F, db, uid} = await cloud();
@@ -4401,7 +4444,7 @@ async function renderFriends(box, seq){
 
 // ----- Arkadaşa hediye -----
 // Her gün her arkadaşına 10 jeton gönderebilirsin. Belge adı "alıcı_gönderen_tarih": aynı gün ikinci kez gönderilemez.
-const GIFT_COINS = 10;
+const GIFT_COINS = C('oduller.arkadasa_hediye_jeton', 10);
 const giftSentToday = c => { const d = dateStr(new Date()); return save.gs && save.gs.d === d && save.gs.c.includes(c); };
 async function sendGift(f){
   try {
@@ -4464,7 +4507,7 @@ function drawGhost(){
 // ----- Takımlar -----
 // 10 kişiye kadar takım. Takım puanı = üyelerin o haftaki Haftalık Meydan Okuma rekorlarının toplamı.
 // Hafta bitince en iyi 3 takımın üyeleri ödül alır (300 / 200 / 100 jeton).
-const TEAM_MAX = 10, TEAM_PRIZE = [300, 200, 100];
+const TEAM_MAX = C('sinirlar.takim_en_cok_uye', 10), TEAM_PRIZE = C('oduller.takim_odulleri', [300, 200, 100]);
 async function teamDoc(){ const {F, db} = await cloud(); const d = await F.getDoc(F.doc(db, 'teams', save.team.id)); return d.exists() ? d.data() : null; }
 async function teamSubmit(){   // haftalık rekorumu takım puanına ekle
   if (!save.team) return;
@@ -4549,7 +4592,7 @@ async function claimTeamPrize(){   // geçen haftanın takım ödülü
 
 // ----- Arkadaşını davet et -----
 // Davet linki: ...?d=ARKADAŞKODU  Yeni oyuncu ilk oyununu bitirince ikisi de 100 jeton kazanır ve arkadaş olurlar.
-const INVITE_COINS = 100;
+const INVITE_COINS = C('oduller.davet_jeton', 100);
 async function shareInvite(){
   let c; try { c = await myFriendCode(); } catch (e){ return toast('⚠️ ' + tx('Bağlanılamadı'), tx('İnternet bağlantını kontrol et')); }
   const url = `https://spaceemir.github.io/kule-dengesi/?d=${c}`, text = tx('Kule Dengesi\'ni oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!');
@@ -5120,6 +5163,7 @@ tapBtn('bModes', () => show('modes'));
 tapBtn('bSeason', () => show('season'));
 tapBtn('ssBack', () => show('menu'));
 tapBtn('ssBuy', () => buy('pass'));
+$('ssBuy').textContent = tx('💎 Premium Kart') + ' · ' + PASS_PRICE;
 tapBtn('ssAd', ssAdWatch);
 tapBtn('modeWeekly', () => show('weekly'));
 tapBtn('modeBack', () => show('menu'));
@@ -5137,6 +5181,7 @@ cv.addEventListener('pointerdown', e => {
 });
 
 // ---------- Döngü ----------
+applySettings();
 makeGame('menu');
 readInvite();
 const chalLink = readChallenge();
