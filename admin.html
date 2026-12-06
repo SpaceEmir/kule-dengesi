@@ -342,6 +342,8 @@ function renderEditor(p){
       <div class="f" data-f="lvpos"><label>Oyuncu hangi seviyede olsun? (öncekiler geçilmiş sayılır, sonrakiler kilitlenir)</label>
         <div style="display:flex;gap:6px"><select id="e_planet" data-was="${Math.min(9, Math.floor(at/10))}">${planetOpts}</select><select id="e_lvl" data-was="${at % 10}" ${at >= 90 ? 'disabled' : ''}>${lvOpts}</select></div>
         <div class="was">Şu an: ${at >= 90 ? 'hepsi geçilmiş' : `${PLANETS[Math.floor(at/10)]} · Seviye ${at % 10 + 1}`} · ${done.length} seviye geçilmiş</div></div>
+      <div class="f" data-f="totstars"><label>⭐ Toplam yıldız (0–270)</label><input type="number" min="0" max="270" id="e_totstars" value="${p.stars}" data-was="${p.stars}">
+        <div class="was">Şu an: ${p.stars} ⭐ · Kara Delik için ${CFG.sinirlar?.kara_delik_icin_yildiz ?? 200} ⭐ gerekir. Artırınca önce geçilmiş seviyeler 3 yıldıza çıkar, sonra sıradaki seviyeler geçilir; azaltınca sondan başlayarak düşer.</div></div>
       <div class="f" data-f="lvstars"><label>Geçilmiş seviyelerin yıldızı</label>
         <select id="e_stars" data-was="keep"><option value="keep">Olduğu gibi kalsın (yeni geçilenlere 1 ⭐)</option><option value="1">Hepsi 1 ⭐</option><option value="2">Hepsi 2 ⭐</option><option value="3">Hepsi 3 ⭐</option></select>
         <div class="was">Şu an: ${p.stars} ⭐ toplam</div></div>
@@ -378,7 +380,23 @@ function renderEditor(p){
       sel.value = String(i < target ? (stars === 'keep' ? Math.max(1, lv[i] || 0) : +stars) : (pos ? 0 : lv[i] || 0));
     }
   };
-  for (const id of ['e_planet', 'e_lvl', 'e_stars']) $(id).addEventListener('change', quick);
+  const grid = () => [...$('editor').querySelectorAll('select[data-lv]')].sort((a, b) => a.dataset.lv - b.dataset.lv);
+  const syncTotal = () => { $('e_totstars').value = grid().reduce((t, sel) => t + +sel.value, 0); };
+  const toTotal = () => {   // toplam yıldızı seviyelere dağıt
+    const sels = grid(), a = sels.map(x => +x.value); let cur = a.reduce((t, x) => t + x, 0);
+    const target = Math.max(0, Math.min(270, Math.floor(+$('e_totstars').value || 0)));
+    if (target > cur){
+      for (let i = 0; i < 90 && cur < target; i++) if (a[i] > 0){ const d = Math.min(3 - a[i], target - cur); a[i] += d; cur += d; }
+      for (let i = 0; i < 90 && cur < target; i++) if (a[i] === 0){ const d = Math.min(3, target - cur); a[i] = d; cur += d; }
+    } else {
+      for (let i = 89; i >= 0 && cur > target; i--) if (a[i] > 1){ const d = Math.min(a[i] - 1, cur - target); a[i] -= d; cur -= d; }
+      for (let i = 89; i >= 0 && cur > target; i--) if (a[i] === 1){ a[i] = 0; cur--; }
+    }
+    sels.forEach((x, i) => x.value = String(a[i]));
+  };
+  for (const id of ['e_planet', 'e_lvl', 'e_stars']) $(id).addEventListener('change', () => { quick(); syncTotal(); });
+  $('e_totstars').addEventListener('change', toTotal);
+  $('editor').addEventListener('change', e => { if (e.target.matches('select[data-lv]')) syncTotal(); });
   $('editor').addEventListener('input', mark); $('editor').addEventListener('change', mark);
   $('edCancel').onclick = () => { editing = false; renderDetail(); };
   $('edSend').onclick = () => sendEdit(p);
@@ -398,7 +416,8 @@ function buildEdit(p){
     }
     if (diffs.length){
       set.lv = lv; let at = 0; while (at < 90 && lv[at] > 0) at++;
-      sum.push(`Seviyeler (${diffs.length} değişiklik), şu an: ${at >= 90 ? 'hepsi geçilmiş' : `${PLANETS[Math.floor(at/10)]} · Seviye ${at % 10 + 1}`}`
+      const t0 = Object.values(lv0).reduce((t, x) => t + (x || 0), 0), t1 = Object.values(lv).reduce((t, x) => t + x, 0);
+      sum.push(`Seviyeler (${diffs.length} değişiklik, toplam yıldız ${t0} → ${t1} ⭐), şu an: ${at >= 90 ? 'hepsi geçilmiş' : `${PLANETS[Math.floor(at/10)]} · Seviye ${at % 10 + 1}`}`
         + (diffs.length <= 6 ? ' — ' + diffs.join(', ') : ''));
     }
   }
