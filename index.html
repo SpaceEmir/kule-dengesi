@@ -599,6 +599,7 @@ setInterval(() => {
   const pt = save.pt = save.pt || {o:0, g:0, d:{}}, x = pt.d[day] = pt.d[day] || [0, 0];
   const playing = typeof G !== 'undefined' && G && G.state === 'play';
   pt.o++; x[0]++; if (playing){ pt.g++; x[1]++; }
+  try { admListen(); if (admQ.length) admApply(); } catch (e){}
   if (pt.o % 30 === 0){
     const keys = Object.keys(pt.d).sort(); while (keys.length > 30) delete pt.d[keys.shift()];
     localStorage.setItem('kd_save', JSON.stringify(save));   // sık sık buluta yazmamak için sadece telefona
@@ -736,7 +737,7 @@ const EXACT = {
   '🏆 Yeni rekor!':'🏆 New record!', '🏁 Yeni haftalık rekor!':'🏁 New weekly record!', 'Sonraki seviye':'Next level',
   'Hedefi tamamla':'Complete the goal', 'Hiç can kaybetme':"Don't lose a life", '🌬️ Rüzgâr var':'🌬️ Windy', '🌪️ Kum fırtınaları':'🌪️ Storms', '💣 Bombalar':'💣 Bombs',
   'Tek kullanımlık':'Single use', 'Kalıcı yükseltmeler':'Permanent upgrades', 'Paketler (aylık)':'Bundles (monthly)', '🎁 Paketler (tek seferlik)':'🎁 Bundles (one-time)', 'Güçlendirme Paketi':'Power-up Pack', 'Macera Paketi':'Adventure Pack', 'Stil Paketi':'Style Pack', 'Mega Paket':'Mega Pack', 'Zaten sende olanlar jetona çevrildi':'Items you already had became coins', 'Jeton Bankası':'Coin Bank', 'Hazine Mağarası':'Treasure Cave', 'Premium görünümler':'Premium skins',
-  'Satın alındı!':'Purchased!', 'Seç':'Select', 'Seçili':'Selected', 'Tamam':'Maxed', 'Aktif':'Active', 'Sende':'Owned',
+  'Satın alındı!':'Purchased!', 'Hesabın güncellendi!':'Your account was updated!', 'Yeni değerler yüklendi':'New values loaded', 'Seç':'Select', 'Seçili':'Selected', 'Tamam':'Maxed', 'Aktif':'Active', 'Sende':'Owned',
   'Ödüllerini reklam izlemeden al':'Get your rewards without ads', 'Blok görünümü':'Block skin', 'Üç görevin ödülünü alınca açılır':'Opens when you claim all three quests',
   '🎁 Sandık açıldı ✓':'🎁 Chest opened ✓', '✓ Açıldı':'✓ Unlocked', 'Kolay':'Easy', 'Orta':'Medium', 'Zor':'Hard',
   '🧪 Bu bir test sürümü: gerçek para alınmaz. Gerçek ödeme, oyun Google Play ve App Store\'a çıkınca açılacak.':'🧪 This is a test version: no real money is charged. Real payments will open when the game is on Google Play and the App Store.',
@@ -864,6 +865,7 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
+  'Your account was updated!':'Dein Konto wurde aktualisiert!', 'New values loaded':'Neue Werte geladen',
   '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'Skip level':'Level überspringen', 'Buy level skips':'Level-Sprünge kaufen', 'Level skipped!':'Level übersprungen!', 'Get past a level you are stuck on':'Überspringe ein Level, an dem du feststeckst', '⏭️ Level skips':'⏭️ Level-Sprünge', '⏭️ Skip level':'⏭️ Level überspringen', 'Left':'Übrig', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '1 Continue':'1 Fortsetzung', '3 Wheel Spins':'3 Glücksrad-Drehungen', '🎡 Lucky Wheel':'🎡 Glücksrad', 'spins':'Drehungen kaufen', 'left':'übrig', 'After your free and ad spins':'Nach deinen Gratis- und Werbe-Drehungen',
   'Tower Balance':'Turm-Balance', 'Tap, drop, keep it balanced!':'Tippen, fallen lassen, im Gleichgewicht halten!',
   '🚀 Levels':'🚀 Level', 'Levels':'Level', '♾️ Endless Tower':'♾️ Endloser Turm', 'Endless Tower':'Endloser Turm', '🎮 Modes':'🎮 Modi', 'Modes':'Modi',
@@ -4344,6 +4346,34 @@ async function cloudUpload(){
     upErr = false;
   } catch (e){ upErr = true; console.warn('Bulut kaydı:', e); setTimeout(() => cloudSoon(20000), 0); throw e;
   } finally { uploading = false; renderCloud(); }
+}
+// ----- Yönetici değişiklikleri -----
+// admin.html'de yapılan değişiklikler "edits/KOD" belgesinde sıraya girer. Oyun açıksa anında uygulanır,
+// kule kurarken araya girmemek için oyun bitince; kapalıysa bir sonraki açılışta. save.admN: uygulanan son değişiklik.
+let admCode = null, admUnsub = null, admQ = [];
+const getPath = (o, p) => p.split('.').reduce((x, k) => x == null ? undefined : x[k], o);
+function setPath(o, p, v){ const ks = p.split('.'), last = ks.pop(); for (const k of ks){ if (o[k] == null || typeof o[k] !== 'object') o[k] = {}; o = o[k]; } o[last] = v; }
+function admListen(){
+  if (!save.cc || admCode === save.cc || cloudLocked || cloudState !== 'ok') return;
+  if (admUnsub){ admUnsub(); admUnsub = null; }
+  admCode = save.cc;
+  cloud().then(({F, db}) => { admUnsub = F.onSnapshot(F.doc(db, 'edits', admCode), snap => { admQ = snap.exists() ? (snap.data().q || []) : []; admApply(); }, () => { admCode = null; }); })
+    .catch(() => { admCode = null; });
+}
+function admApply(){
+  const todo = admQ.filter(e => e && e.id > (save.admN || 0)).sort((a, b) => a.id - b.id);
+  if (!todo.length || cloudLocked || (typeof G !== 'undefined' && G && (G.state === 'play' || G.state === 'rocket'))) return;
+  for (const e of todo){
+    for (const [p, v] of Object.entries(e.set || {})) setPath(save, p, v);
+    for (const [p, v] of Object.entries(e.add || {})) if (typeof v === 'number') setPath(save, p, Math.max(0, (+getPath(save, p) || 0) + v));
+    save.admN = e.id;
+  }
+  persist();
+  const msg = todo.map(e => e.msg).filter(Boolean).join(' · ');
+  toast('🎁 ' + tx('Hesabın güncellendi!'), msg || tx('Yeni değerler yüklendi'));
+  [523, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .15, 'triangle', .1), k*90));
+  const cur = [...document.querySelectorAll('.ui')].find(el => !el.classList.contains('hidden'));
+  if (cur && cur.id !== 'buy'){ show(cur.id); if (cur.id === 'shop') renderShop(); }
 }
 function renderCloud(){
   const el = $('cloudInfo'); if (!el) return;

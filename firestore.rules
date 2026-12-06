@@ -28,6 +28,13 @@ service cloud.firestore {
         && request.time > resource.data.t + duration.value(5, 's');
     }
 
+    // Yönetici değişiklikleri: admin.html bir oyuncunun değerlerini değiştirince buraya yazar, oyuncunun oyunu okuyup uygular.
+    // Kodu bilen okuyabilir (oyuncunun kendisi), sadece yönetici yazabilir.
+    match /edits/{code} {
+      allow get: if request.auth != null;
+      allow list, write: if isAdmin();
+    }
+
     // Sıralama tabloları: Sonsuz Kule (endless), haftalık (wYYYY-AA-GG), hafta sonu turnuvası (tYYYY-AA-GG).
     // Herkes okur, her oyuncu yalnızca kendi skorunu yazar, skor düşemez, en fazla 10 saniyede bir yazılır.
     match /boards/{board}/scores/{uid} {
