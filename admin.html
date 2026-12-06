@@ -154,11 +154,12 @@ function derive(doc){
   try { s = JSON.parse(d.save || '{}'); } catch (e){}
   const lv = s.lv || {}, done = Object.keys(lv).filter(k => lv[k] > 0).map(Number);
   const far = done.length ? Math.max(...done) : -1;
+  let at = 0; while (at < 90 && lv[at] > 0) at++;   // şu an oynayacağı (ilk geçilmemiş) seviye
   const pt = s.pt || {o:0, g:0, d:{}}, td = (pt.d || {})[today] || [0, 0];
   const week = lastDays(7).reduce((a, k) => a + ((pt.d || {})[k]?.[0] || 0), 0);
   const log = Array.isArray(s.log) ? s.log : [], money = log.filter(x => x.m), coinBuys = log.filter(x => !x.m);
   const seen = d.t && d.t.toDate ? d.t.toDate() : null;
-  return {code:doc.id, uid:d.uid, s, seen, nick:s.nick || '', lvl:plLevel(s.px), coins:s.coins || 0, best:s.best || 0,
+  return {code:doc.id, uid:d.uid, s, seen, at, nick:s.nick || '', lvl:plLevel(s.px), coins:s.coins || 0, best:s.best || 0,
     stars:Object.values(lv).reduce((a, b) => a + (b || 0), 0), done:done.length, far, todayO:td[0], todayG:td[1], week, totO:pt.o || 0, totG:pt.g || 0,
     money, moneyTL:money.reduce((a, x) => a + price(x.f), 0), coinBuys, coinSpent:coinBuys.reduce((a, x) => a + (+x.f || 0), 0),
     pending:(edits[doc.id] || []).filter(e => e && e.id > (s.admN || 0)),
@@ -173,7 +174,7 @@ const COLS = [
   ['coins', 'Jeton', p => num(p.coins), 1],
   ['best', 'Rekor (kat)', p => p.best || '—', 1],
   ['stars', 'Yıldız', p => p.stars, 1],
-  ['far', 'Son geçtiği seviye', p => p.far < 0 ? '—' : `${PLANETS[Math.floor(p.far/10)]?.split(' ')[0] || ''} ${p.far % 10 + 1}`],
+  ['at', 'Şu an nerede', p => p.at >= 90 ? '🏁 Hepsi bitti' : `${PLANETS[Math.floor(p.at/10)]} · Seviye ${p.at % 10 + 1}`],
   ['todayO', 'Bugün', p => dur(p.todayO), 1],
   ['week', '7 gün', p => dur(p.week), 1],
   ['totO', 'Toplam süre', p => dur(p.totO), 1],
@@ -279,6 +280,7 @@ function renderDetail(){
       <div class="note" style="margin-top:6px">Maskotlar (seçili: ${esc(nameOf([J.maskotlar], s.mascot || 'cat'))})</div><div>${pills((s.ownM || []).filter(x => x !== 'none').map(id => nameOf([J.maskotlar], id)))}</div>
       <div class="note" style="margin-top:6px">Şapkalar (seçili: ${esc(nameOf([J.sapkalar], s.hat || 'none'))})</div><div>${pills((s.ownH || []).filter(x => x !== 'none').map(id => nameOf([J.sapkalar], id)))}</div></div>
     <div class="box"><h3>🚀 Seviyeler</h3>${kv([['Geçilen seviye', `${p.done} / 90`], ['Toplam yıldız', `${p.stars} ⭐`],
+      ['📍 Şu an nerede', `<b>${p.at >= 90 ? '🏁 Hepsi bitti' : `${PLANETS[Math.floor(p.at/10)]} · Seviye ${p.at % 10 + 1}`}</b>`],
       ['Son geçtiği seviye', p.far < 0 ? '—' : `${PLANETS[Math.floor(p.far/10)]} · Seviye ${p.far % 10 + 1}`], ...byPlanet,
       ['Bulmacalar', s.pz ? Object.keys(s.pz).length + ' çözüldü' : '—']])}</div>
     <div class="box"><h3>📊 İstatistikler</h3>${kv(Object.keys(st).sort().map(k => [STATS[k] || k, num(st[k])]))}</div>
