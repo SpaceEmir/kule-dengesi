@@ -173,7 +173,7 @@ const COLS = [
   ['coins', 'Jeton', p => num(p.coins), 1],
   ['best', 'Rekor (kat)', p => p.best || '—', 1],
   ['stars', 'Yıldız', p => p.stars, 1],
-  ['far', 'En ileri seviye', p => p.far < 0 ? '—' : `${PLANETS[Math.floor(p.far/10)]?.split(' ')[0] || ''} ${p.far % 10 + 1}`],
+  ['far', 'Son geçtiği seviye', p => p.far < 0 ? '—' : `${PLANETS[Math.floor(p.far/10)]?.split(' ')[0] || ''} ${p.far % 10 + 1}`],
   ['todayO', 'Bugün', p => dur(p.todayO), 1],
   ['week', '7 gün', p => dur(p.week), 1],
   ['totO', 'Toplam süre', p => dur(p.totO), 1],
@@ -279,7 +279,7 @@ function renderDetail(){
       <div class="note" style="margin-top:6px">Maskotlar (seçili: ${esc(nameOf([J.maskotlar], s.mascot || 'cat'))})</div><div>${pills((s.ownM || []).filter(x => x !== 'none').map(id => nameOf([J.maskotlar], id)))}</div>
       <div class="note" style="margin-top:6px">Şapkalar (seçili: ${esc(nameOf([J.sapkalar], s.hat || 'none'))})</div><div>${pills((s.ownH || []).filter(x => x !== 'none').map(id => nameOf([J.sapkalar], id)))}</div></div>
     <div class="box"><h3>🚀 Seviyeler</h3>${kv([['Geçilen seviye', `${p.done} / 90`], ['Toplam yıldız', `${p.stars} ⭐`],
-      ['En ileri seviye', p.far < 0 ? '—' : `${PLANETS[Math.floor(p.far/10)]} · Seviye ${p.far % 10 + 1}`], ...byPlanet,
+      ['Son geçtiği seviye', p.far < 0 ? '—' : `${PLANETS[Math.floor(p.far/10)]} · Seviye ${p.far % 10 + 1}`], ...byPlanet,
       ['Bulmacalar', s.pz ? Object.keys(s.pz).length + ' çözüldü' : '—']])}</div>
     <div class="box"><h3>📊 İstatistikler</h3>${kv(Object.keys(st).sort().map(k => [STATS[k] || k, num(st[k])]))}</div>
     <div class="box"><h3>⚙️ Ayarlar</h3>${kv([['Müzik', s.music === false ? 'Kapalı' : 'Açık'], ['Ses efektleri', s.sfx === false ? 'Kapalı' : 'Açık'], ['Titreşim', s.vib === false ? 'Kapalı' : 'Açık'],

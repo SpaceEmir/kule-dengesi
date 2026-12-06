@@ -20,6 +20,7 @@ Bir değeri değiştirip kaydet ve gönder, oyun yeni değeri kullanır. Dosyada
 
 ## Yönetici sayfası
 https://spaceemir.github.io/kule-dengesi/admin.html — bütün oyuncular: jeton, rekor, seviye, oynama süresi, satın almalar ve kayıttaki her şey.
+Bir oyuncuya tıklayıp "✏️ Değerleri değiştir" ile jetonunu, seviyesini/gezegenini, güçlendirmelerini, haklarını ve görünümlerini değiştirebilirsin; oyuncunun oyunu açıksa birkaç saniyede, değilse açılınca uygulanır (değişiklikler `edits/KOD` belgesinde sıraya girer).
 Sadece `firestore.rules` içindeki `isAdmin` listesinde olan cihazlarda açılır. Başka bir cihazda sayfa bir kod gösterir; o kod listeye eklenip kurallar yayınlanınca açılır.
 
 ## Nasıl oynanır
