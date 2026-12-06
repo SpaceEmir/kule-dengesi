@@ -524,9 +524,20 @@ function C(path, def){   // C('oduller.davet_jeton', 100)
 
 // Listeler ve nesneler (paketler, görünümler, ödül tabloları...) burada settings.json'a göre güncellenir.
 function applySettings(){
+  { const P = C('gercek_para.paketler', {}), L = [];
+    for (const id in P){ const x = P[id]; if (!x || typeof x !== 'object' || typeof x.fiyat !== 'string') continue;
+      const n = v => typeof v === 'number' && v > 0 ? Math.floor(v) : 0, ok = (tbl, v) => typeof v === 'string' && tbl[v] ? v : undefined;
+      L.push({id, icon:typeof x.ikon === 'string' ? x.ikon : '🎁', name:typeof x.ad === 'string' ? x.ad : id, price:x.fiyat,
+        coins:n(x.jeton), pw:n(x.her_guclendirmeden), conts:n(x.devam_hakki), spins:n(x.cark_cevirme),
+        mascot:ok(MASCOTS, x.maskot), hat:ok(HATS, x.sapka), sky:ok(SKIES, x.gokyuzu), blocks:ok(BLOCK_SKINS, x.blok), once:!!x.tek_sefer}); }
+    if (L.length) BUNDLES = L; }
   const set = (arr, vals) => { if (Array.isArray(vals) && vals.length) arr.splice(0, arr.length, ...vals); };
   const num = (v, d) => typeof v === 'number' ? v : d;
   for (const c of COIN_PACKS){ const x = C('gercek_para.jeton_paketleri.' + c.id, {}); c.coins = num(x.jeton, c.coins); if (typeof x.fiyat === 'string') c.price = x.fiyat; }
+  { const P = C('gercek_para.jeton_paketleri', {}), icons = ['🏦', '💎', '🏰', '🚀'];   // dosyaya yeni eklenen jeton paketleri
+    for (const id in P){ const x = P[id]; if (COIN_PACKS.some(c => c.id === id) || !x || typeof x !== 'object' || typeof x.fiyat !== 'string' || !(x.jeton > 0)) continue;
+      COIN_PACKS.push({id, icon:typeof x.ikon === 'string' ? x.ikon : icons[(COIN_PACKS.length - 4) % icons.length], name:typeof x.ad === 'string' ? x.ad : '', coins:Math.floor(x.jeton), price:x.fiyat}); }
+    COIN_PACKS.sort((a, b) => a.coins - b.coins); }
   for (const k in SUBS){ const S = SUBS[k], x = C('gercek_para.aylik_paketler.' + k, {});
     if (typeof x.fiyat === 'string') S.price = x.fiyat;
     if (S.coins){ S.coins = num(x.jeton, S.coins); S.perks[0] = `${S.coins} jeton`; }
@@ -704,7 +715,7 @@ const EXACT = {
   'Yeni gezegenler yakında geliyor!':'New planets coming soon!', 'Yeni yıldız rekoru!':'New star record!', '📋 Ödülü bekleyen görevin var!':'📋 You have a quest reward waiting!',
   '🏆 Yeni rekor!':'🏆 New record!', '🏁 Yeni haftalık rekor!':'🏁 New weekly record!', 'Sonraki seviye':'Next level',
   'Hedefi tamamla':'Complete the goal', 'Hiç can kaybetme':"Don't lose a life", '🌬️ Rüzgâr var':'🌬️ Windy', '🌪️ Kum fırtınaları':'🌪️ Storms', '💣 Bombalar':'💣 Bombs',
-  'Tek kullanımlık':'Single use', 'Kalıcı yükseltmeler':'Permanent upgrades', 'Paketler (aylık)':'Bundles (monthly)', 'Premium görünümler':'Premium skins',
+  'Tek kullanımlık':'Single use', 'Kalıcı yükseltmeler':'Permanent upgrades', 'Paketler (aylık)':'Bundles (monthly)', '🎁 Paketler (tek seferlik)':'🎁 Bundles (one-time)', 'Güçlendirme Paketi':'Power-up Pack', 'Macera Paketi':'Adventure Pack', 'Stil Paketi':'Style Pack', 'Mega Paket':'Mega Pack', 'Zaten sende olanlar jetona çevrildi':'Items you already had became coins', 'Jeton Bankası':'Coin Bank', 'Hazine Mağarası':'Treasure Cave', 'Premium görünümler':'Premium skins',
   'Satın alındı!':'Purchased!', 'Seç':'Select', 'Seçili':'Selected', 'Tamam':'Maxed', 'Aktif':'Active', 'Sende':'Owned',
   'Ödüllerini reklam izlemeden al':'Get your rewards without ads', 'Blok görünümü':'Block skin', 'Üç görevin ödülünü alınca açılır':'Opens when you claim all three quests',
   '🎁 Sandık açıldı ✓':'🎁 Chest opened ✓', '✓ Açıldı':'✓ Unlocked', 'Kolay':'Easy', 'Orta':'Medium', 'Zor':'Hard',
@@ -757,7 +768,7 @@ const PATTERNS = [
   [/^(.+) \((Bloklar|Gökyüzü|Maskot)\)$/, (m, n, k) => `${tx(n)} (${tx(k)})`], [/^(▶ Reklam izle|🎟️ Hemen al): \+(\d+) XP \((\d+)\/(\d+)\)$/, (m, a, x, n, t) => `${a.startsWith('▶') ? '▶ Watch an ad' : '🎟️ Get now'}: +${x} XP (${n}/${t})`],
   [/^⬆️ Seviye (\d+)!$/, '⬆️ Level $1!'], [/^Seviye (\d+) · (\d+)\/(\d+) XP$/, 'Level $1 · $2/$3 XP'], [/^🔥 Seri: (\d+) gün · Anka Kuşu'na (\d+) gün$/, '🔥 Streak: $1 days · $2 days to the Phoenix'],
   [/^🔥 Seri: (\d+) gün(.*)$/, (m, n, r) => `🔥 Streak: ${n} days` + (r.includes('30. günde') ? ' · Phoenix mascot on day 30!' : r)], [/^(.+) · (\d+)\/(\d+)$/, (m, n, a, b) => `${tx(n)} · ${a}/${b}`], [/^(\d+)\/(\d+) kart$/, '$1/$2 cards'],
-  [/^👤 Lv (\d+)$/, '👤 Lv $1'],
+  [/^👤 Lv (\d+)$/, '👤 Lv $1'], [/^(\d+) jeton$/, '$1 coins'], [/^her güçlendirmeden (\d+)$/, '$1 of each power-up'], [/^(\d+) devam hakkı$/, '$1 continues'], [/^(\d+) çark çevirme$/, '$1 wheel spins'],
   [/^👻 (.+) geçildi!$/, '👻 You passed $1!'], [/^· (\d+)\/(\d+) üye$/, '· $1/$2 members'], [/^Kod: (\S+) · (\d+)\/(\d+) üye$/, 'Code: $1 · $2/$3 members'], [/^Bu hafta takım puanı: (\d+)$/, 'Team score this week: $1'],
   [/^(.+) seni meydan okumaya çağırdı!$/, '$1 challenged you!'], [/^⚔️ Hedef: (\d+) kat(.*)$/, '⚔️ Goal: $1 floors$2'], [/^Hedef: (\d+) kat · (\d+) kat daha lazımdı$/, 'Goal: $1 floors · you needed $2 more'],
   [/^🎉 (.+): (\d+) kat\. Onu geçtin!$/, '🎉 $1: $2 floors. You beat them!'],
@@ -861,7 +872,7 @@ const DE = {
   'No block to undo':'Kein Block zum Rückgängigmachen', '🐢 Crane slowed: 5 s':'🐢 Kran verlangsamt: 5 s', 'Single use':'Einmalig', 'Permanent upgrades':'Dauerhafte Upgrades',
   'The base gets wider':'Die Basis wird breiter', 'The crane swings 8% slower':'Der Kran schwingt 8 % langsamer', 'Start with +1 life':'Starte mit +1 Leben', 'Maxed':'Maximal',
   // Shop
-  'Block skin':'Block-Design', 'Premium skins':'Premium-Designs', 'Bundles (monthly)':'Pakete (monatlich)', 'Mascot':'Maskottchen', 'Hats':'Hüte', 'No mascot':'Kein Maskottchen', 'No hat':'Kein Hut',
+  'Block skin':'Block-Design', 'Premium skins':'Premium-Designs', 'Bundles (monthly)':'Pakete (monatlich)', '🎁 Bundles (one-time)':'🎁 Pakete (einmalig)', 'Power-up Pack':'Power-up-Paket', 'Adventure Pack':'Abenteuer-Paket', 'Style Pack':'Style-Paket', 'Mega Pack':'Mega-Paket', 'Items you already had became coins':'Was du schon hattest, wurde zu Münzen', 'Coin Bank':'Münzbank', 'Treasure Cave':'Schatzhöhle', 'Mascot':'Maskottchen', 'Hats':'Hüte', 'No mascot':'Kein Maskottchen', 'No hat':'Kein Hut',
   'Cat':'Katze', 'Frog':'Frosch', 'Penguin':'Pinguin', 'Robot':'Roboter', 'Alien':'Alien', 'Baby Dragon':'Babydrache', 'Space Dog':'Weltraumhund', 'Bat':'Fledermaus', 'Phoenix':'Phönix',
   'Party hat':'Partyhut', 'Santa hat':'Weihnachtsmütze', 'Space helmet':'Raumhelm', 'Crown':'Krone', 'Album Crown':'Album-Krone', 'Try for free':'Gratis testen', 'Purchased!':'Gekauft!',
   'Rainbow':'Regenbogen', 'My Design':'Mein Design', '🎨 Design Blocks':'🎨 Blöcke gestalten', '🎨 Design':'🎨 Gestalten', 'Pattern':'Muster', 'Plain':'Einfarbig', 'Dotted':'Gepunktet',
@@ -918,6 +929,7 @@ const DE = {
   'Labels on blocks, blue-orange colors':'Beschriftete Blöcke, Blau-Orange-Farben', 'Opens like an app and works offline':'Öffnet sich wie eine App und läuft offline',
 };
 const DE_PATTERNS = [
+  [/^(\d+) coins$/, '$1 Münzen'], [/^(\d+) of each power-up$/, '$1 von jedem Power-up'], [/^(\d+) continues$/, '$1 Fortsetzungen'], [/^(\d+) wheel spins$/, '$1 Glücksrad-Drehungen'],
   [/^(.+): (\d+) floors$/, (m, a, n) => `${DE[a] || a}: ${n} Etagen`], [/^🚩 Record: (\d+)$/, '🚩 Rekord: $1'], [/^(\S+) (.+) event! Quests → .+$/, (m, i, n) => `${i} ${DE[n] || n}-Event! Aufgaben → ${i} ${DE[n] || n}`],
   [/^Best: (\d+)\/(\d+) · ⭐ (\d+)$/, 'Bestwert: $1/$2 · ⭐ $3'],
   [/^(\d+) floors?$/, '$1 Etagen'], [/^Best: (\d+) floors?$/, 'Bestwert: $1 Etagen'], [/^Best: (.+)$/, 'Bestwert: $1'], [/^Level (\d+)$/, 'Level $1'], [/^\+(\d+) coins$/, '+$1 Münzen'],
@@ -3408,6 +3420,28 @@ function ownsSkin(kind, id){
   return !!(sb && def.premium && (sb.allPremium || (sb.skins || []).some(([k, i]) => k === kind && i === id)));
 }
 
+// ---------- Tek seferlik paketler ----------
+// Aylık değil: bir kez öde, içindekiler hemen gelir. Görünüm içeren paket (once) bir kez alınır; zaten sende olan görünümün jeton fiyatı geri verilir.
+let BUNDLES = [
+  {id:'guc',    icon:'🧰', name:'Güçlendirme Paketi', price:'₺29,99',  coins:300,  pw:5,  conts:0,  spins:0},
+  {id:'macera', icon:'🚀', name:'Macera Paketi',      price:'₺49,99',  coins:1000, pw:5,  conts:3,  spins:3},
+  {id:'stil',   icon:'🐉', name:'Stil Paketi',        price:'₺59,99',  coins:500,  pw:0,  conts:0,  spins:0, mascot:'dragon', hat:'crown', sky:'space', blocks:'neon', once:true},
+  {id:'mega',   icon:'👑', name:'Mega Paket',         price:'₺119,99', coins:3000, pw:15, conts:10, spins:10},
+];
+function bundleItems(B){
+  const L = [];
+  if (B.coins) L.push(`${B.coins} jeton`);
+  if (B.pw) L.push(`her güçlendirmeden ${B.pw}`);
+  if (B.conts) L.push(`${B.conts} devam hakkı`);
+  if (B.spins) L.push(`${B.spins} çark çevirme`);
+  if (B.mascot) L.push(`🐾 ${tx(MASCOTS[B.mascot].name)}`);
+  if (B.hat) L.push(`🎩 ${tx(HATS[B.hat].name)}`);
+  if (B.sky) L.push(`🌌 ${tx(SKIES[B.sky].name)}`);
+  if (B.blocks) L.push(`🧱 ${tx(BLOCK_SKINS[B.blocks].name)}`);
+  return L.map(tx);   // parça parça çevir (Almanca için karışık kalmasın)
+}
+const bundleBought = B => B.once && (save.bnd || []).includes(B.id);
+
 // ---------- Başlangıç paketi ----------
 // Oyunu ilk açtığın günden itibaren 7 gün boyunca, tek seferlik, çok indirimli paket.
 const STARTER = {price:C('gercek_para.baslangic_paketi.fiyat', '₺14,99'), coins:C('gercek_para.baslangic_paketi.jeton', 600), pw:C('gercek_para.baslangic_paketi.her_guclendirmeden', 3), mascot:'robot', days:C('gercek_para.baslangic_paketi.kac_gun_acik', 7)};
@@ -3452,6 +3486,7 @@ function productInfo(pid){
   if (t === 'spin') return {icon:'🎡', name:`${a} Çark Çevirme`, price:SPIN_PRICE};
   if (t === 'pass') return {icon:'🎟️', name:'Premium Sezon Kartı', price:PASS_PRICE};
   if (t === 'pack') return {icon:'🎒', name:'Başlangıç Paketi', price:STARTER.price};
+  if (t === 'bnd'){ const B = BUNDLES.find(x => x.id === a); return {icon:B.icon, name:B.name, price:B.price}; }
   if (t === 'sub'){ const sb = SUBS[a]; return {icon:sb.icon, name:sb.name + ' Paketi', price:sb.price}; }
   const def = (a === 'blocks' ? BLOCK_SKINS : SKIES)[b]; return {icon:'💎', name:def.name, price:def.premium};
 }
@@ -3463,6 +3498,20 @@ function grant(pid){
   if (t === 'spin') save.whSpins = (save.whSpins || 0) + (+a);
   if (t === 'pass'){ ensureSeason(); save.ss.pass = true; }
   if (t === 'pack'){ save.starter = 'bought'; save.coins += STARTER.coins; for (const k in POWERS) save.pw[k] = (save.pw[k] || 0) + STARTER.pw; if (!save.ownM.includes(STARTER.mascot)) save.ownM.push(STARTER.mascot); }
+  if (t === 'bnd'){
+    const B = BUNDLES.find(x => x.id === a); let back = 0;
+    save.coins += B.coins;
+    if (B.pw) for (const k in POWERS) save.pw[k] = (save.pw[k] || 0) + B.pw;
+    if (B.conts) save.conts = (save.conts || 0) + B.conts;
+    if (B.spins) save.whSpins = (save.whSpins || 0) + B.spins;
+    const give = (list, id, price) => { if (!id) return; if (list.includes(id)) back += price || 0; else list.push(id); };
+    if (B.mascot) give(save.ownM, B.mascot, MASCOTS[B.mascot].price);
+    if (B.hat) give(save.ownH, B.hat, HATS[B.hat].price);
+    if (B.sky) give(save.ownedSky, B.sky, SKIES[B.sky].price);
+    if (B.blocks) give(save.ownedBlocks, B.blocks, BLOCK_SKINS[B.blocks].price);
+    if (back){ save.coins += back; setTimeout(() => toast('🎁 ' + tx('Zaten sende olanlar jetona çevrildi'), `+${back} ${tx('jeton')}`), 1600); }
+    if (B.once) (save.bnd = save.bnd || []).push(B.id);
+  }
   if (t === 'sub'){
     const until = new Date(); until.setDate(until.getDate() + 30);
     save.sub = {plan:a, until:until.toISOString()};
@@ -3497,6 +3546,8 @@ function renderPremium(el){
     head(`🎒 Sadece yeni oyunculara · ${left} gün kaldı`);
     row('🎒', 'Başlangıç Paketi', `${STARTER.coins} jeton + her güçlendirmeden ${STARTER.pw} + 🤖 Robot maskot · %70 indirim!`, STARTER.price, 'pack:starter');
   }
+  head('🎁 Paketler (tek seferlik)');
+  for (const B of BUNDLES) row(B.icon, B.name, bundleItems(B).join(' · '), B.price, 'bnd:' + B.id, bundleBought(B) ? 'Sende' : '');
   head('Paketler (aylık)');
   for (const k in SUBS){
     const S = SUBS[k], d = document.createElement('div'); d.className = 'item subcard sub-' + k;

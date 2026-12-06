@@ -7,15 +7,24 @@
       "c100":  {"ad": "Jeton Kesesi",   "jeton": 100,  "fiyat": "₺5,99"},
       "c200":  {"ad": "Jeton Kasası",   "jeton": 200,  "fiyat": "₺10,99"},
       "c500":  {"ad": "Jeton Arabası",  "jeton": 500,  "fiyat": "₺20,99"},
-      "c1000": {"ad": "Hazine Sandığı", "jeton": 1000, "fiyat": "₺39,99"}
+      "c1000": {"ad": "Hazine Sandığı", "jeton": 1000, "fiyat": "₺39,99"},
+      "c2000": {"ad": "Hazine Mağarası", "jeton": 2000, "fiyat": "₺79,99"},
+      "c5000": {"ad": "Jeton Bankası", "jeton": 5000, "fiyat": "₺199,99"}
     },
     "reklamsiz": "₺19,99 / ay",
-    "premium_sezon_karti": "₺49,99",
-    "devam_hakki": {"adet": 1, "fiyat": "₺24,99"},
-    "cark_cevirme": {"adet": 3, "fiyat": "₺6,99"},
-    "baslangic_paketi": {"fiyat": "₺14,99", "jeton": 600, "her_guclendirmeden": 3, "kac_gun_acik": 7},
+    "premium_sezon_karti": "₺69,99",
+    "devam_hakki": {"adet": 1, "fiyat": "₺14,99"},
+    "cark_cevirme": {"adet": 4, "fiyat": "₺19,99"},
+    "baslangic_paketi": {"fiyat": "₺19,99", "jeton": 500, "her_guclendirmeden": 3, "kac_gun_acik": 7},
+    "paketler": {
+      "_bilgi": "Tek seferlik paketler (aylık değil). Burada \"ad\" ve \"ikon\" oyunda gerçekten görünür. Yeni paket eklemek için bir paketi kopyala ve yeni bir isim ver (örn. \"super\"). İçine yazılabilenler: jeton, her_guclendirmeden, devam_hakki, cark_cevirme, maskot, sapka, gokyuzu, blok (görünümlerin kısa adları: dragon, crown, space, neon gibi). tek_sefer: true ise paket bir kez alınır.",
+      "guc":    {"ad": "Güçlendirme Paketi", "ikon": "🧰", "fiyat": "₺29,99",  "jeton": 300,  "her_guclendirmeden": 5},
+      "macera": {"ad": "Macera Paketi",      "ikon": "🚀", "fiyat": "₺49,99",  "jeton": 1000, "her_guclendirmeden": 5,  "devam_hakki": 3,  "cark_cevirme": 3},
+      "stil":   {"ad": "Stil Paketi",        "ikon": "🐉", "fiyat": "₺59,99",  "jeton": 500,  "maskot": "dragon", "sapka": "crown", "gokyuzu": "space", "blok": "neon", "tek_sefer": true},
+      "mega":   {"ad": "Mega Paket",         "ikon": "👑", "fiyat": "₺119,99", "jeton": 3000, "her_guclendirmeden": 15, "devam_hakki": 10, "cark_cevirme": 10}
+    },
     "aylik_paketler": {
-      "starter": {"ad": "Starter", "fiyat": "₺35 / ay",     "jeton": 500},
+      "starter": {"ad": "Starter", "fiyat": "₺35 / ay",     "jeton": 750},
       "pro":     {"ad": "Pro",     "fiyat": "₺159,99 / ay", "her_gun_jeton": 500},
       "master":  {"ad": "Master",  "fiyat": "₺319,99 / ay", "her_gun_jeton": 1000}
     },
@@ -33,18 +42,18 @@
 
   "jetonla_alinanlar": {
     "guclendirmeler": {
-      "glue":   {"ad": "Yapıştırıcı",     "fiyat": 60},
-      "calm":   {"ad": "Rüzgârı Durdur",  "fiyat": 80},
-      "aim":    {"ad": "Yardım Çizgisi",  "fiyat": 50},
-      "undo":   {"ad": "Geri Al",         "fiyat": 70},
-      "shield": {"ad": "Kalkan",          "fiyat": 90},
-      "slowc":  {"ad": "Yavaş Vinç",      "fiyat": 60}
+      "glue":   {"ad": "Yapıştırıcı",     "fiyat": 70},
+      "calm":   {"ad": "Rüzgârı Durdur",  "fiyat": 60},
+      "aim":    {"ad": "Yardım Çizgisi",  "fiyat": 80},
+      "undo":   {"ad": "Geri Al",         "fiyat": 50},
+      "shield": {"ad": "Kalkan",          "fiyat": 80},
+      "slowc":  {"ad": "Yavaş Vinç",      "fiyat": 70}
     },
     "gelistirmeler": {
       "_bilgi": "Fiyat = ilk_fiyat + (şu anki seviye × her_seviyede_artis)",
       "base":  {"ad": "Geniş Temel", "en_cok_seviye": 5, "ilk_fiyat": 40,  "her_seviyede_artis": 40},
-      "slow":  {"ad": "Yavaş Vinç",  "en_cok_seviye": 5, "ilk_fiyat": 50,  "her_seviyede_artis": 50},
-      "heart": {"ad": "Ekstra Can",  "en_cok_seviye": 2, "ilk_fiyat": 120, "her_seviyede_artis": 150}
+      "slow":  {"ad": "Yavaş Vinç",  "en_cok_seviye": 4, "ilk_fiyat": 50,  "her_seviyede_artis": 50},
+      "heart": {"ad": "Ekstra Can",  "en_cok_seviye": 3, "ilk_fiyat": 120, "her_seviyede_artis": 150}
     },
     "blok_gorunumleri": {
       "wood":  {"ad": "Tahta", "fiyat": 150},
