@@ -7,7 +7,8 @@ service cloud.firestore {
     // Yeni bir cihaz eklemek için: admin.html'de görünen kodu bu listeye ekle ve kuralları yayınla.
     function isAdmin() {
       return request.auth != null && request.auth.uid in [
-        'egZNxjfBZdVXj2ctjF51O95th243'   // Claude uygulamasındaki tarayıcı (Emir'in bilgisayarı)
+        'egZNxjfBZdVXj2ctjF51O95th243',  // Claude uygulamasındaki tarayıcı (Emir'in bilgisayarı)
+        'Ff0vw5jUb2hcGrLoN5ds9ASUka13'   // Emir'in kendi tarayıcısı (6 Aralık 2026)
       ];
     }
 
