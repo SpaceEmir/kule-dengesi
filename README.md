@@ -18,6 +18,10 @@ Telefonda oynanan bir kule dengesi oyunu. Vinçten sallanan blokları bırak, ku
 Bütün fiyatlar, jeton ödülleri, sınırlar ve etkinlik tarihleri `settings.json` dosyasında (paketler, devam hakkı, çark çevirme ve ⏭️ seviye atlama dahil).
 Bir değeri değiştirip kaydet ve gönder, oyun yeni değeri kullanır. Dosyada olmayan bir değer için oyun eski değerini kullanır.
 
+## Yönetici sayfası
+https://spaceemir.github.io/kule-dengesi/admin.html — bütün oyuncular: jeton, rekor, seviye, oynama süresi, satın almalar ve kayıttaki her şey.
+Sadece `firestore.rules` içindeki `isAdmin` listesinde olan cihazlarda açılır. Başka bir cihazda sayfa bir kod gösterir; o kod listeye eklenip kurallar yayınlanınca açılır.
+
 ## Nasıl oynanır
 `index.html` dosyasını bir tarayıcıda aç. Tüm oyun bu tek dosyada.
 

@@ -587,6 +587,24 @@ const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:
   pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0, ss:null, mascot:'cat', hat:'none', ownM:['none', 'cat'], ownH:['none'], custom:{pattern:'none', base:'#46557a', colors:{normal:'#f6c453', wide:'#5ec8a6', small:'#ef7b6c', heavy:'#8a94b8'}}},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
 function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); try { cloudSoon(); } catch (e){} }   // bulut kodu henüz yüklenmediyse sonra kaydedilir
+// Satın alma geçmişi (yönetici sayfası için): para = gerçek para (₺) mı jeton mu, en yeni 300 kayıt tutulur.
+function logBuy(what, price, money){
+  save.log = save.log || []; save.log.push({w:what, f:price, m:money ? 1 : 0, t:Date.now()});
+  if (save.log.length > 300) save.log.splice(0, save.log.length - 300);
+}
+// Oynama süresi: oyun ekranı açıkken saniye sayılır (o: açık kalma, g: kule kurarken). Son 30 gün tutulur.
+setInterval(() => {
+  if (document.visibilityState !== 'visible') return;
+  const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const pt = save.pt = save.pt || {o:0, g:0, d:{}}, x = pt.d[day] = pt.d[day] || [0, 0];
+  const playing = typeof G !== 'undefined' && G && G.state === 'play';
+  pt.o++; x[0]++; if (playing){ pt.g++; x[1]++; }
+  if (pt.o % 30 === 0){
+    const keys = Object.keys(pt.d).sort(); while (keys.length > 30) delete pt.d[keys.shift()];
+    localStorage.setItem('kd_save', JSON.stringify(save));   // sık sık buluta yazmamak için sadece telefona
+  }
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(); });
 // ---------- Dil (Türkçe / English) ----------
 // Oyun Türkçe yazıldı. İngilizce seçilince ekrana yazılan her yazı aşağıdaki tablolarla çevrilir.
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
@@ -3542,6 +3560,7 @@ function grant(pid){
     save.subDay = '';
   }
   if (t === 'skin') (a === 'blocks' ? save.ownedBlocks : save.ownedSky).push(b);
+  { const P = productInfo(pid); logBuy(`${P.icon} ${P.name}`, P.price, true); }
   persist();
   [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .18, 'triangle', .12), k*100)); vib([30, 30, 60]);
   toast(`${productInfo(pid).icon} ${productInfo(pid).name}`, 'Satın alındı!');
@@ -4998,7 +5017,7 @@ function petItem(kind, id, def){
   else if (def.album){ b.textContent = '📒 Albüm'; b.disabled = true; }
   else { const dp = dealPrice(kind, id, def.price); b.textContent = (dp < def.price ? '🏷️ ' : '') + dp + ' ●'; b.disabled = save.coins < dp; }
   b.onclick = () => {
-    if (!own){ save.coins -= dealPrice(kind, id, def.price); (kind === 'm' ? save.ownM : save.ownH).push(id); beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 90); vib(30); }
+    if (!own){ save.coins -= dealPrice(kind, id, def.price); logBuy((kind === 'm' ? '🐾 ' : '🎩 ') + def.name, dealPrice(kind, id, def.price), false); (kind === 'm' ? save.ownM : save.ownH).push(id); beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 90); vib(30); }
     else beep(520, .06);
     if (kind === 'm') save.mascot = id; else save.hat = id;
     persist(); renderShop();
@@ -5046,7 +5065,7 @@ function renderDesign(){
 function saveDesign(){
   if (!save.ownedBlocks.includes('custom')){
     if (save.coins < DESIGN_PRICE) return;
-    save.coins -= DESIGN_PRICE; save.ownedBlocks.push('custom');
+    save.coins -= DESIGN_PRICE; logBuy('🎨 Kendi bloğunu tasarla', DESIGN_PRICE, false); save.ownedBlocks.push('custom');
   }
   save.custom = dsDraft; save.blockSkin = 'custom'; persist();
   [659, 880, 1175].forEach((f, k) => setTimeout(() => beep(f, .12, 'triangle', .1), k*80)); vib(30);
@@ -5088,7 +5107,7 @@ function skinItem(kind, id, def){
   b.onclick = () => {
     if (!owned && def.premium){ buy('skin:' + kind + ':' + id); return; }
     if (!owned){
-      save.coins -= dealPrice(kind, id, def.price);
+      save.coins -= dealPrice(kind, id, def.price); logBuy((kind === 'blocks' ? '🧱 ' : '🌌 ') + def.name, dealPrice(kind, id, def.price), false);
       (kind === 'blocks' ? save.ownedBlocks : save.ownedSky).push(id);
       beep(660, .1, 'triangle'); setTimeout(() => beep(990, .15, 'triangle'), 90); vib(30);
     } else beep(520, .06);
@@ -5132,7 +5151,7 @@ function renderShop(){
     d.innerHTML = `<div><b>${p.name}</b> <span class="lvl">Sende: ${save.pw[k]}</span><br><small>${p.desc}</small></div>`;
     const b = document.createElement('button'); b.className = 'btn small';
     b.textContent = p.price + ' ●'; b.disabled = save.coins < p.price;
-    b.onclick = () => { save.coins -= p.price; save.pw[k]++; persist(); beep(660, .12, 'triangle'); renderShop(); };
+    b.onclick = () => { save.coins -= p.price; save.pw[k]++; logBuy(p.name, p.price, false); persist(); beep(660, .12, 'triangle'); renderShop(); };
     d.appendChild(b); el.appendChild(d);
   }
   const h2 = document.createElement('div'); h2.className = 'sechead'; h2.textContent = 'Kalıcı yükseltmeler'; el.appendChild(h2);
@@ -5143,7 +5162,7 @@ function renderShop(){
     const b = document.createElement('button'); b.className = 'btn small';
     b.textContent = maxed ? 'Tamam' : cost + ' ●';
     b.disabled = maxed || save.coins < cost;
-    b.onclick = () => { save.coins -= cost; save[u.id]++; persist(); beep(660, .12, 'triangle'); renderShop(); };
+    b.onclick = () => { save.coins -= cost; save[u.id]++; logBuy(`⬆️ ${u.name} (${save[u.id]}. seviye)`, cost, false); persist(); beep(660, .12, 'triangle'); renderShop(); };
     d.appendChild(b); el.appendChild(d);
   }
 }

@@ -3,16 +3,25 @@ rules_version = '2';
 // Yayınlamak için: firebase deploy --only firestore:rules  (ya da Firebase konsolu → Firestore → Rules → yapıştır → Publish)
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Yönetici: admin.html sayfasında bütün oyuncuların kayıtlarını görebilen cihazlar (anonim kimlik kodları).
+    // Yeni bir cihaz eklemek için: admin.html'de görünen kodu bu listeye ekle ve kuralları yayınla.
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in [
+        'egZNxjfBZdVXj2ctjF51O95th243'   // Claude uygulamasındaki tarayıcı (Emir'in bilgisayarı)
+      ];
+    }
+
     function isMember(tid) {
       return exists(/databases/$(database)/documents/teams/$(tid))
         && get(/databases/$(database)/documents/teams/$(tid)).data.mem.keys().hasAny([request.auth.uid]);
     }
 
 
-    // Bulut kaydı: 8 harfli kodu bilen okuyabilir ve güncelleyebilir. Kodlar listelenemez (tahmin edilemez).
+    // Bulut kaydı: 8 harfli kodu bilen okuyabilir ve güncelleyebilir. Kodlar listelenemez (tahmin edilemez), sadece yönetici hepsini görebilir.
     // Hile ve aşırı yazmaya karşı: aynı kayıt en fazla 5 saniyede bir yazılabilir.
     match /saves/{code} {
       allow get: if request.auth != null;
+      allow list: if isAdmin();
       allow create: if request.auth != null && validSave(code) && request.resource.data.uid == request.auth.uid;
       allow update: if request.auth != null && validSave(code)
         && request.time > resource.data.t + duration.value(5, 's');
