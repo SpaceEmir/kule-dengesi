@@ -49,6 +49,15 @@
   .lock{ max-width:560px; margin:60px auto; text-align:center; }
   .lock .code{ display:inline-block; font-size:18px; padding:8px 14px; background:var(--card); border:1px solid var(--line); border-radius:10px; margin:10px 0; user-select:all; }
   .hidden{ display:none !important; }
+  .planets{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; }
+  .planets details{ background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  .planets summary{ cursor:pointer; font-weight:700; }
+  .planets summary .note{ font-weight:400; }
+  .planets ul{ margin:6px 0 2px; padding-left:18px; }
+  .planets li{ margin:3px 0; }
+  .planets li.cur{ color:var(--gold); font-weight:700; }
+  .planets li select{ padding:3px 6px; margin-left:4px; }
+  select.chg{ border-color:var(--gold); background:#f6c45333; }
   .ed{ border-color:var(--gold); }
   .ed h3{ display:flex; justify-content:space-between; align-items:center; }
   .fgrid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px 16px; }
@@ -141,6 +150,17 @@ const ITEMS = {
   ownH:{t:'🎩 Şapkalar', def:'none', sel:'hat', fixed:['none'], l:{party:'Parti şapkası', santa:'Noel Baba şapkası', helmet:'Astronot kaskı', crown:'Taç', acrown:'Albüm Tacı'}},
 };
 const UPG_MAX = {base:5, slow:5, heart:2};
+const starTxt = n => n > 0 ? `${'⭐'.repeat(n)} (${n} Yıldız)` : '— (geçilmedi)';
+const lvName = i => `Seviye ${i % 10 + 1}${i % 10 === 9 ? ' 🚀' : ''}`;
+// Gezegen gezegen seviye listesi. cell(i) her seviyenin satır içeriğini verir.
+function planetList(lv, at, cell){
+  return `<div class="planets">${PLANETS.map((P, pi) => {
+    let n = 0, st = 0; for (let i = pi*10; i < pi*10 + 10; i++) if (lv[i] > 0){ n++; st += lv[i]; }
+    const open = n > 0 || Math.floor(at/10) === pi;
+    return `<details ${open ? 'open' : ''}><summary>Gezegen ${pi + 1} (${P}): <span class="note">${n}/10 · ${st} ⭐</span></summary><ul>${
+      Array.from({length:10}, (_, k) => { const i = pi*10 + k; return `<li class="${i === at ? 'cur' : ''}">${lvName(i)}: ${cell(i)}${i === at ? ' ← şu an burada' : ''}</li>`; }).join('')}</ul></details>`;
+  }).join('')}</div>`;
+}
 const xpForLevel = l => { let x = 0; for (let k = 1; k < l; k++) x += 40 + k*12; return x; };
 const plLevel = px => { let l = 1, x = px || 0; while (l < 100 && x >= 40 + l*12){ x -= 40 + l*12; l++; } return l; };
 
@@ -236,9 +256,6 @@ function renderDetail(){
   const logRows = arr => arr.length ? `<table class="mini"><tr><th>Ne</th><th>Fiyat</th><th>Zaman</th></tr>${arr.slice().reverse().map(x =>
     `<tr><td>${esc(x.w)}</td><td>${esc(x.m ? x.f : x.f + ' jeton')}</td><td class="note">${fmtDate(new Date(x.t))}</td></tr>`).join('')}</table>` : '<span class="note">Kayıt yok</span>';
   const st = s.st || {};
-  const lvList = Object.keys(s.lv || {}).map(Number).sort((a, b) => a - b);
-  const byPlanet = PLANETS.map((P, i) => { const ls = lvList.filter(l => Math.floor(l/10) === i && s.lv[l] > 0); if (!ls.length) return null;
-    return [P, `${ls.length}/10 seviye · ${ls.reduce((a, l) => a + s.lv[l], 0)} ⭐`]; }).filter(Boolean);
 
   el.innerHTML = `
   <div class="box" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
@@ -281,12 +298,13 @@ function renderDetail(){
       <div class="note" style="margin-top:6px">Şapkalar (seçili: ${esc(nameOf([J.sapkalar], s.hat || 'none'))})</div><div>${pills((s.ownH || []).filter(x => x !== 'none').map(id => nameOf([J.sapkalar], id)))}</div></div>
     <div class="box"><h3>🚀 Seviyeler</h3>${kv([['Geçilen seviye', `${p.done} / 90`], ['Toplam yıldız', `${p.stars} ⭐`],
       ['📍 Şu an nerede', `<b>${p.at >= 90 ? '🏁 Hepsi bitti' : `${PLANETS[Math.floor(p.at/10)]} · Seviye ${p.at % 10 + 1}`}</b>`],
-      ['Son geçtiği seviye', p.far < 0 ? '—' : `${PLANETS[Math.floor(p.far/10)]} · Seviye ${p.far % 10 + 1}`], ...byPlanet,
+      ['Son geçtiği seviye', p.far < 0 ? '—' : `${PLANETS[Math.floor(p.far/10)]} · Seviye ${p.far % 10 + 1}`],
       ['Bulmacalar', s.pz ? Object.keys(s.pz).length + ' çözüldü' : '—']])}</div>
     <div class="box"><h3>📊 İstatistikler</h3>${kv(Object.keys(st).sort().map(k => [STATS[k] || k, num(st[k])]))}</div>
     <div class="box"><h3>⚙️ Ayarlar</h3>${kv([['Müzik', s.music === false ? 'Kapalı' : 'Açık'], ['Ses efektleri', s.sfx === false ? 'Kapalı' : 'Açık'], ['Titreşim', s.vib === false ? 'Kapalı' : 'Açık'],
       ['Bildirim', s.notif ? 'Açık' : 'Kapalı'], ['Büyük yazılar', s.bigText ? 'Açık' : 'Kapalı'], ['Renk körü modu', s.cb ? 'Açık' : 'Kapalı'], ['Gerçek saate göre gökyüzü', s.clock ? 'Açık' : 'Kapalı']])}</div>
   </div>
+  <div class="box" style="margin-top:12px"><h3>🚀 Seviyeler (gezegen gezegen)</h3>${planetList(s.lv || {}, p.at, i => starTxt((s.lv || {})[i] || 0))}</div>
   <details class="box" style="margin-top:12px"><summary><b>🧾 Bütün ham veri (oyunun kaydettiği her şey)</b></summary><pre>${esc(JSON.stringify(s, null, 2))}</pre></details>`;
   $('closeD').onclick = () => { selCode = null; editing = false; renderTable(); renderDetail(); };
   $('editBtn').onclick = () => { editing = !editing; renderDetail(); if (editing) $('editor').scrollIntoView({behavior:'smooth', block:'start'}); };
@@ -328,6 +346,9 @@ function renderEditor(p){
         <select id="e_stars" data-was="keep"><option value="keep">Olduğu gibi kalsın (yeni geçilenlere 1 ⭐)</option><option value="1">Hepsi 1 ⭐</option><option value="2">Hepsi 2 ⭐</option><option value="3">Hepsi 3 ⭐</option></select>
         <div class="was">Şu an: ${p.stars} ⭐ toplam</div></div>
     </div>
+    <div class="edsec">🚀 Seviyeler (tek tek)</div>
+    <div class="note" style="margin-bottom:6px">Her seviyenin yıldızını ayrı ayrı seçebilirsin. Üstteki iki kutuyu değiştirince bu liste de kendiliğinden güncellenir.</div>
+    ${planetList(lv, at, i => `<select data-lv="${i}" data-was="${lv[i] || 0}">${[0, 1, 2, 3].map(n => `<option value="${n}" ${(lv[i] || 0) === n ? 'selected' : ''}>${n ? '⭐'.repeat(n) + ` (${n} Yıldız)` : '— Geçilmedi'}</option>`).join('')}</select>`)}
     <div class="edsec">🎒 Güçlendirmeler (adet)</div>
     <div class="fgrid">${POWER_IDS.map(k => numF('pw_' + k, nameOf([J.guclendirmeler], k) || POWER_NAMES[k], s.pw?.[k] || 0)).join('')}</div>
     <div class="edsec">⬆️ Geliştirmeler (seviye)</div>
@@ -347,7 +368,17 @@ function renderEditor(p){
       const ins = [...f.querySelectorAll('input,select')]; f.classList.toggle('changed', ins.some(i => i.dataset.was !== undefined && String(i.value) !== i.dataset.was));
     }
     $('e_lvl').disabled = $('e_planet').value === '9';
+    for (const sel of $('editor').querySelectorAll('select[data-lv]')) sel.classList.toggle('chg', sel.value !== sel.dataset.was);
   };
+  const quick = () => {   // "hangi seviyede olsun" ve "yıldız" kutuları tek tek listeyi doldurur
+    const pos = $('e_planet').value !== $('e_planet').dataset.was || ($('e_planet').value !== '9' && $('e_lvl').value !== $('e_lvl').dataset.was), stars = $('e_stars').value;
+    const target = $('e_planet').value === '9' ? 90 : pos ? +$('e_planet').value*10 + +$('e_lvl').value : at;
+    for (const sel of $('editor').querySelectorAll('select[data-lv]')){
+      const i = +sel.dataset.lv;
+      sel.value = String(i < target ? (stars === 'keep' ? Math.max(1, lv[i] || 0) : +stars) : (pos ? 0 : lv[i] || 0));
+    }
+  };
+  for (const id of ['e_planet', 'e_lvl', 'e_stars']) $(id).addEventListener('change', quick);
   $('editor').addEventListener('input', mark); $('editor').addEventListener('change', mark);
   $('edCancel').onclick = () => { editing = false; renderDetail(); };
   $('edSend').onclick = () => sendEdit(p);
@@ -360,13 +391,16 @@ function buildEdit(p){
   if (ch('plv')){ const l = Math.min(100, Math.max(1, n('plv'))); set.px = xpForLevel(l); sum.push(`Oyuncu seviyesi: Lv ${p.lvl} → Lv ${l}`); }
   if (ch('best')){ set.best = Math.min(999, n('best')); sum.push(`Rekor: ${s.best || 0} → ${set.best} kat`); }
   if (ch('nick')){ set.nick = v('nick').trim().slice(0, 12); sum.push(`Takma ad: ${s.nick || '—'} → ${set.nick || '—'}`); }
-  const posCh = ch('planet') || (v('planet') !== '9' && ch('lvl')), stars = v('stars');
-  if (posCh || stars !== 'keep'){
-    const lv0 = s.lv || {}; let at0 = 0; while (at0 < 90 && lv0[at0] > 0) at0++;
-    const target = v('planet') === '9' ? 90 : posCh ? +v('planet')*10 + +v('lvl') : at0, lv = {};
-    for (let i = 0; i < target; i++) lv[i] = stars === 'keep' ? Math.max(1, lv0[i] || 0) : +stars;
-    set.lv = lv;
-    sum.push(`Seviye: ${target >= 90 ? 'hepsi geçilmiş' : `${PLANETS[Math.floor(target/10)]} · Seviye ${target % 10 + 1}`}` + (stars !== 'keep' ? ` (geçilenler ${stars} ⭐)` : ''));
+  { const lv0 = s.lv || {}, lv = {}, diffs = [];
+    for (const sel of $('editor').querySelectorAll('select[data-lv]')){
+      const i = +sel.dataset.lv, nv = +sel.value; if (nv > 0) lv[i] = nv;
+      if (nv !== (lv0[i] || 0)) diffs.push(`${PLANETS[Math.floor(i/10)].split(' ').slice(1).join(' ')} ${lvName(i)}: ${lv0[i] || 0} → ${nv} ⭐`);
+    }
+    if (diffs.length){
+      set.lv = lv; let at = 0; while (at < 90 && lv[at] > 0) at++;
+      sum.push(`Seviyeler (${diffs.length} değişiklik), şu an: ${at >= 90 ? 'hepsi geçilmiş' : `${PLANETS[Math.floor(at/10)]} · Seviye ${at % 10 + 1}`}`
+        + (diffs.length <= 6 ? ' — ' + diffs.join(', ') : ''));
+    }
   }
   for (const k of POWER_IDS) if (ch('pw_' + k)){ add['pw.' + k] = n('pw_' + k) - (s.pw?.[k] || 0); sum.push(`${nameOf([J.guclendirmeler], k) || POWER_NAMES[k]}: ${s.pw?.[k] || 0} → ${n('pw_' + k)}`); }
   for (const k of Object.keys(UPG)) if (ch('u_' + k)){ set[k] = Math.min(UPG_MAX[k], n('u_' + k)); sum.push(`${UPG[k]}: ${s[k] || 0} → ${set[k]}. seviye`); }
