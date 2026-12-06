@@ -15,6 +15,7 @@
     "premium_sezon_karti": "₺69,99",
     "devam_hakki": {"adet": 1, "fiyat": "₺14,99"},
     "cark_cevirme": {"adet": 4, "fiyat": "₺19,99"},
+    "seviye_atlama": {"adet": 2, "fiyat": "₺249,99"},
     "baslangic_paketi": {"fiyat": "₺19,99", "jeton": 500, "her_guclendirmeden": 3, "kac_gun_acik": 7},
     "paketler": {
       "_bilgi": "Tek seferlik paketler (aylık değil). Burada \"ad\" ve \"ikon\" oyunda gerçekten görünür. Yeni paket eklemek için bir paketi kopyala ve yeni bir isim ver (örn. \"super\"). İçine yazılabilenler: jeton, her_guclendirmeden, devam_hakki, cark_cevirme, maskot, sapka, gokyuzu, blok (görünümlerin kısa adları: dragon, crown, space, neon gibi). tek_sefer: true ise paket bir kez alınır.",

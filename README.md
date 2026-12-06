@@ -15,7 +15,7 @@ Telefonda oynanan bir kule dengesi oyunu. Vinçten sallanan blokları bırak, ku
 - ⚙️ Ayarlar: müzik ve şarkı seçimi, ses, titreşim, bildirim, Türkçe / English / Deutsch, büyük yazılar, renk körü modu, gerçek saate göre gökyüzü
 
 ## Fiyatları ve ödülleri değiştirmek
-Bütün fiyatlar, jeton ödülleri, sınırlar ve etkinlik tarihleri `settings.json` dosyasında.
+Bütün fiyatlar, jeton ödülleri, sınırlar ve etkinlik tarihleri `settings.json` dosyasında (paketler, devam hakkı, çark çevirme ve ⏭️ seviye atlama dahil).
 Bir değeri değiştirip kaydet ve gönder, oyun yeni değeri kullanır. Dosyada olmayan bir değer için oyun eski değerini kullanır.
 
 ## Nasıl oynanır

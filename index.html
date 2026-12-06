@@ -487,6 +487,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div id="iGoal" class="goal"></div>
   <div id="iCrit" class="crit"></div>
   <button id="iStart" class="btn big">Başla</button>
+  <button id="iSkip" class="btn gold hidden">⏭️ Seviyeyi atla</button>
   <button id="iBack" class="btn">Geri</button>
 </div>
 
@@ -506,6 +507,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <button id="bCont" class="btn gold">📺 Reklamla devam et</button>
   <div id="contNote" class="note">(İleride burada ödüllü reklam olacak)</div>
   <button id="bContBuy" class="btn gold">❤️ Devam hakkı al · ₺24,99</button>
+  <button id="bSkip" class="btn gold hidden">⏭️ Seviyeyi atla</button>
   <button id="bAgain" class="btn big">Tekrar</button>
   <button id="bReplay" class="btn small">🔁 Son 5 saniyeyi izle</button>
   <div class="row small"><button id="bChal" class="btn">⚔️ Meydan oku</button><button id="bPhoto" class="btn">📸 Fotoğraf</button><button id="bMenu" class="btn">Menü</button></div>
@@ -698,7 +700,7 @@ const EXACT = {
   'Bu haftaki en iyin:':'Your best this week:',
   'Gerçek oyunda burada Google Play / App Store ödeme ekranı açılacak.':'In the real game, the Google Play / App Store payment screen will open here.',
   'Şimdi gerçek para alınmıyor, ürünü denemek için ücretsiz alabilirsin.':'No real money is charged now, you can get it for free to try it.',
-  'Ücretsiz dene':'Try for free', '▶ 2 katını al':'▶ Get 2x', '▶ Devam et':'▶ Continue', '📺 Reklamla devam et':'📺 Continue with an ad', 'Devam hakkı kullan':'Use a continue', 'Devam hakkı al':'Buy continues', 'devam hakkı':'continue', '❤️ Devam hakları':'❤️ Continues', 'Kule yıkılınca kaldığın yerden devam et':'Keep going after your tower falls', 'Elinde':'You have', '1 Devam Hakkı':'1 Continue', '3 Çark Çevirme':'3 Wheel Spins', '🎡 Şans çarkı':'🎡 Lucky Wheel', 'çevirme al':'spins', 'hakkın var':'left', 'Ücretsiz ve reklamlı çevirmeden sonra':'After your free and ad spins', '🧪 Test sürümü':'🧪 Test version',
+  'Ücretsiz dene':'Try for free', '▶ 2 katını al':'▶ Get 2x', '▶ Devam et':'▶ Continue', '📺 Reklamla devam et':'📺 Continue with an ad', 'Devam hakkı kullan':'Use a continue', 'Devam hakkı al':'Buy continues', 'Seviyeyi atla':'Skip level', 'Seviye atlama al':'Buy level skips', 'Seviye atlandı!':'Level skipped!', 'Takıldığın seviyeyi geç':'Get past a level you are stuck on', '⏭️ Seviye atlama':'⏭️ Level skips', '⏭️ Seviyeyi atla':'⏭️ Skip level', 'Kalan':'Left', 'devam hakkı':'continue', '❤️ Devam hakları':'❤️ Continues', 'Kule yıkılınca kaldığın yerden devam et':'Keep going after your tower falls', 'Elinde':'You have', '1 Devam Hakkı':'1 Continue', '3 Çark Çevirme':'3 Wheel Spins', '🎡 Şans çarkı':'🎡 Lucky Wheel', 'çevirme al':'spins', 'hakkın var':'left', 'Ücretsiz ve reklamlı çevirmeden sonra':'After your free and ad spins', '🧪 Test sürümü':'🧪 Test version',
   'Bir gün kaçırdın, seri baştan başladı. Bugünden itibaren her gün gel!':'You missed a day, so your streak restarted. Come back every day from now on!',
   'Bugünkü ödülünü aldın. Yarın tekrar gel!':"You claimed today's reward. Come back tomorrow!",
   'Blok vinçte sallanıyor.':'The block is swinging on the crane.', 'Ekrana dokun, blok düşsün!':'Tap the screen to drop it!',
@@ -768,7 +770,7 @@ const PATTERNS = [
   [/^(.+) \((Bloklar|Gökyüzü|Maskot)\)$/, (m, n, k) => `${tx(n)} (${tx(k)})`], [/^(▶ Reklam izle|🎟️ Hemen al): \+(\d+) XP \((\d+)\/(\d+)\)$/, (m, a, x, n, t) => `${a.startsWith('▶') ? '▶ Watch an ad' : '🎟️ Get now'}: +${x} XP (${n}/${t})`],
   [/^⬆️ Seviye (\d+)!$/, '⬆️ Level $1!'], [/^Seviye (\d+) · (\d+)\/(\d+) XP$/, 'Level $1 · $2/$3 XP'], [/^🔥 Seri: (\d+) gün · Anka Kuşu'na (\d+) gün$/, '🔥 Streak: $1 days · $2 days to the Phoenix'],
   [/^🔥 Seri: (\d+) gün(.*)$/, (m, n, r) => `🔥 Streak: ${n} days` + (r.includes('30. günde') ? ' · Phoenix mascot on day 30!' : r)], [/^(.+) · (\d+)\/(\d+)$/, (m, n, a, b) => `${tx(n)} · ${a}/${b}`], [/^(\d+)\/(\d+) kart$/, '$1/$2 cards'],
-  [/^👤 Lv (\d+)$/, '👤 Lv $1'], [/^(\d+) jeton$/, '$1 coins'], [/^her güçlendirmeden (\d+)$/, '$1 of each power-up'], [/^(\d+) devam hakkı$/, '$1 continues'], [/^(\d+) çark çevirme$/, '$1 wheel spins'],
+  [/^👤 Lv (\d+)$/, '👤 Lv $1'], [/^(\d+) Seviye Atlama$/, '$1 Level Skips'], [/^(\d+) jeton$/, '$1 coins'], [/^her güçlendirmeden (\d+)$/, '$1 of each power-up'], [/^(\d+) devam hakkı$/, '$1 continues'], [/^(\d+) çark çevirme$/, '$1 wheel spins'],
   [/^👻 (.+) geçildi!$/, '👻 You passed $1!'], [/^· (\d+)\/(\d+) üye$/, '· $1/$2 members'], [/^Kod: (\S+) · (\d+)\/(\d+) üye$/, 'Code: $1 · $2/$3 members'], [/^Bu hafta takım puanı: (\d+)$/, 'Team score this week: $1'],
   [/^(.+) seni meydan okumaya çağırdı!$/, '$1 challenged you!'], [/^⚔️ Hedef: (\d+) kat(.*)$/, '⚔️ Goal: $1 floors$2'], [/^Hedef: (\d+) kat · (\d+) kat daha lazımdı$/, 'Goal: $1 floors · you needed $2 more'],
   [/^🎉 (.+): (\d+) kat\. Onu geçtin!$/, '🎉 $1: $2 floors. You beat them!'],
@@ -844,7 +846,7 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
-  '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '1 Continue':'1 Fortsetzung', '3 Wheel Spins':'3 Glücksrad-Drehungen', '🎡 Lucky Wheel':'🎡 Glücksrad', 'spins':'Drehungen kaufen', 'left':'übrig', 'After your free and ad spins':'Nach deinen Gratis- und Werbe-Drehungen',
+  '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'Skip level':'Level überspringen', 'Buy level skips':'Level-Sprünge kaufen', 'Level skipped!':'Level übersprungen!', 'Get past a level you are stuck on':'Überspringe ein Level, an dem du feststeckst', '⏭️ Level skips':'⏭️ Level-Sprünge', '⏭️ Skip level':'⏭️ Level überspringen', 'Left':'Übrig', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '1 Continue':'1 Fortsetzung', '3 Wheel Spins':'3 Glücksrad-Drehungen', '🎡 Lucky Wheel':'🎡 Glücksrad', 'spins':'Drehungen kaufen', 'left':'übrig', 'After your free and ad spins':'Nach deinen Gratis- und Werbe-Drehungen',
   'Tower Balance':'Turm-Balance', 'Tap, drop, keep it balanced!':'Tippen, fallen lassen, im Gleichgewicht halten!',
   '🚀 Levels':'🚀 Level', 'Levels':'Level', '♾️ Endless Tower':'♾️ Endloser Turm', 'Endless Tower':'Endloser Turm', '🎮 Modes':'🎮 Modi', 'Modes':'Modi',
   'Weekly':'Woche', '🏁 Weekly':'🏁 Woche', 'Leaderboard':'Rangliste', '🏆 Leaderboard':'🏆 Rangliste', 'Wheel':'Glücksrad', 'Shop':'Shop', 'Quests':'Aufgaben', '📋 Quests':'📋 Aufgaben',
@@ -929,6 +931,7 @@ const DE = {
   'Labels on blocks, blue-orange colors':'Beschriftete Blöcke, Blau-Orange-Farben', 'Opens like an app and works offline':'Öffnet sich wie eine App und läuft offline',
 };
 const DE_PATTERNS = [
+  [/^(\d+) Level Skips$/, '$1 Level-Sprünge'],
   [/^(\d+) coins$/, '$1 Münzen'], [/^(\d+) of each power-up$/, '$1 von jedem Power-up'], [/^(\d+) continues$/, '$1 Fortsetzungen'], [/^(\d+) wheel spins$/, '$1 Glücksrad-Drehungen'],
   [/^(.+): (\d+) floors$/, (m, a, n) => `${DE[a] || a}: ${n} Etagen`], [/^🚩 Record: (\d+)$/, '🚩 Rekord: $1'], [/^(\S+) (.+) event! Quests → .+$/, (m, i, n) => `${i} ${DE[n] || n}-Event! Aufgaben → ${i} ${DE[n] || n}`],
   [/^Best: (\d+)\/(\d+) · ⭐ (\d+)$/, 'Bestwert: $1/$2 · ⭐ $3'],
@@ -1615,7 +1618,7 @@ function gameOver(msg){
     if (record) lbRankAfterGame('e'); else if (wkRecord) lbRankAfterGame('w'); else if (trRecord) lbRankAfterGame('t');
     $('bReplay').classList.toggle('hidden', recBuf.length < 10);
     $('bChal').classList.toggle('hidden', !G.seed || !!G.L || !!G.wk || !!G.mode);
-    updContBtns();
+    updContBtns(); updSkipBtns();
     show('over');
   }, G.slowT > 0 ? 2300 : 1100);   // ağır çekimde yıkılışı izlemek için biraz bekle
 }
@@ -1837,6 +1840,24 @@ function continueGame(){
   G.spawnT = .3; show(null);
 }
 
+// ---------- Seviye atlama ----------
+// Takıldığın seviyeyi satın alınan bir hakla geç: seviye 1 yıldızla geçilmiş sayılır, sonraki açılır (jeton ödülü yok).
+const SKIP_PACK = C('gercek_para.seviye_atlama.adet', 2), SKIP_PRICE = C('gercek_para.seviye_atlama.fiyat', '₺249,99');
+const skipText = () => (save.skips || 0) > 0 ? `⏭️ ${tx('Seviyeyi atla')} (${save.skips})` : `⏭️ ${tx('Seviye atlama al')} · ${SKIP_PRICE}`;
+function updSkipBtns(){
+  const o = $('bSkip'), ok = G && G.L && !G.custom && !(save.lv[G.li] > 0);
+  o.classList.toggle('hidden', !ok); o.textContent = skipText();
+  const i = $('iSkip'); i.classList.toggle('hidden', !LEVELS[introLi] || save.lv[introLi] > 0); i.textContent = skipText();
+}
+function skipLevel(li){
+  if (save.lv[li] > 0) return;
+  if ((save.skips || 0) <= 0) return buy('skip:' + SKIP_PACK);
+  save.skips--; save.lv[li] = 1; stat('stars', totalStars(), true); persist();
+  [523, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .15, 'triangle', .1), k*90)); vib(30);
+  toast('⏭️ ' + tx('Seviye atlandı!'), `${tx('Kalan')}: ${save.skips}`);
+  openLevels(planetOf(Math.min(li + 1, LEVELS.length - 1)));
+}
+
 // ---------- Seviye modu ----------
 function startLevel(li){
   makeGame('play');
@@ -1954,7 +1975,7 @@ function renderLevels(){
   requestAnimationFrame(() => (cur || path.lastChild).scrollIntoView({block:'center'}));
 }
 function showIntro(i){
-  introLi = i; const L = LEVELS[i], P = PLANETS[planetOf(i)];
+  introLi = i; const L = LEVELS[i], P = PLANETS[planetOf(i)]; updSkipBtns();
   $('iPlanet').textContent = `${P.icon} ${P.name}`;
   $('iTitle').textContent = L.g === 'rocket' ? `Seviye ${i % 10 + 1} · Roket!` : L.boss ? `Seviye ${i % 10 + 1} · Patron!` : `Seviye ${i % 10 + 1}`;
   $('iGoal').textContent = goalText(L);
@@ -3468,7 +3489,7 @@ function dealName(){
 let pendingBuy = null, buyBack = 'shop';
 const NOADS_PRICE = C('gercek_para.reklamsiz', '₺19,99 / ay'), PASS_PRICE = C('gercek_para.premium_sezon_karti', '₺49,99');
 function buy(pid){
-  buyBack = pid === 'pass' ? 'season' : pid.startsWith('cont') && !$('over').classList.contains('hidden') ? 'over' : pid.startsWith('spin') && !$('wheel').classList.contains('hidden') ? 'wheel' : 'shop';
+  buyBack = pid === 'pass' ? 'season' : pid.startsWith('cont') && !$('over').classList.contains('hidden') ? 'over' : pid.startsWith('spin') && !$('wheel').classList.contains('hidden') ? 'wheel' : pid.startsWith('skip') && !$('over').classList.contains('hidden') ? 'over' : pid.startsWith('skip') && !$('intro').classList.contains('hidden') ? 'intro' : 'shop';
   const p = productInfo(pid);
   if (TEST_PURCHASES){
     pendingBuy = pid;
@@ -3484,6 +3505,7 @@ function productInfo(pid){
   if (t === 'noads') return {icon:'🚫', name:'Reklamsız', price:NOADS_PRICE};
   if (t === 'cont') return {icon:'❤️', name:`${a} Devam Hakkı`, price:CONT_PRICE};
   if (t === 'spin') return {icon:'🎡', name:`${a} Çark Çevirme`, price:SPIN_PRICE};
+  if (t === 'skip') return {icon:'⏭️', name:`${a} Seviye Atlama`, price:SKIP_PRICE};
   if (t === 'pass') return {icon:'🎟️', name:'Premium Sezon Kartı', price:PASS_PRICE};
   if (t === 'pack') return {icon:'🎒', name:'Başlangıç Paketi', price:STARTER.price};
   if (t === 'bnd'){ const B = BUNDLES.find(x => x.id === a); return {icon:B.icon, name:B.name, price:B.price}; }
@@ -3496,6 +3518,7 @@ function grant(pid){
   if (t === 'noads') save.noAds = true;
   if (t === 'cont') save.conts = (save.conts || 0) + (+a);
   if (t === 'spin') save.whSpins = (save.whSpins || 0) + (+a);
+  if (t === 'skip') save.skips = (save.skips || 0) + (+a);
   if (t === 'pass'){ ensureSeason(); save.ss.pass = true; }
   if (t === 'pack'){ save.starter = 'bought'; save.coins += STARTER.coins; for (const k in POWERS) save.pw[k] = (save.pw[k] || 0) + STARTER.pw; if (!save.ownM.includes(STARTER.mascot)) save.ownM.push(STARTER.mascot); }
   if (t === 'bnd'){
@@ -3566,6 +3589,8 @@ function renderPremium(el){
   row('❤️', `${CONT_PACK} Devam Hakkı`, 'Kule yıkılınca kaldığın yerden devam et', CONT_PRICE, 'cont:' + CONT_PACK);
   head('🎡 Şans çarkı');
   row('🎡', `${SPIN_PACK} Çark Çevirme`, `${tx('Elinde')}: ${save.whSpins || 0} · ${tx('Ücretsiz ve reklamlı çevirmeden sonra')}`, SPIN_PRICE, 'spin:' + SPIN_PACK);
+  head('⏭️ Seviye atlama');
+  row('⏭️', `${SKIP_PACK} Seviye Atlama`, `${tx('Elinde')}: ${save.skips || 0} · ${tx('Takıldığın seviyeyi geç')}`, SKIP_PRICE, 'skip:' + SKIP_PACK);
   head('Jetonlar');
   { const left = adCoinsLeft(), d = document.createElement('div'); d.className = 'item';
     d.innerHTML = `<div class="picon">📺</div><div class="info"><b>${tx('Reklam izle')}: +${AD_COINS} ${tx('jeton')}</b><br><small>${tx('Bugün kalan')}: ${left}/${AD_DAILY}</small></div>`;
@@ -5140,13 +5165,15 @@ tapBtn('wNext', () => G.L.g === 'rocket' ? openLevels(planetOf(G.li) + 1) : show
 tapBtn('bPhoto', sharePhoto);
 tapBtn('bCont', () => showRewardedAd(() => { G.contAd = true; continueGame(); }));
 tapBtn('bContBuy', useContinue);
+tapBtn('bSkip', () => skipLevel(G.li));
+tapBtn('iSkip', () => skipLevel(introLi));
 tapBtn('bDaily', () => show('daily'));
 tapBtn('bQuests', () => show('quests'));
 tapBtn('bWeekly', () => show('weekly'));
 tapBtn('bAch', () => show('achs'));
 tapBtn('adGet', () => closeAd(true));
 tapBtn('adSkip', () => closeAd(false));
-tapBtn('buyOk', () => { const p = pendingBuy; pendingBuy = null; show(buyBack); if (p) grant(p); if (buyBack === 'shop') renderShop(); else if (buyBack === 'season') renderSeason(); else if (buyBack === 'wheel') renderWheel(); else updContBtns(); });
+tapBtn('buyOk', () => { const p = pendingBuy; pendingBuy = null; show(buyBack); if (p) grant(p); if (buyBack === 'shop') renderShop(); else if (buyBack === 'season') renderSeason(); else if (buyBack === 'wheel') renderWheel(); else { updContBtns(); updSkipBtns(); } });
 tapBtn('buyNo', () => { pendingBuy = null; show(buyBack); });
 tapBtn('achBack', () => show('menu'));
 tapBtn('wkStart', startWeekly);
