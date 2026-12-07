@@ -117,7 +117,7 @@ small{opacity:.75}
 .lbrow small{opacity:.7;font-size:11px}
 .lbrow.me{background:#f6c45340;outline:2px solid #f6c453}
 .lbgap{opacity:.5;font-size:14px}
-#lbNick,#fcIn,.tmIn{font:inherit;font-size:16px;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:0;-webkit-user-select:text;user-select:text}
+#lbNick,#nkIn,#fcIn,.tmIn{font:inherit;font-size:16px;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:0;-webkit-user-select:text;user-select:text}
 .evnote{background:#c0392b;color:#fff;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:800;box-shadow:0 3px 0 #0004}
 .evnote:empty{display:none}
 .grid3{display:grid;grid-template-columns:repeat(3,96px);gap:8px}
@@ -279,6 +279,7 @@ body.bigtext .ui.scroll{zoom:1.08}
 
 <div id="settings" class="ui hidden scroll">
   <h2>⚙️ Ayarlar</h2>
+  <div class="item"><div class="info"><b>👤 Takma ad</b><br><small id="setNick" class="notx"></small></div><button id="bNick" class="btn small">✏️ Değiştir</button></div>
   <div class="item"><div class="info"><b>🎵 Müzik</b></div><button id="bMusic" class="btn small">Açık</button></div>
   <div class="item"><div class="info"><b>🎶 Sonsuz Kule şarkısı</b><br><small>Gezegen şarkılarından birini seç</small></div><button id="bSong" class="btn small">Otomatik</button></div>
   <div class="item"><div class="info"><b>🌗 Gerçek saate göre gökyüzü</b><br><small>Akşam gün batımı, gece yıldızlar (Gündüz gökyüzünde)</small></div><button id="bClock" class="btn small">Kapalı</button></div>
@@ -479,6 +480,16 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div id="pChests" class="row small" style="gap:8px"></div>
   <div id="lvPath" class="path"></div>
   <button id="lvBack" class="btn">Menü</button>
+</div>
+
+<div id="nickScr" class="ui hidden">
+  <h2 id="nkTitle">👋 Hoş geldin!</h2>
+  <div id="nkSub" class="sub">Oynamadan önce kendine bir takma ad seç</div>
+  <input id="nkIn" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" style="max-width:260px;text-align:center;font-size:20px">
+  <small style="opacity:.8">Sıralamada herkes bu adı görür<br>Ayarlardan istediğin zaman değiştirebilirsin</small>
+  <button id="nkRand" class="btn small">🎲 Rastgele</button>
+  <button id="nkOk" class="btn big gold">Başla</button>
+  <button id="nkBack" class="btn hidden">Vazgeç</button>
 </div>
 
 <div id="intro" class="ui hidden">
@@ -708,7 +719,7 @@ const EXACT = {
   'Kod kopyalandı':'Code copied', 'Kayıt kodunu yaz:':'Type the save code:', 'Kod 8 harf ve rakamdan oluşur':'The code has 8 letters and digits',
   'Kod bulunamadı':'Code not found', 'Harfleri kontrol et':'Check the letters', 'Bağlanılamadı':'Could not connect', 'İnternet bağlantını kontrol et':'Check your internet connection',
   'Bu zaten bu telefonun kodu':'This is already the code of this phone', 'Ad 3–12 harf olmalı':'Name must be 3–12 characters', 'Sadece harf, rakam, boşluk ve _ kullan':'Use only letters, digits, space and _',
-  'Bu ad uygun değil':'This name is not allowed', 'Başka bir ad dene':'Try another name', 'Takma ad kaydedildi':'Nickname saved',
+  'Bu ad uygun değil':'This name is not allowed', 'Başka bir ad dene':'Try another name', 'Takma ad kaydedildi':'Nickname saved', '👋 Hoş geldin!':'👋 Welcome!', 'Oynamadan önce kendine bir takma ad seç':'Pick a nickname before you play', 'Ayarlardan istediğin zaman değiştirebilirsin':'You can change it any time in Settings', '🎲 Rastgele':'🎲 Random', '👤 Takma ad':'👤 Nickname', 'Takma adını değiştir':'Change your nickname',
   'Bu cihazdaki ilerleme silinip buluttaki ilerleme yüklenecek. Emin misin?':'Progress on this device will be replaced with the cloud progress. Are you sure?',
   '🏆 Sıralamaya girmek için menüden takma ad seç!':'🏆 Pick a nickname in the menu to join the leaderboard!',
   'Kule Dengesi':'Tower Balance', 'Dokun, bırak, dengede tut!':'Tap, drop, keep it balanced!',
@@ -919,7 +930,7 @@ const DE = {
   '⚔️ Challenge':'⚔️ Herausfordern', '⚔️ Challenge!':'⚔️ Herausforderung!', '⚔️ You won the challenge!':'⚔️ Du hast die Herausforderung gewonnen!', 'A friend challenged you!':'Ein Freund fordert dich heraus!',
   'Link copied':'Link kopiert', 'Send it to a friend':'Schick ihn einem Freund',
   // Rangliste / Freunde / Team
-  '♾️ Endless':'♾️ Endlos', '👥 Friends':'👥 Freunde', '🛡️ Team':'🛡️ Team', 'Pick a nickname':'Wähle einen Spitznamen', 'Nickname':'Spitzname', 'Nickname saved':'Spitzname gespeichert',
+  '♾️ Endless':'♾️ Endlos', '👥 Friends':'👥 Freunde', '🛡️ Team':'🛡️ Team', 'Pick a nickname':'Wähle einen Spitznamen', 'Nickname':'Spitzname', 'Nickname saved':'Spitzname gespeichert', '👋 Welcome!':'👋 Willkommen!', 'Everyone sees this name on the leaderboard':'Alle sehen diesen Namen in der Rangliste', 'No nickname':'Kein Spitzname', 'Pick a nickname before you play':'Wähle vor dem Spielen einen Spitznamen', 'You can change it any time in Settings':'Du kannst ihn jederzeit in den Einstellungen ändern', '🎲 Random':'🎲 Zufällig', '👤 Nickname':'👤 Spitzname', 'Change your nickname':'Spitzname ändern',
   'Your nickname:':'Dein Spitzname:', '✏️ Change':'✏️ Ändern', 'Your friend code':'Dein Freundescode', 'Add friend':'Freund hinzufügen', 'Friend added!':'Freund hinzugefügt!', 'You':'Du',
   'Gift 10 coins':'10 Münzen schenken', 'Gift sent!':'Geschenk gesendet!', 'Gifts from friends':'Geschenke von Freunden', 'Create a team':'Team gründen', 'Join a team':'Team beitreten',
   'Team name':'Teamname', 'Leave team':'Team verlassen', 'Team created!':'Team gegründet!', 'You joined the team!':'Du bist dem Team beigetreten!', 'Team prize':'Teampreis',
@@ -4757,6 +4768,30 @@ function saveNick(){
   $('lbNick').blur(); toast('🏆 ' + tx('Takma ad kaydedildi'), save.nick);
   renderLB();
 }
+// Takma ad ekranı: ilk açılışta (adı olmayan herkese) sorulur, sonra Ayarlar'dan değiştirilir.
+let nickNext = null;
+function randomNick(){
+  const A = ['Kule', 'Blok', 'Vinç', 'Roket', 'Yıldız', 'Gezgin', 'Usta', 'Kaptan'];
+  for (let i = 0; i < 20; i++){ const n = A[Math.floor(Math.random() * A.length)] + (100 + Math.floor(Math.random() * 900)); if (!nickProblem(n)) return n; }
+  return 'Oyuncu' + (100 + Math.floor(Math.random() * 900));
+}
+function showNick(first, next){
+  nickNext = next;
+  $('nkTitle').textContent = first ? '👋 Hoş geldin!' : '👤 Takma ad';
+  $('nkSub').textContent = first ? 'Oynamadan önce kendine bir takma ad seç' : 'Takma adını değiştir';
+  $('nkOk').textContent = first ? 'Başla' : 'Kaydet';
+  $('nkBack').classList.toggle('hidden', first);
+  $('nkIn').value = save.nick || ''; $('nkIn').placeholder = tx('Takma ad');
+  show('nickScr');
+}
+function nickOk(){
+  const raw = $('nkIn').value, err = nickProblem(raw);
+  if (err) return toast('⚠️ ' + tx(err), tx('Başka bir ad dene'));
+  const n = raw.trim().replace(/\s+/g, ' '), changed = n !== save.nick;
+  save.nick = n; save.lbs = {}; persist(); $('nkIn').blur();
+  if (changed) toast('👤 ' + tx('Takma ad kaydedildi'), save.nick);
+  const f = nickNext; nickNext = null; if (f) f();
+}
 async function lbRankAfterGame(k){   // oyun bitince: rekor varsa gönder ve sırayı göster
   if (!save.nick) return;
   try {
@@ -4803,7 +4838,7 @@ applyBigText();
 
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design', 'tour', 'maker', 'chal', 'prof', 'album']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design', 'tour', 'maker', 'chal', 'prof', 'album', 'nickScr']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && (G.wk || G.noPw)));
@@ -4837,7 +4872,7 @@ function show(id){
   if (id === 'album') renderAlbum();
   if (id === 'daily'){ const L = save.ls || {n:0}; $('dailyStreak').textContent = `🔥 Seri: ${L.n} gün` + (L.n < 30 ? ` · 30. günde Anka Kuşu maskotu!` : ''); }
   if (id === 'pzlist') renderPuzzles();
-  if (id === 'settings'){ renderCloud(); renderInstall(); }
+  if (id === 'settings'){ renderCloud(); renderInstall(); $('setNick').textContent = save.nick || tx('Takma adın yok'); }
   for (const n of ['claimNote', 'contNote']) $(n).textContent = noAds() ? '(Reklamsız: reklam izlemeden)' : '(Kısa bir reklam izleyerek)';
   if (id === 'shop') renderShop();
   if (id === 'daily') renderDaily();
@@ -5278,6 +5313,11 @@ tapBtn('bLB', () => { lbFrom = 'menu'; lbTab = 'e'; show('lb'); });
 tapBtn('wkLB', () => { lbFrom = 'weekly'; lbTab = 'w'; show('lb'); });
 tapBtn('lbBack', () => show(lbFrom));
 tapBtn('lbNickOk', saveNick);
+tapBtn('nkOk', nickOk);
+tapBtn('nkRand', () => { $('nkIn').value = randomNick(); });
+tapBtn('nkBack', () => { $('nkIn').blur(); const f = nickNext; nickNext = null; if (f) f(); });
+tapBtn('bNick', () => showNick(false, () => show('settings')));
+$('nkIn').addEventListener('keydown', e => { if (e.key === 'Enter') nickOk(); });
 tapBtn('fcAdd', addFriend);
 tapBtn('fcCopy', copyFriendCode);
 tapBtn('fcInvite', shareInvite);
@@ -5312,9 +5352,10 @@ applySettings();
 makeGame('menu');
 readInvite();
 const chalLink = readChallenge();
-if (!save.tut && !chalLink) startTutorial();   // ilk açılış: doğrudan eğitimli oyun
-else if (chalLink){ save.tut = true; showChallenge(chalLink); }
-else show(dailyInfo().canClaim ? 'daily' : 'menu');
+const firstScreen = () => { if (!save.tut) startTutorial(); else show(dailyInfo().canClaim ? 'daily' : 'menu'); };
+if (chalLink){ save.tut = true; showChallenge(chalLink); }
+else if (!save.nick) showNick(true, firstScreen);   // ilk açılış: önce takma ad, sonra eğitimli oyun
+else firstScreen();
 checkSubDaily();
 streakTick();
 if (!save.col){ save.col = ['normal', 'wide', ...save.seen.filter(t => TYPES[t])]; if (save.best === 0 && !Object.keys(save.lv).length) save.col = []; persist(); }
