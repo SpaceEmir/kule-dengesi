@@ -1,4 +1,4 @@
-# Kule Dengesi 🏗️🚀
+# Tower Balance 🏗️🚀
 
 Telefonda oynanan bir kule dengesi oyunu. Vinçten sallanan blokları bırak, kuleyi rüzgâra karşı dengede tut ve uzaya ulaş!
 
@@ -12,11 +12,19 @@ Telefonda oynanan bir kule dengesi oyunu. Vinçten sallanan blokları bırak, ku
 - 🛒 Mağaza: görünümler, 🏷️ günün indirimi, 🐱 maskotlar ve şapkalar, 🎨 blok tasarla, premium bölüm ve 🎒 başlangıç paketi (şimdilik test modu)
 - 🏆 Sıralama (Sonsuz, haftalık, 👥 arkadaşlar, 🛡️ takımlar), 🎁 arkadaşa hediye, 📨 davet, ☁️ bulut kaydı (Firebase, kurallar: `firestore.rules`)
 - 📸 Kule fotoğrafı, 🔁 tekrar izleme, 📲 ana ekrana ekleme (internetsiz açılır)
-- ⚙️ Ayarlar: müzik ve şarkı seçimi, ses, titreşim, bildirim, Türkçe / English / Deutsch, büyük yazılar, renk körü modu, gerçek saate göre gökyüzü
+- ⚙️ Ayarlar: müzik ve şarkı seçimi, ses, titreşim, bildirim, 10 dil (Türkçe, English, Deutsch, Español, Português, Français, Русский, 日本語, 한국어, 中文), büyük yazılar, renk körü modu, gerçek saate göre gökyüzü
 
 ## Fiyatları ve ödülleri değiştirmek
 Bütün fiyatlar, jeton ödülleri, sınırlar ve etkinlik tarihleri `settings.json` dosyasında (paketler, devam hakkı, çark çevirme ve ⏭️ seviye atlama dahil).
 Bir değeri değiştirip kaydet ve gönder, oyun yeni değeri kullanır. Dosyada olmayan bir değer için oyun eski değerini kullanır.
+
+## Diller
+Oyunun yazıları Türkçe yazılır. `index.html` içindeki tablolar onları İngilizceye çevirir (Almanca da orada).
+Diğer diller `lang/xx.json` dosyalarında: İngilizce yazı → o dildeki yazı. Oyuna yeni bir yazı eklenince:
+1. `node tools/lang.mjs eksik es eksik.txt` → çevirisi olmayan yazılar numaralı olarak dosyaya yazılır
+2. Aynı numaralarla çevirileri bir dosyaya yaz (`numara<TAB>çeviri`)
+3. `node tools/lang.mjs ekle es ceviri.txt` → çeviriler `lang/es.json`'a eklenir
+Çevirisi olmayan yazı oyunda İngilizce görünür.
 
 ## Yönetici sayfası
 https://spaceemir.github.io/kule-dengesi/admin.html — bütün oyuncular: jeton, rekor, seviye, oynama süresi, satın almalar ve kayıttaki her şey.

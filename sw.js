@@ -1,4 +1,4 @@
-// Kule Dengesi: internetsiz oynamak için önbellek.
+// Tower Balance: internetsiz oynamak için önbellek.
 // Oyun sayfası önce internetten alınır (yeni sürüm hemen gelsin), internet yoksa önbellekten açılır.
 const CACHE = 'kule-dengesi-v2';
 const CORE = ['./', 'index.html', 'settings.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];

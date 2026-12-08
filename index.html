@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1b2a4a">
-<meta name="apple-mobile-web-app-title" content="Kule Dengesi">
+<meta name="apple-mobile-web-app-title" content="Tower Balance">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Kule Dengesi</title>
+<title>Tower Balance</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;width:100vw;height:100vh}
@@ -206,7 +206,7 @@ body.bigtext .ui.scroll{zoom:1.08}
 
 <div id="menu" class="ui">
   <button id="bProf" class="profbtn">👤 Lv 1</button>
-  <h1>Kule Dengesi</h1>
+  <h1>Tower Balance</h1>
   <p class="sub">Dokun, bırak, dengede tut!</p>
   <div id="evNote" class="evnote"></div>
   <div class="stats">⭐ <b id="mStars">0</b> · En iyi: <b id="mBest">0</b> kat · Jeton: <b id="mCoins">0</b></div>
@@ -294,7 +294,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div class="item"><div class="info"><b>🎨 Renk körü modu</b><br><small>Bloklarda yazı, mavi-turuncu renkler</small></div><button id="bCB" class="btn small">Kapalı</button></div>
   <div class="item"><div class="info"><b>📲 Ana ekrana ekle</b><br><small>Uygulama gibi açılır, internetsiz de oynanır</small></div><button id="bInstall" class="btn small">Ekle</button></div>
   <div class="item"><div class="info"><b>🎓 Nasıl oynanır?</b><br><small>Eğitimi tekrar oyna</small></div><button id="bTut" class="btn small">Oyna</button></div>
-  <div class="note" style="margin-top:4px">Kule Dengesi · test sürümü</div>
+  <div class="note" style="margin-top:4px">Tower Balance · test sürümü</div>
   <button id="setBack" class="btn">Menü</button>
 </div>
 
@@ -482,6 +482,12 @@ body.bigtext .ui.scroll{zoom:1.08}
   <button id="lvBack" class="btn">Menü</button>
 </div>
 
+<div id="langScr" class="ui hidden scroll">
+  <h2>🌐 Dil / Language</h2>
+  <div id="langList" style="display:flex;flex-direction:column;gap:8px;align-items:center"></div>
+  <button id="langBack" class="btn">Geri</button>
+</div>
+
 <div id="nickScr" class="ui hidden">
   <h2 id="nkTitle">👋 Hoş geldin!</h2>
   <div id="nkSub" class="sub">Oynamadan önce kendine bir takma ad seç</div>
@@ -620,10 +626,21 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // ---------- Dil (Türkçe / English) ----------
 // Oyun Türkçe yazıldı. İngilizce seçilince ekrana yazılan her yazı aşağıdaki tablolarla çevrilir.
 // Yeni bir yazı eklersen İngilizcesini buraya da ekle: EXACT (tam cümle), PATTERNS (sayılı cümle), PHRASES (kelime/parça).
-const LANG = save.lang || (l => l.startsWith('tr') ? 'tr' : l.startsWith('de') ? 'de' : 'en')((navigator.language || 'tr').toLowerCase());
+// Diller: Türkçe asıl dil. İngilizce ve Almanca bu dosyada, diğerleri lang/xx.json dosyalarında (İngilizce yazı → o dildeki yazı).
+const LANGS = {tr:'Türkçe', en:'English', de:'Deutsch', es:'Español', pt:'Português', fr:'Français', ru:'Русский', ja:'日本語', ko:'한국어', zh:'中文'};
+const LANG = LANGS[save.lang] ? save.lang : (l => Object.keys(LANGS).find(k => l.startsWith(k)) || 'en')((navigator.language || 'tr').toLowerCase());
+const LX = LANG === 'tr' || LANG === 'en' || LANG === 'de' ? null : (() => { try { const x = new XMLHttpRequest(); x.open('GET', `lang/${LANG}.json?v=` + Date.now(), false); x.send();
+  if (x.status === 200) return JSON.parse(x.responseText); } catch (e){ console.warn('Dil dosyası okunamadı:', e); } return null; })();
+const LT = LX ? LX.t : null, LP = LX ? (LX.p || []).map(([a, b]) => [new RegExp(a, 'u'), b]) : [];
+const ltr = en => LT && LT[en] !== undefined ? LT[en] : en;   // tek parça (şablon ya da kelime) çevirisi
+function toLX(en){
+  if (LT[en] !== undefined) return LT[en];
+  for (const [re, rep] of LP) if (re.test(en)) return en.replace(re, rep);
+  return en;
+}
 const EXACT = {
   'Başlangıç Paketi':'Starter Pack', 'Günün indirimi: %50':'Deal of the day: 50% off', 'Göster':'Show', '📨 Davet et: ikiniz de 100 jeton!':'📨 Invite: you both get 100 coins!',
-  "Kule Dengesi'ni oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!":'Play Tower Balance! If you join with this link we both get 100 coins!', 'Yeni arkadaşın':'Your new friend', 'Davet ödülü!':'Invite reward!',
+  "Tower Balance'ı oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!":'Play Tower Balance! If you join with this link we both get 100 coins!', 'Yeni arkadaşın':'Your new friend', 'Davet ödülü!':'Invite reward!',
   'Arkadaşın listende':'Your friend is on your list', 'Sezon kartı':'Season pass', "Bugünlük reklam XP'si bitti":'No more ad XP today',
   '🎶 Sonsuz Kule şarkısı':'🎶 Endless Tower song', 'Gezegen şarkılarından birini seç':'Pick one of the planet songs', 'Otomatik':'Auto', '🌍 Yeşilova':'🌍 Greenvale', '🧊 Buzul':'🧊 Glacier',
   '💎 Kristal':'💎 Crystal', '🟠 Kızıl Kum':'🟠 Red Sand', '🌗 Gerçek saate göre gökyüzü':'🌗 Sky follows the real clock', 'Akşam gün batımı, gece yıldızlar (Gündüz gökyüzünde)':'Sunset in the evening, stars at night (with the Day sky)',
@@ -643,11 +660,11 @@ const EXACT = {
   'Takım bulunamadı':'Team not found', 'Takım dolu':'Team is full', 'Takıma katıldın!':'You joined the team!', 'Takımdan ayrılmak istiyor musun?':'Leave the team?', 'Takımdan ayrıl':'Leave team',
   '🏆 Bu haftanın takımları':"🏆 This week's teams", 'Bu hafta henüz takım puanı yok':'No team scores yet this week', 'Takım ödülü':'Team prize', 'oldunuz':'place', 'Takımınla birlikte yarış':'Compete together with your team', 'Kod:':'Code:', 'Bu hafta takım puanı:':'Team score this week:',
   '⚔️ Meydan oku':'⚔️ Challenge', '⚔️ Meydan Okuma!':'⚔️ Challenge!', 'Sen de aynı bloklarla oynayacaksın. Bu kuleyi geçebilir misin?':'You will play with the same blocks. Can you beat this tower?',
-  "Kule Dengesi'nde %s kat yaptım! Aynı bloklarla beni geçebilir misin?":'I built %s floors in Tower Balance! Can you beat me with the same blocks?', 'Link kopyalandı':'Link copied', 'Arkadaşına gönder':'Send it to a friend',
+  "Tower Balance'ta %s kat yaptım! Aynı bloklarla beni geçebilir misin?":'I built %s floors in Tower Balance! Can you beat me with the same blocks?', 'Link kopyalandı':'Link copied', 'Arkadaşına gönder':'Send it to a friend',
   'Bu linki kopyala:':'Copy this link:', 'Bir arkadaşın seni meydan okumaya çağırdı!':'A friend challenged you!', '⚔️ Meydan okumayı kazandın!':'⚔️ You won the challenge!', 'Arkadaşın':'Your friend',
   '23 Nisan':'April 23rd', 'Bayram':'Holiday', 'Yaz':'Summer', 'Cadılar Bayramı':'Halloween', 'Doğum Günü':'Birthday', 'Rengârenk':'Colorful', 'Lokum':'Turkish Delight', 'Dondurma':'Ice Cream',
   'Pasta':'Cake', 'Uçurtmalı Gökyüzü':'Kite Sky', 'Plaj':'Beach', 'Cadılar Gecesi':'Spooky Night', 'Yarasa':'Bat', '🧱 Bloklar':'🧱 Blocks', '🐾 Maskot':'🐾 Mascot', '🎩 Şapka':'🎩 Hat',
-  'Yeni maskot!':'New mascot!', 'Yeni şapka!':'New hat!', 'Şapka zaten sende':'You already have this hat', 'Bayram harçlığı':'Holiday pocket money', "Kule Dengesi'nin doğum günü!":"It's Tower Balance's birthday!", 'Hediyen':'Your gift',
+  'Yeni maskot!':'New mascot!', 'Yeni şapka!':'New hat!', 'Şapka zaten sende':'You already have this hat', 'Bayram harçlığı':'Holiday pocket money', "Tower Balance'ın doğum günü!":"It's Tower Balance's birthday!", 'Hediyen':'Your gift',
   'YENİ: Bayram bloğu, koyunca +5 jeton!':'NEW: Party block, +5 coins when placed!', 'YENİ: Bayram şekeri, koyunca +5 jeton!':'NEW: Holiday candy, +5 coins when placed!', 'YENİ: Dondurma, koyunca +5 jeton!':'NEW: Ice cream, +5 coins when placed!',
   'YENİ: Kumdan kale, koyunca +5 jeton!':'NEW: Sand castle, +5 coins when placed!', 'YENİ: Balkabağı, koyunca +5 jeton!':'NEW: Pumpkin, +5 coins when placed!', 'YENİ: Pasta, koyunca +5 jeton!':'NEW: Cake, +5 coins when placed!',
   'ALTIN':'GOLD', 'SÜNGER':'SPONGE', 'BULUT':'CLOUD', 'Altın':'Gold', 'Bulut':'Cloud', 'Sünger':'Sponge', 'YENİ: Altın blok! Mükemmel koy, 25 jeton!':'NEW: Gold block! Place it perfectly for 25 coins!',
@@ -659,7 +676,7 @@ const EXACT = {
   '📤 Kodu paylaş':'📤 Share code', '📥 Kod gir':'📥 Enter code', '🎯 Kata çık':'🎯 Reach floor', '⭐ Mükemmel':'⭐ Perfect', '⏱ Süreli':'⏱ Timed', '🛡️ Dayan':'🛡️ Survive',
   '🌬️ Rüzgâr':'🌬️ Wind', '🌪️ Fırtına':'🌪️ Storm', '🌋 Deprem':'🌋 Quake', '🪐 Eğim':'🪐 Tilt', '🌊 Dalga':'🌊 Wave', '🕳️ Kara delik':'🕳️ Black hole', '🔦 Karanlık':'🔦 Dark',
   'Kaygan':'Slippery', 'Balon':'Balloon', 'Bomba':'Bomb', 'Yapışkan':'Sticky', 'Mıknatıs':'Magnet', 'Cam':'Glass', 'Yay':'Spring', 'Hayalet':'Ghost', 'Mantar':'Mushroom', 'Sıcak':'Hot',
-  'mükemmel':'perfect', 'Kendi seviyeni tasarla, kodunu arkadaşına gönder!':'Design your own level and send the code to a friend!', '🎨 Hedef, gezegen, zorluk ve bloklar senden':'🎨 You pick goal, planet, hazards and blocks',
+  'mükemmel':'perfect', 'Kendi seviyeni tasarla, kodunu arkadaşına gönder!':'Design your own level and send the code to a friend!', 'Jetonlar':'Coins', '🎨 Hedef, gezegen, zorluk ve bloklar senden':'🎨 You pick goal, planet, hazards and blocks',
   '🛠️ Seviye tamamlandı!':'🛠️ Level complete!', '🛠️ Kendi seviyem':'🛠️ My level', 'Seviye kodu kopyalandı':'Level code copied', 'Arkadaşın Seviye Yap → Kod gir':'Your friend: Level Maker → Enter code',
   'Benim seviyemi geçebilir misin?':'Can you beat my level?', 'Seviye kodunu yapıştır:':'Paste the level code:', 'Seviye yüklendi!':'Level loaded!', "Oyna'ya bas":'Tap Play',
   'Yıldız sandığı':'Star chest',
@@ -722,7 +739,7 @@ const EXACT = {
   'Bu ad uygun değil':'This name is not allowed', 'Başka bir ad dene':'Try another name', 'Takma ad kaydedildi':'Nickname saved', '👋 Hoş geldin!':'👋 Welcome!', 'Oynamadan önce kendine bir takma ad seç':'Pick a nickname before you play', 'Ayarlardan istediğin zaman değiştirebilirsin':'You can change it any time in Settings', '🎲 Rastgele':'🎲 Random', '👤 Takma ad':'👤 Nickname', 'Takma adını değiştir':'Change your nickname',
   'Bu cihazdaki ilerleme silinip buluttaki ilerleme yüklenecek. Emin misin?':'Progress on this device will be replaced with the cloud progress. Are you sure?',
   '🏆 Sıralamaya girmek için menüden takma ad seç!':'🏆 Pick a nickname in the menu to join the leaderboard!',
-  'Kule Dengesi':'Tower Balance', 'Dokun, bırak, dengede tut!':'Tap, drop, keep it balanced!',
+  'Dokun, bırak, dengede tut!':'Tap, drop, keep it balanced!',
   'Ekrana dokununca blok düşer. 6. kattan sonra rüzgâr başlar. Ağırlığı ortada tut, yoksa kule yıkılır!':'Tap the screen to drop a block. Wind starts after floor 6. Keep the weight centered or the tower falls!',
   '(İleride burada ödüllü reklam olacak)':'(A rewarded ad will play here later)', '(Reklamsız: reklam izlemeden)':'(Ad-free: no ad needed)',
   'Al':'Claim', 'Açılan:':'Unlocked:', 'Başla':'Start', 'Geri':'Back', 'Kapat':'Close', 'Harita':'Map', 'Menü':'Menu', 'Sonraki':'Next', 'Tekrar':'Retry', 'Vazgeç':'Cancel',
@@ -781,7 +798,7 @@ const EXACT = {
   '📺 Reklam (test)':'📺 Ad (test)', 'Burada gerçek oyunda':'In the real game,', 'kısa bir reklam videosu oynayacak':'a short ad video will play here',
   '🎁 Ödülü al':'🎁 Get reward', 'Kapat (ödül yok)':'Close (no reward)', '(Kısa bir reklam izleyerek)':'(By watching a short ad)', 'Cam kırıldı!':'The glass broke!', '⚙️ Ayarlar':'⚙️ Settings', '🎵 Müzik':'🎵 Music', '🔊 Ses efektleri':'🔊 Sound effects',
   '📳 Titreşim':'📳 Vibration', '🔔 Bildirimler':'🔔 Notifications', 'Günlük ödül hazır olunca':'When the daily reward is ready', '🎓 Nasıl oynanır?':'🎓 How to play?',
-  'Eğitimi tekrar oyna':'Replay the tutorial', 'Oyna':'Play', 'Kule Dengesi · test sürümü':'Tower Balance · test version', 'Türkçe':'Türkçe', 'English':'English',
+  'Eğitimi tekrar oyna':'Replay the tutorial', 'Oyna':'Play', 'Tower Balance · test sürümü':'Tower Balance · test version', 'Türkçe':'Türkçe', 'English':'English',
   '🎮 Modlar':'🎮 Modes', 'Modlar':'Modes', 'Zamana Karşı':'Time Attack', 'Hayatta Kalma':'Survival', '60 saniyede en yüksek kuleyi yap!':'Build the tallest tower in 60 seconds!',
   'Yer sürekli sallanıyor ve deprem güçleniyor. Ne kadar dayanabilirsin?':'The ground keeps shaking and the quakes get stronger. How long can you last?',
   '⚠️ DEPREM GELİYOR!':'⚠️ EARTHQUAKE INCOMING!', '🌋 DEPREM!':'🌋 EARTHQUAKE!', '👹 DEV RÜZGÂR GELİYOR!':'👹 GIANT WIND INCOMING!',
@@ -800,7 +817,7 @@ const PATTERNS = [
   [/^(.+) \((Bloklar|Gökyüzü|Maskot)\)$/, (m, n, k) => `${tx(n)} (${tx(k)})`], [/^(▶ Reklam izle|🎟️ Hemen al): \+(\d+) XP \((\d+)\/(\d+)\)$/, (m, a, x, n, t) => `${a.startsWith('▶') ? '▶ Watch an ad' : '🎟️ Get now'}: +${x} XP (${n}/${t})`],
   [/^⬆️ Seviye (\d+)!$/, '⬆️ Level $1!'], [/^Seviye (\d+) · (\d+)\/(\d+) XP$/, 'Level $1 · $2/$3 XP'], [/^🔥 Seri: (\d+) gün · Anka Kuşu'na (\d+) gün$/, '🔥 Streak: $1 days · $2 days to the Phoenix'],
   [/^🔥 Seri: (\d+) gün(.*)$/, (m, n, r) => `🔥 Streak: ${n} days` + (r.includes('30. günde') ? ' · Phoenix mascot on day 30!' : r)], [/^(.+) · (\d+)\/(\d+)$/, (m, n, a, b) => `${tx(n)} · ${a}/${b}`], [/^(\d+)\/(\d+) kart$/, '$1/$2 cards'],
-  [/^👤 Lv (\d+)$/, '👤 Lv $1'], [/^(\d+) Seviye Atlama$/, '$1 Level Skips'], [/^(\d+) jeton$/, '$1 coins'], [/^her güçlendirmeden (\d+)$/, '$1 of each power-up'], [/^(\d+) devam hakkı$/, '$1 continues'], [/^(\d+) çark çevirme$/, '$1 wheel spins'],
+  [/^👤 Lv (\d+)$/, '👤 Lv $1'], [/^(\d+) Seviye Atlama$/, '$1 Level Skips'], [/^(\d+) Çark Çevirme$/, '$1 Wheel Spins'], [/^(\d+) Devam Hakkı$/, '$1 Continues'], [/^(\d+) jeton$/, '$1 coins'], [/^her güçlendirmeden (\d+)$/, '$1 of each power-up'], [/^(\d+) devam hakkı$/, '$1 continues'], [/^(\d+) çark çevirme$/, '$1 wheel spins'],
   [/^👻 (.+) geçildi!$/, '👻 You passed $1!'], [/^· (\d+)\/(\d+) üye$/, '· $1/$2 members'], [/^Kod: (\S+) · (\d+)\/(\d+) üye$/, 'Code: $1 · $2/$3 members'], [/^Bu hafta takım puanı: (\d+)$/, 'Team score this week: $1'],
   [/^(.+) seni meydan okumaya çağırdı!$/, '$1 challenged you!'], [/^⚔️ Hedef: (\d+) kat(.*)$/, '⚔️ Goal: $1 floors$2'], [/^Hedef: (\d+) kat · (\d+) kat daha lazımdı$/, 'Goal: $1 floors · you needed $2 more'],
   [/^🎉 (.+): (\d+) kat\. Onu geçtin!$/, '🎉 $1: $2 floors. You beat them!'],
@@ -812,7 +829,7 @@ const PATTERNS = [
   [/^🔒 Gizli gezegen! (.+)'\S+ roket seviyesini tamamla ve (\d+) yıldız topla \(şu an (\d+)\)$/, (m, p, n, c) => `🔒 Secret planet! Finish ${tx(p)}'s rocket level and collect ${n} stars (now ${c})`],
   [/^🕳️ Gizli gezegen için (\d+) yıldız topla \(şu an (\d+)\)$/, '🕳️ Collect $1 stars for the secret planet (now $2)'],
   [/^🕳️ Çekim (.)$/, '🕳️ Pull $1'], [/^🌊 Dalga (.)$/, '🌊 Wave $1'],
-  [/^En iyi: ⏳ Cumartesi başlıyor$/, 'Best: ⏳ Starts on Saturday'], [/^En iyi: 🟢 Şimdi açık · en iyin (\d+) kat$/, '🟢 Open now · best $1 floors'],
+  [/^En iyi: ⏳ Cumartesi başlıyor$/, 'Best: ⏳ Starts on Saturday'], [/^En iyi: 🎨 Hedef, gezegen, zorluk ve bloklar senden$/, '🎨 You pick goal, planet, hazards and blocks'], [/^En iyi: 🟢 Şimdi açık · en iyin (\d+) kat$/, '🟢 Open now · best $1 floors'],
   [/^En iyi: 🔵 (\d+) · 🔴 (\d+) galibiyet$/, 'Wins: 🔵 $1 · 🔴 $2'],
   [/^🟢 Turnuva sürüyor · bitmesine (\d+) gün (\d+) saat$/, '🟢 Tournament on · ends in $1 d $2 h'], [/^⏳ Başlamasına (\d+) gün (\d+) saat \(cumartesi\)$/, '⏳ Starts in $1 d $2 h (Saturday)'],
   [/^Turnuvada en iyin: (\d+) kat$/, 'Tournament best: $1 floors'], [/^🎟️ Kalan hak: (\d+)$/, '🎟️ Tries left: $1'], [/^🟢 Şimdi açık · en iyin (\d+) kat$/, '🟢 Open now · best $1 floors'],
@@ -871,14 +888,14 @@ const PHRASES = Object.entries({
   'YENİ: Sıcak blok, soğuyunca küçülür!':'NEW: Hot block, shrinks as it cools!', 'YENİ: Mantar, üstüne konan zıplar!':'NEW: Mushroom, blocks bounce off it!',
   'Jeton':'Coins', 'jeton':'coins', 'En iyi':'Best', 'Mükemmel':'Perfect', 'Dayan':'Survive', 'Uzaya':'To space', 'kat':'floors', 'blok':'blocks',
   'Premium':'Premium', 'Açık':'On', 'Kapalı':'Off', 'Müzik':'Music',
-}).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [new RegExp(`(^|[^\\p{L}])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'gu'), (m, pre) => pre + v]);
+}).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [new RegExp(`(^|[^\\p{L}])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'gu'), (m, pre) => pre + ltr(v)]);
 // ---------- Almanca (Deutsch) ----------
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
   'Your account was updated!':'Dein Konto wurde aktualisiert!', 'New values loaded':'Neue Werte geladen',
   '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'Skip level':'Level überspringen', 'Buy level skips':'Level-Sprünge kaufen', 'Level skipped!':'Level übersprungen!', 'Get past a level you are stuck on':'Überspringe ein Level, an dem du feststeckst', '⏭️ Level skips':'⏭️ Level-Sprünge', '⏭️ Skip level':'⏭️ Level überspringen', 'Left':'Übrig', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '1 Continue':'1 Fortsetzung', '3 Wheel Spins':'3 Glücksrad-Drehungen', '🎡 Lucky Wheel':'🎡 Glücksrad', 'spins':'Drehungen kaufen', 'left':'übrig', 'After your free and ad spins':'Nach deinen Gratis- und Werbe-Drehungen',
-  'Tower Balance':'Turm-Balance', 'Tap, drop, keep it balanced!':'Tippen, fallen lassen, im Gleichgewicht halten!',
+  'Tap, drop, keep it balanced!':'Tippen, fallen lassen, im Gleichgewicht halten!',
   '🚀 Levels':'🚀 Level', 'Levels':'Level', '♾️ Endless Tower':'♾️ Endloser Turm', 'Endless Tower':'Endloser Turm', '🎮 Modes':'🎮 Modi', 'Modes':'Modi',
   'Weekly':'Woche', '🏁 Weekly':'🏁 Woche', 'Leaderboard':'Rangliste', '🏆 Leaderboard':'🏆 Rangliste', 'Wheel':'Glücksrad', 'Shop':'Shop', 'Quests':'Aufgaben', '📋 Quests':'📋 Aufgaben',
   'Reward':'Belohnung', 'Achievements':'Erfolge', 'Season':'Saison', 'Settings':'Einstellungen', '⚙️ Settings':'⚙️ Einstellungen', 'Menu':'Menü', 'Back':'Zurück', 'Close':'Schließen',
@@ -983,13 +1000,17 @@ function tx(s){
   const hit = txCache.get(s); if (hit !== undefined) return hit;
   const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
   let r = EXACT[core];
+  if (r === undefined){   // başta emoji varsa (🔒 🐉 Ejderha blokları gibi) emojiyi ayırıp geri kalanı çevir
+    const m = core.match(/^(\p{Extended_Pictographic}\uFE0F?) (.+)$/u);
+    if (m && (EXACT[m[2]] !== undefined || /^\p{Extended_Pictographic}/u.test(m[2]))){ r = lead + m[1] + ' ' + tx(m[2]) + trail; txCache.set(s, r); return r; }
+  }
   if (r === undefined){
     r = core;
-    for (const [re, rep] of PATTERNS) if (re.test(r)){ r = r.replace(re, rep); if (re.source.startsWith('^')) break; }
+    for (const [re, rep] of PATTERNS) if (re.test(r)){ r = r.replace(re, typeof rep === 'string' ? ltr(rep) : rep); if (re.source.startsWith('^')) break; }
     for (const [re, rep] of PHRASES) r = r.replace(re, rep);
     if (/[çğıöşüÇĞİÖŞÜ]/.test(r) && core.includes(' · ')) r = core.split(' · ').map(tx).join(' · ');   // parça parça dene
   }
-  if (LANG === 'de') r = toDE(r);
+  if (LANG === 'de') r = toDE(r); else if (LT) r = toLX(r);
   r = lead + r + trail;
   if (txCache.size > 4000) txCache.clear();
   txCache.set(s, r); return r;
@@ -1674,7 +1695,7 @@ function towerPhoto(){
   if (save.mascot !== 'none'){ x.save(); x.translate(PW2/2 + (tb.x - W/2)*s2, groundY - (tb.y + tb.h)*s2); x.scale(s2*1.25, s2*1.25); paintMascot(x, 0, 0, save.mascot, save.hat, 1); x.restore(); }
   // yazılar
   x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 12;
-  x.fillStyle = '#fff'; x.font = '900 52px system-ui'; x.fillText('Kule Dengesi', PW2/2, 92);
+  x.fillStyle = '#fff'; x.font = '900 52px system-ui'; x.fillText('Tower Balance', PW2/2, 92);
   const floors = G.mode === 'sv' ? `${Math.floor(G.svT)} sn` : `${blocks.length - 1} kat`;
   x.font = '900 110px system-ui'; x.fillStyle = '#ffd54a'; x.fillText(floors, PW2/2, 215);
   const sub = G.custom ? '🛠️ Kendi seviyem' : G.L ? `${G.P.icon} ${G.P.name} · Seviye ${G.li % 10 + 1}` : G.wk ? (G.wk.tour ? '🏆 Hafta Sonu Turnuvası' : `🏁 ${G.wk.num}. Hafta`) : G.mode ? `${MODES[G.mode].icon} ${MODES[G.mode].name}` : '♾️ Sonsuz Kule';
@@ -1692,7 +1713,7 @@ function sharePhoto(){
     const file = new File([blob], 'kule-dengesi.png', {type:'image/png'});
     try {
       if (navigator.canShare && navigator.canShare({files:[file]})){
-        await navigator.share({files:[file], title:tx('Kule Dengesi'), text:tx('Benim kulemi geçebilir misin?') + ' https://spaceemir.github.io/kule-dengesi/'});
+        await navigator.share({files:[file], title:tx('Tower Balance'), text:tx('Benim kulemi geçebilir misin?') + ' https://spaceemir.github.io/kule-dengesi/'});
         return;
       }
     } catch (e){ if (e && e.name === 'AbortError') return; }
@@ -1712,7 +1733,7 @@ function challengeLink(){
 }
 function shareChallenge(){
   if (!G.seed) return;
-  const url = challengeLink(), text = tx('Kule Dengesi\'nde %s kat yaptım! Aynı bloklarla beni geçebilir misin?').replace('%s', G.score);
+  const url = challengeLink(), text = tx('Tower Balance\'ta %s kat yaptım! Aynı bloklarla beni geçebilir misin?').replace('%s', G.score);
   if (navigator.share) navigator.share({text, url}).catch(() => {});
   else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(() => toast('⚔️ ' + tx('Link kopyalandı'), tx('Arkadaşına gönder')));
   else prompt(tx('Bu linki kopyala:'), url);
@@ -3178,7 +3199,7 @@ function eventGifts(){
   const E = ensureEvent(); if (!E) return;
   const today = dateStr(new Date());
   if (E.allowance && save.ev.al !== today){ save.ev.al = today; save.coins += E.allowance; persist(); toast(`🍬 ${tx('Bayram harçlığı')}`, `+${E.allowance} ${tx('jeton')}`); }
-  if (E.gift && !save.ev.gift){ save.ev.gift = true; save.coins += E.gift; persist(); toast(`🎂 ${tx('Kule Dengesi\'nin doğum günü!')}`, `${tx('Hediyen')}: +${E.gift} ${tx('jeton')}`); }
+  if (E.gift && !save.ev.gift){ save.ev.gift = true; save.coins += E.gift; persist(); toast(`🎂 ${tx('Tower Balance\'ın doğum günü!')}`, `${tx('Hediyen')}: +${E.gift} ${tx('jeton')}`); }
 }
 // Etkinlik süsleri: zeminde kulenin solunda
 function drawEventDecor(E, x, gy){
@@ -3682,7 +3703,7 @@ function drawTutorial(){
 // "Günlük ödülün hazır!" bildirimi kurulacak (aşağıdaki TODO). Uygulama kapalıyken bile gelir.
 // Şimdilik tarayıcıda: izin verilirse ve oyun arka planda açıksa, ödül hazır olunca bildirim gösterilir.
 function scheduleDailyNotification(){
-  // TODO (Capacitor): LocalNotifications.schedule({ notifications:[{ id:1, title:'Kule Dengesi',
+  // TODO (Capacitor): LocalNotifications.schedule({ notifications:[{ id:1, title:'Tower Balance',
   //   body:'Günlük ödülün hazır! 🎁', schedule:{ on:{ hour:10, minute:0 }, repeats:true } }] });
 }
 async function toggleNotif(){
@@ -3698,7 +3719,7 @@ function notifyCheck(){
   const today = dateStr(new Date());
   if (!document.hidden || save.notifDay === today || !dailyInfo().canClaim) return;
   save.notifDay = today; persist();
-  try { new Notification(tx('Kule Dengesi'), {body:tx('Günlük ödülün hazır! 🎁'), tag:'daily'}); } catch (e) {}
+  try { new Notification(tx('Tower Balance'), {body:tx('Günlük ödülün hazır! 🎁'), tag:'daily'}); } catch (e) {}
 }
 setInterval(notifyCheck, 60000);
 document.addEventListener('visibilitychange', notifyCheck);
@@ -4731,7 +4752,7 @@ async function claimTeamPrize(){   // geçen haftanın takım ödülü
 const INVITE_COINS = C('oduller.davet_jeton', 100);
 async function shareInvite(){
   let c; try { c = await myFriendCode(); } catch (e){ return toast('⚠️ ' + tx('Bağlanılamadı'), tx('İnternet bağlantını kontrol et')); }
-  const url = `https://spaceemir.github.io/kule-dengesi/?d=${c}`, text = tx('Kule Dengesi\'ni oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!');
+  const url = `https://spaceemir.github.io/kule-dengesi/?d=${c}`, text = tx('Tower Balance\'ı oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!');
   if (navigator.share) navigator.share({text, url}).catch(() => {});
   else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(() => toast('📨 ' + tx('Link kopyalandı'), tx('Arkadaşına gönder')));
   else prompt(tx('Bu linki kopyala:'), url);
@@ -4838,7 +4859,7 @@ applyBigText();
 
 // ---------- Menüler ----------
 function show(id){
-  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design', 'tour', 'maker', 'chal', 'prof', 'album', 'nickScr']) $(s).classList.toggle('hidden', s !== id);
+  for (const s of ['menu', 'shop', 'over', 'daily', 'levels', 'intro', 'win', 'quests', 'weekly', 'achs', 'buy', 'settings', 'modes', 'season', 'lb', 'wheel', 'pzlist', 'pzintro', 'pzwin', 'design', 'tour', 'maker', 'chal', 'prof', 'album', 'nickScr', 'langScr']) $(s).classList.toggle('hidden', s !== id);
   if (id === 'levels') renderLevels();
   if (id === 'menu') $('mStars').textContent = totalStars();
   $('pw').classList.toggle('hidden', id !== null || !!(G && (G.wk || G.noPw)));
@@ -4847,7 +4868,7 @@ function show(id){
   onOff('bBigText', save.bigText); onOff('bCB', save.cb); onOff('bClock', save.clock);
   $('bSong').textContent = save.song >= 0 ? SONG_NAMES[save.song] : 'Otomatik';
   onOff('bMusic', save.music); onOff('bSfx', save.sfx !== false); onOff('bVib', save.vib !== false); onOff('bNotif', save.notif);
-  $('bLang').textContent = {tr:'Türkçe', en:'English', de:'Deutsch'}[LANG];
+  $('bLang').textContent = LANGS[LANG];
   if (id === 'menu'){
     $('mBest').textContent = save.best; $('mCoins').textContent = save.coins;
     $('bProf').textContent = `👤 Lv ${plInfo().l}`;
@@ -5266,7 +5287,16 @@ tapBtn('qBack', () => show('menu'));
 document.querySelectorAll('.qtab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); qTab = t.dataset.q; renderQuests(); }));
 $('qChest').addEventListener('click', () => { initAudio(); if (qTab === 'x') openEventChest(); else openChest(); });
 tapBtn('bNotif', toggleNotif);
-tapBtn('bLang', () => { save.lang = {tr:'en', en:'de', de:'tr'}[LANG]; persist(); location.reload(); });
+tapBtn('bLang', () => { renderLangs(); show('langScr'); });
+tapBtn('langBack', () => show('settings'));
+function renderLangs(){
+  const box = $('langList'); box.innerHTML = '';
+  for (const [k, n] of Object.entries(LANGS)){
+    const b = document.createElement('button'); b.className = 'btn notx' + (k === LANG ? ' gold' : ''); b.textContent = n; b.style.minWidth = '200px';
+    b.onclick = () => { if (k === LANG) return show('settings'); save.lang = k; persist(); location.reload(); };
+    box.appendChild(b);
+  }
+}
 tapBtn('bMusic', () => { save.music = !save.music; persist(); show('settings'); });
 tapBtn('bSfx', () => { save.sfx = save.sfx === false; persist(); show('settings'); });
 tapBtn('bVib', () => { save.vib = save.vib === false; persist(); show('settings'); if (save.vib) vib(40); });
