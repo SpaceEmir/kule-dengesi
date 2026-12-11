@@ -1,0 +1,10 @@
+{
+  "appId": "com.spaceemir.towerbalance",
+  "appName": "Tower Balance",
+  "webDir": "www",
+  "backgroundColor": "#1b2a4a",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false
+  }
+}

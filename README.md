@@ -26,6 +26,15 @@ Diğer diller `lang/xx.json` dosyalarında: İngilizce yazı → o dildeki yazı
 3. `node tools/lang.mjs ekle es ceviri.txt` → çeviriler `lang/es.json`'a eklenir
 Çevirisi olmayan yazı oyunda İngilizce görünür.
 
+## iPhone uygulaması (ios-app klasörü)
+Oyun, **Capacitor** ile iPhone uygulamasına çevrildi. Uygulamanın içinde oyunun kendisi (index.html, lang/, icons/ …) durur; internet sadece bulut kaydı ve sıralama için gerekir.
+
+- Oyunda bir şey değişince uygulamayı güncellemek için: `cd ios-app && npm run ios` (oyun dosyalarını uygulamaya kopyalar).
+- Xcode ile açmak: `ios-app/ios/App/App.xcodeproj`. Uygulama kimliği: `com.spaceemir.towerbalance`.
+- İkon ve açılış ekranı `python3 tools/ikon.py` ile çizilir.
+- Masaüstü iCloud'a bağlı olduğu için derleme dosyaları Masaüstü dışında tutulmalı (Xcode'un varsayılan DerivedData klasörü uygundur), yoksa imzalama "detritus" hatası verir.
+- Firebase anahtarının izin verilen adreslerine `capacitor://localhost` eklenmeli, yoksa uygulamada bulut kaydı ve sıralama çalışmaz.
+
 ## Yönetici sayfası
 https://spaceemir.github.io/kule-dengesi/admin.html — bütün oyuncular: jeton, rekor, seviye, oynama süresi, satın almalar ve kayıttaki her şey.
 Bir oyuncuya tıklayıp "✏️ Değerleri değiştir" ile jetonunu, seviyesini/gezegenini, güçlendirmelerini, haklarını ve görünümlerini değiştirebilirsin; oyuncunun oyunu açıksa birkaç saniyede, değilse açılınca uygulanır (değişiklikler `edits/KOD` belgesinde sıraya girer).
