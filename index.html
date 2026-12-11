@@ -14,7 +14,7 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;width:100vw;height:100vh}
-.ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;background:rgba(12,18,36,.74);padding:24px;box-sizing:border-box;backdrop-filter:blur(2px)}
+.ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;background:rgba(12,18,36,.74);padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;backdrop-filter:blur(2px)}
 .hidden{display:none!important}
 h1{font-size:44px;margin:0;letter-spacing:1px;text-shadow:0 4px 0 #0006}
 h2{font-size:30px;margin:0}
@@ -43,7 +43,7 @@ small{opacity:.75}
 .day.today{border-color:#f6c453;background:#f6c45333;animation:pulse 0.8s infinite alternate}
 .day.big{grid-column:1/-1;width:auto}
 .day.big .amt{font-size:26px}
-.ui.scroll{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding-top:40px;padding-bottom:40px}
+.ui.scroll{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding-top:calc(40px + env(safe-area-inset-top));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .tabs{display:flex;gap:6px;background:#ffffff14;padding:4px;border-radius:14px}
 .tab{font:inherit;font-weight:700;font-size:14px;color:#fff;background:transparent;border:0;border-radius:10px;padding:8px 12px;cursor:pointer}
 .tab.on{background:#fff;color:#1b2a4a}
@@ -534,7 +534,8 @@ body.bigtext .ui.scroll{zoom:1.08}
 // ---------- Ayarlar (settings.json) ----------
 // Fiyatlar, ödüller, sınırlar ve tarihler settings.json dosyasında. Oradaki bir değer değişince oyun onu kullanır.
 // Dosyada olmayan (ya da okunamayan) değerler için aşağıdaki varsayılanlar kullanılır.
-const CFG = (() => { try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json?v=' + Date.now(), false); x.send();
+// iPhone uygulamasında bu tür dosya okuma çalışmaz; orada ios-app/kopyala.mjs dosyaları GOMULU içine gömer
+const CFG = (() => { if (window.GOMULU && GOMULU['settings.json']) return GOMULU['settings.json']; try { const x = new XMLHttpRequest(); x.open('GET', 'settings.json?v=' + Date.now(), false); x.send();
   if (x.status === 200) return JSON.parse(x.responseText); } catch (e){ console.warn('settings.json okunamadı:', e); } return {}; })();
 function C(path, def){   // C('oduller.davet_jeton', 100)
   let v = CFG; for (const k of path.split('.')){ if (v == null || typeof v !== 'object' || !(k in v)) return def; v = v[k]; }
@@ -629,7 +630,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // Diller: Türkçe asıl dil. İngilizce ve Almanca bu dosyada, diğerleri lang/xx.json dosyalarında (İngilizce yazı → o dildeki yazı).
 const LANGS = {tr:'Türkçe', en:'English', de:'Deutsch', es:'Español', pt:'Português', fr:'Français', ru:'Русский', ja:'日本語', ko:'한국어', zh:'中文'};
 const LANG = LANGS[save.lang] ? save.lang : (l => Object.keys(LANGS).find(k => l.startsWith(k)) || 'en')((navigator.language || 'tr').toLowerCase());
-const LX = LANG === 'tr' || LANG === 'en' || LANG === 'de' ? null : (() => { try { const x = new XMLHttpRequest(); x.open('GET', `lang/${LANG}.json?v=` + Date.now(), false); x.send();
+const LX = LANG === 'tr' || LANG === 'en' || LANG === 'de' ? null : (() => { if (window.GOMULU && GOMULU[`lang/${LANG}.json`]) return GOMULU[`lang/${LANG}.json`]; try { const x = new XMLHttpRequest(); x.open('GET', `lang/${LANG}.json?v=` + Date.now(), false); x.send();
   if (x.status === 200) return JSON.parse(x.responseText); } catch (e){ console.warn('Dil dosyası okunamadı:', e); } return null; })();
 const LT = LX ? LX.t : null, LP = LX ? (LX.p || []).map(([a, b]) => [new RegExp(a, 'u'), b]) : [];
 const ltr = en => LT && LT[en] !== undefined ? LT[en] : en;   // tek parça (şablon ya da kelime) çevirisi
@@ -4351,7 +4352,9 @@ function cloud(){   // Firebase'i ilk lazım olunca yükler; internet yoksa hata
   if (!fbPromise) fbPromise = (async () => {
     cloudState = 'wait';
     const [A, U, F] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(FB_URL + m + '.js')));
-    const app = A.initializeApp(FB_CONFIG), auth = U.getAuth(app);
+    const app = A.initializeApp(FB_CONFIG);
+    // iPhone uygulamasında getAuth web'e özel bir pencere (iframe) bekleyip takılıyor; orada onsuz başlatılır
+    const auth = window.Capacitor?.isNativePlatform?.() ? U.initializeAuth(app, {persistence:[U.indexedDBLocalPersistence, U.browserLocalPersistence]}) : U.getAuth(app);
     await auth.authStateReady();
     if (!auth.currentUser) await U.signInAnonymously(auth);
     cloudState = 'ok';

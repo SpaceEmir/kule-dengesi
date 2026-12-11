@@ -33,7 +33,8 @@ Oyun, **Capacitor** ile iPhone uygulamasına çevrildi. Uygulamanın içinde oyu
 - Xcode ile açmak: `ios-app/ios/App/App.xcodeproj`. Uygulama kimliği: `com.spaceemir.towerbalance`.
 - İkon ve açılış ekranı `python3 tools/ikon.py` ile çizilir.
 - Masaüstü iCloud'a bağlı olduğu için derleme dosyaları Masaüstü dışında tutulmalı (Xcode'un varsayılan DerivedData klasörü uygundur), yoksa imzalama "detritus" hatası verir.
-- Firebase anahtarının izin verilen adreslerine `capacitor://localhost` eklenmeli, yoksa uygulamada bulut kaydı ve sıralama çalışmaz.
+- Firebase anahtarının izin verilen adreslerinde `capacitor://localhost` var (2026-12-11 eklendi); silinirse uygulamada bulut kaydı ve sıralama çalışmaz.
+- iPhone uygulamasında settings.json ve dil dosyaları `kopyala.mjs` tarafından index.html içine gömülür (oradaki web görünümü bu dosyaları eşzamanlı okuyamıyor).
 
 ## Yönetici sayfası
 https://spaceemir.github.io/kule-dengesi/admin.html — bütün oyuncular: jeton, rekor, seviye, oynama süresi, satın almalar ve kayıttaki her şey.
