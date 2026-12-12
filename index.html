@@ -24,6 +24,13 @@ h2{font-size:30px;margin:0}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
 .btn.big{font-size:24px;background:#f6c453;padding:16px 36px}
 .btn.gold{background:#5ec8a6}
+.btn.danger{background:#ef7b6c;color:#fff}
+#dlg{z-index:30;background:#05070ecc}
+.dlgbox{background:#1b2a4a;border:2px solid #f6c453;border-radius:18px;padding:20px 18px 18px;width:100%;max-width:330px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 24px #0008;box-sizing:border-box}
+.dlgmsg{font-size:18px;line-height:1.4;white-space:pre-line}
+.dlgin{font:inherit;font-size:17px;padding:10px;border-radius:10px;border:0;width:100%;box-sizing:border-box;text-align:center;color:#1b2a4a}
+.dlgbtns{display:flex;gap:10px}
+.dlgbtns .btn{min-width:0;flex:1;padding:11px 10px}
 .btn.small{min-width:0;padding:8px 14px;font-size:15px}
 .btn:disabled{opacity:.45}
 .tip{font-size:14px;opacity:.7;max-width:300px;margin-top:10px}
@@ -298,6 +305,15 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div class="item"><div class="info"><b>🗑️ Verilerimi sil</b><br><small>Bütün ilerlemeni ve buluttaki bilgilerini siler</small></div><button id="bDelData" class="btn small">Sil</button></div>
   <div class="note" style="margin-top:4px">Tower Balance · test sürümü</div>
   <button id="setBack" class="btn">Menü</button>
+</div>
+
+<!-- Oyunun kendi soru penceresi (telefonun İngilizce "Cancel / OK" pencereleri yerine) -->
+<div id="dlg" class="ui hidden">
+  <div class="dlgbox">
+    <div id="dlgMsg" class="dlgmsg notx"></div>
+    <input id="dlgIn" class="dlgin hidden" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="dlgbtns"><button id="dlgNo" class="btn notx"></button><button id="dlgOk" class="btn big notx"></button></div>
+  </div>
 </div>
 
 <div id="ad" class="ui hidden" style="background:#05070ef2;z-index:9">
@@ -643,6 +659,7 @@ function toLX(en){
   return en;
 }
 const EXACT = {
+  'Evet':'Yes',
   'Gizlilik politikası':'Privacy policy', '🔒 Gizlilik politikası':'🔒 Privacy policy', 'Oyunun hangi bilgileri sakladığı':'What information the game stores', 'Oku':'Read', 'Verilerimi sil':'Delete my data', '🗑️ Verilerimi sil':'🗑️ Delete my data', 'Bütün ilerlemeni ve buluttaki bilgilerini siler':'Deletes all your progress and your cloud data', 'Sil':'Delete', 'Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?':'All your progress, coins, purchases and cloud data will be deleted. This cannot be undone. Are you sure?', 'Son kez soruyoruz: her şey silinsin mi?':'Last check: delete everything?', 'Siliniyor…':'Deleting…', 'Lütfen bekle':'Please wait', 'Silmek için internet gerekli':'You need an internet connection to delete', 'Silinemedi':'Could not delete', 'Biraz sonra tekrar dene':'Try again a bit later', 'Bütün bilgilerin silindi. Oyun baştan başlayacak.':'All your data has been deleted. The game will start over.',
   'Başlangıç Paketi':'Starter Pack', 'Günün indirimi: %50':'Deal of the day: 50% off', 'Göster':'Show', '📨 Davet et: ikiniz de 100 jeton!':'📨 Invite: you both get 100 coins!',
   "Tower Balance'ı oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!":'Play Tower Balance! If you join with this link we both get 100 coins!', 'Yeni arkadaşın':'Your new friend', 'Davet ödülü!':'Invite reward!',
@@ -898,6 +915,7 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
+  'Yes':'Ja',
   'Privacy policy':'Datenschutzerklärung', '🔒 Privacy policy':'🔒 Datenschutzerklärung', 'What information the game stores':'Welche Daten das Spiel speichert', 'Read':'Lesen', 'Delete my data':'Meine Daten löschen', '🗑️ Delete my data':'🗑️ Meine Daten löschen', 'Deletes all your progress and your cloud data':'Löscht deinen ganzen Fortschritt und deine Cloud-Daten', 'Delete':'Löschen', 'All your progress, coins, purchases and cloud data will be deleted. This cannot be undone. Are you sure?':'Dein ganzer Fortschritt, deine Münzen, Käufe und Cloud-Daten werden gelöscht. Das kann nicht rückgängig gemacht werden. Bist du sicher?', 'Last check: delete everything?':'Letzte Frage: Alles löschen?', 'Deleting…':'Wird gelöscht…', 'Please wait':'Bitte warten', 'You need an internet connection to delete':'Zum Löschen brauchst du Internet', 'Could not delete':'Löschen fehlgeschlagen', 'Try again a bit later':'Versuch es später noch einmal', 'All your data has been deleted. The game will start over.':'Alle deine Daten wurden gelöscht. Das Spiel beginnt von vorn.',
   'Your account was updated!':'Dein Konto wurde aktualisiert!', 'New values loaded':'Neue Werte geladen',
   '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'Skip level':'Level überspringen', 'Buy level skips':'Level-Sprünge kaufen', 'Level skipped!':'Level übersprungen!', 'Get past a level you are stuck on':'Überspringe ein Level, an dem du feststeckst', '⏭️ Level skips':'⏭️ Level-Sprünge', '⏭️ Skip level':'⏭️ Level überspringen', 'Left':'Übrig', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '1 Continue':'1 Fortsetzung', '3 Wheel Spins':'3 Glücksrad-Drehungen', '🎡 Lucky Wheel':'🎡 Glücksrad', 'spins':'Drehungen kaufen', 'left':'übrig', 'After your free and ad spins':'Nach deinen Gratis- und Werbe-Drehungen',
@@ -1743,7 +1761,7 @@ function shareChallenge(){
   const url = challengeLink(), text = tx('Tower Balance\'ta %s kat yaptım! Aynı bloklarla beni geçebilir misin?').replace('%s', G.score);
   if (navigator.share) navigator.share({text, url}).catch(() => {});
   else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(() => toast('⚔️ ' + tx('Link kopyalandı'), tx('Arkadaşına gönder')));
-  else prompt(tx('Bu linki kopyala:'), url);
+  else askText(tx('Bu linki kopyala:'), url, true);
 }
 function readChallenge(){
   const m = (new URLSearchParams(location.search).get('c') || '').match(/^([A-Z2-9]{6})\.(\d{1,3})\.?(.*)$/);
@@ -4042,11 +4060,11 @@ function shareLevel(){
   const code = 'KL1:' + btoa(JSON.stringify(mkClean(save.mk || mkDefault()))).replace(/=+$/, '');
   const done = () => toast('📤 ' + tx('Seviye kodu kopyalandı'), tx('Arkadaşın Seviye Yap → Kod gir'));
   if (navigator.share) navigator.share({text:tx('Benim seviyemi geçebilir misin?') + ' ' + code}).catch(() => {});
-  else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => prompt(tx('Bu kodu kopyala:'), code));
-  else prompt(tx('Bu kodu kopyala:'), code);
+  else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => askText(tx('Bu kodu kopyala:'), code, true));
+  else askText(tx('Bu kodu kopyala:'), code, true);
 }
-function loadLevel(){
-  const raw = (prompt(tx('Seviye kodunu yapıştır:')) || '').trim(), m = raw.match(/KL1:([A-Za-z0-9+/]+)/);
+async function loadLevel(){
+  const raw = ((await askText(tx('Seviye kodunu yapıştır:'))) || '').trim(), m = raw.match(/KL1:([A-Za-z0-9+/]+)/);
   if (!raw) return;
   try { if (!m) throw 0; save.mk = mkClean(JSON.parse(atob(m[1]))); persist(); renderMaker(); toast('📥 ' + tx('Seviye yüklendi!'), tx('Oyna\'ya bas')); }
   catch (e){ toast('⚠️ ' + tx('Kod hatalı'), tx('Kodu eksiksiz yapıştırdığından emin ol')); }
@@ -4332,17 +4350,17 @@ function renderAlbum(){
 function exportSave(){
   const code = 'KD1:' + btoa(unescape(encodeURIComponent(JSON.stringify(save))));
   const done = () => toast('💾 ' + tx('Kayıt kodu kopyalandı'), tx('Yeni telefonda Ayarlar → Kod gir'));
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => prompt(tx('Bu kodu kopyala:'), code));
-  else prompt(tx('Bu kodu kopyala:'), code);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => askText(tx('Bu kodu kopyala:'), code, true));
+  else askText(tx('Bu kodu kopyala:'), code, true);
 }
-function importSave(given){
-  const code = (given || prompt(tx('Kayıt kodunu yapıştır:')) || '').trim();
+async function importSave(given){
+  const code = (given || (await askText(tx('Kayıt kodunu yapıştır:'))) || '').trim();
   if (!code) return;
   try {
     if (!code.startsWith('KD1:')) throw 0;
     const data = JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
     if (typeof data !== 'object' || data.coins === undefined) throw 0;
-    if (!confirm(tx('Bu cihazdaki ilerleme silinip koddaki ilerleme yüklenecek. Emin misin?'))) return;
+    if (!(await ask(tx('Bu cihazdaki ilerleme silinip koddaki ilerleme yüklenecek. Emin misin?')))) return;
     cloudLocked = true; delete data.cc; data.lbs = {};
     localStorage.setItem('kd_save', JSON.stringify(data)); location.reload();
   } catch (e){ toast('⚠️ ' + tx('Kod hatalı'), tx('Kodu eksiksiz yapıştırdığından emin ol')); }
@@ -4443,7 +4461,7 @@ function copyCode(){
   else done();
 }
 async function cloudLoad(){
-  const raw = (prompt(tx('Kayıt kodunu yaz:')) || '').trim();
+  const raw = ((await askText(tx('Kayıt kodunu yaz:'))) || '').trim();
   if (!raw) return;
   if (raw.startsWith('KD1:')) return importSave(raw);
   const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -4455,7 +4473,7 @@ async function cloudLoad(){
     if (!snap.exists()) return toast('⚠️ ' + tx('Kod bulunamadı'), tx('Harfleri kontrol et'));
     const data = JSON.parse(snap.data().save);
     if (typeof data !== 'object' || data.coins === undefined) throw 0;
-    if (!confirm(tx('Bu cihazdaki ilerleme silinip buluttaki ilerleme yüklenecek. Emin misin?'))) return;
+    if (!(await ask(tx('Bu cihazdaki ilerleme silinip buluttaki ilerleme yüklenecek. Emin misin?')))) return;
     cloudLocked = true; clearTimeout(upTimer);
     data.cc = code; data.lbs = {};
     localStorage.setItem('kd_save', JSON.stringify(data)); location.reload();
@@ -4568,8 +4586,8 @@ async function renderBoard(box, seq, k, mine){
 const PRIVACY_URL = 'https://spaceemir.github.io/kule-dengesi/privacy.html';
 const LB_FIRST_DAY = new Date(2026, 10, 16);   // ilk haftalık sıralamalardan önceki bir gün
 async function deleteMyData(){
-  if (!confirm(tx('Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?'))) return;
-  if (!confirm(tx('Son kez soruyoruz: her şey silinsin mi?'))) return;
+  if (!(await ask(tx('Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?'), 'Sil', true))) return;
+  if (!(await ask(tx('Son kez soruyoruz: her şey silinsin mi?'), 'Sil', true))) return;
   toast('🗑️ ' + tx('Siliniyor…'), tx('Lütfen bekle'));
   let c;
   try { c = await cloud(); } catch (e){ return toast('⚠️ ' + tx('Bağlanılamadı'), tx('Silmek için internet gerekli')); }
@@ -4600,7 +4618,7 @@ async function deleteMyData(){
   }
   wiped = true;
   Object.keys(localStorage).filter(k => k.startsWith('kd_')).forEach(k => localStorage.removeItem(k));
-  alert(tx('Bütün bilgilerin silindi. Oyun baştan başlayacak.'));
+  await info(tx('Bütün bilgilerin silindi. Oyun baştan başlayacak.'));
   location.reload();
 }
 
@@ -4652,7 +4670,7 @@ async function renderFriends(box, seq){
       gb.onclick = () => { if (!giftSentToday(r.c)) sendGift(r).then(() => { gb.textContent = '✓'; gb.style.opacity = '.4'; }); };
       row.appendChild(gb); }
     if (!r.me){ const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕';
-      x.onclick = () => { if (!confirm(tx('Arkadaşı listeden çıkar?'))) return; save.friends = save.friends.filter(f => f.c !== r.c); persist(); renderLB(); };
+      x.onclick = async () => { if (!(await ask(tx('Arkadaşı listeden çıkar?')))) return; save.friends = save.friends.filter(f => f.c !== r.c); persist(); renderLB(); };
       row.appendChild(x); }
     box.appendChild(row);
   });
@@ -4761,7 +4779,7 @@ async function joinTeam(){
   } catch (e){ console.warn('Takım:', e); toast('⚠️ ' + tx('Bağlanılamadı'), tx('İnternet bağlantını kontrol et')); }
 }
 async function leaveTeam(){
-  if (!save.team || !confirm(tx('Takımdan ayrılmak istiyor musun?'))) return;
+  if (!save.team || !(await ask(tx('Takımdan ayrılmak istiyor musun?')))) return;
   try { const {F, db, uid} = await cloud(); await F.updateDoc(F.doc(db, 'teams', save.team.id), {[`mem.${uid}`]:F.deleteField(), t:F.serverTimestamp()}); } catch (e){ console.warn('Takım:', e); }
   save.team = null; persist(); renderLB();
 }
@@ -4815,7 +4833,7 @@ async function shareInvite(){
   const url = `https://spaceemir.github.io/kule-dengesi/?d=${c}`, text = tx('Tower Balance\'ı oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!');
   if (navigator.share) navigator.share({text, url}).catch(() => {});
   else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(() => toast('📨 ' + tx('Link kopyalandı'), tx('Arkadaşına gönder')));
-  else prompt(tx('Bu linki kopyala:'), url);
+  else askText(tx('Bu linki kopyala:'), url, true);
 }
 function readInvite(){
   const d = (new URLSearchParams(location.search).get('d') || '').toUpperCase();
@@ -5312,6 +5330,31 @@ function renderShop(){
     d.appendChild(b); el.appendChild(d);
   }
 }
+// ---------- Soru penceresi ----------
+// ask: Evet/Vazgeç sorusu · askText: yazı kutulu soru (readOnly: kopyalamak için gösterir) · info: sadece Tamam
+let dlgDone = null;
+function dlg(msg, {ok = 'Tamam', no = 'Vazgeç', input = null, danger = false} = {}){
+  return new Promise(res => {
+    if (dlgDone) dlgDone(null);
+    const box = $('dlg'), inp = $('dlgIn'), bOk = $('dlgOk'), bNo = $('dlgNo');
+    $('dlgMsg').textContent = msg;
+    bOk.textContent = tx(ok); bOk.classList.toggle('danger', danger);
+    bNo.textContent = no ? tx(no) : ''; bNo.classList.toggle('hidden', !no);
+    inp.classList.toggle('hidden', !input); inp.value = input ? input.value || '' : ''; inp.readOnly = !!(input && input.readOnly);
+    box.classList.remove('hidden');
+    dlgDone = v => { dlgDone = null; box.classList.add('hidden'); inp.blur(); res(v); };
+    if (input) setTimeout(() => { inp.focus(); inp.select(); }, 60);
+  });
+}
+const ask = (msg, ok = 'Evet', danger = false) => dlg(msg, {ok, danger}).then(v => v !== null);
+const askText = (msg, value = '', readOnly = false) => dlg(msg, {input:{value, readOnly}, ok:readOnly ? 'Kapat' : 'Tamam', no:readOnly ? null : 'Vazgeç'});
+const info = msg => dlg(msg, {no:null});
+$('dlgOk').addEventListener('click', () => { beep(440, .05); dlgDone && dlgDone($('dlgIn').classList.contains('hidden') ? true : $('dlgIn').value); });
+$('dlgNo').addEventListener('click', () => { beep(440, .05); dlgDone && dlgDone(null); });
+$('dlgIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('dlgOk').click(); });
+// iPhone uygulamasında "Ana ekrana ekle" gereksiz: oyun zaten uygulama
+if (window.Capacitor?.isNativePlatform?.()) $('bInstall').closest('.item').classList.add('hidden');
+
 const tapBtn = (id, fn) => $(id).addEventListener('click', () => { initAudio(); beep(440, .05); fn(); });
 tapBtn('bPlay', startGame);
 tapBtn('bShop', () => show('shop'));
