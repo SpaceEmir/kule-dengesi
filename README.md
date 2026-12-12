@@ -29,6 +29,8 @@ Diğer diller `lang/xx.json` dosyalarında: İngilizce yazı → o dildeki yazı
 ## iPhone uygulaması (ios-app klasörü)
 Oyun, **Capacitor** ile iPhone uygulamasına çevrildi. Uygulamanın içinde oyunun kendisi (index.html, lang/, icons/ …) durur; internet sadece bulut kaydı ve sıralama için gerekir.
 
+App Store için gereken Apple Developer hesabının nasıl açılacağı: [APPLE_HESABI.md](APPLE_HESABI.md)
+
 - Oyunda bir şey değişince uygulamayı güncellemek için: `cd ios-app && npm run ios` (oyun dosyalarını uygulamaya kopyalar).
 - Xcode ile açmak: `ios-app/ios/App/App.xcodeproj`. Uygulama kimliği: `com.spaceemir.towerbalance`.
 - İkon ve açılış ekranı `python3 tools/ikon.py` ile çizilir.
