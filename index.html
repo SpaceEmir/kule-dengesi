@@ -294,6 +294,8 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div class="item"><div class="info"><b>🎨 Renk körü modu</b><br><small>Bloklarda yazı, mavi-turuncu renkler</small></div><button id="bCB" class="btn small">Kapalı</button></div>
   <div class="item"><div class="info"><b>📲 Ana ekrana ekle</b><br><small>Uygulama gibi açılır, internetsiz de oynanır</small></div><button id="bInstall" class="btn small">Ekle</button></div>
   <div class="item"><div class="info"><b>🎓 Nasıl oynanır?</b><br><small>Eğitimi tekrar oyna</small></div><button id="bTut" class="btn small">Oyna</button></div>
+  <div class="item"><div class="info"><b>🔒 Gizlilik politikası</b><br><small>Oyunun hangi bilgileri sakladığı</small></div><button id="bPriv" class="btn small">Oku</button></div>
+  <div class="item"><div class="info"><b>🗑️ Verilerimi sil</b><br><small>Bütün ilerlemeni ve buluttaki bilgilerini siler</small></div><button id="bDelData" class="btn small">Sil</button></div>
   <div class="note" style="margin-top:4px">Tower Balance · test sürümü</div>
   <button id="setBack" class="btn">Menü</button>
 </div>
@@ -604,7 +606,8 @@ const save = Object.assign({coins:0, best:0, base:0, slow:0, heart:0, lastClaim:
   blockSkin:'classic', sky:'day', ownedBlocks:['classic'], ownedSky:['day'], seen:[],
   pw:{glue:1, calm:1}, music:true, lv:{}, q:{date:'', list:[], chest:false}, wq:null, wk:{id:'', best:0, got:[]}, st:{}, ach:[], noAds:false, sub:null, subDay:'', tut:false, notif:false, notifDay:'', adDay:'', adCoins:0, ta:0, sv:0, ss:null, mascot:'cat', hat:'none', ownM:['none', 'cat'], ownH:['none'], custom:{pattern:'none', base:'#46557a', colors:{normal:'#f6c453', wide:'#5ec8a6', small:'#ef7b6c', heavy:'#8a94b8'}}},
   JSON.parse(localStorage.getItem('kd_save') || '{}'));
-function persist(){ localStorage.setItem('kd_save', JSON.stringify(save)); try { cloudSoon(); } catch (e){} }   // bulut kodu henüz yüklenmediyse sonra kaydedilir
+let wiped = false;   // "Verilerimi sil" sonrası telefona bir daha kayıt yazılmasın
+function persist(){ if (wiped) return; localStorage.setItem('kd_save', JSON.stringify(save)); try { cloudSoon(); } catch (e){} }   // bulut kodu henüz yüklenmediyse sonra kaydedilir
 // Satın alma geçmişi (yönetici sayfası için): para = gerçek para (₺) mı jeton mu, en yeni 300 kayıt tutulur.
 function logBuy(what, price, money){
   save.log = save.log || []; save.log.push({w:what, f:price, m:money ? 1 : 0, t:Date.now()});
@@ -612,7 +615,7 @@ function logBuy(what, price, money){
 }
 // Oynama süresi: oyun ekranı açıkken saniye sayılır (o: açık kalma, g: kule kurarken). Son 30 gün tutulur.
 setInterval(() => {
-  if (document.visibilityState !== 'visible') return;
+  if (wiped || document.visibilityState !== 'visible') return;
   const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const pt = save.pt = save.pt || {o:0, g:0, d:{}}, x = pt.d[day] = pt.d[day] || [0, 0];
   const playing = typeof G !== 'undefined' && G && G.state === 'play';
@@ -640,6 +643,7 @@ function toLX(en){
   return en;
 }
 const EXACT = {
+  'Gizlilik politikası':'Privacy policy', '🔒 Gizlilik politikası':'🔒 Privacy policy', 'Oyunun hangi bilgileri sakladığı':'What information the game stores', 'Oku':'Read', 'Verilerimi sil':'Delete my data', '🗑️ Verilerimi sil':'🗑️ Delete my data', 'Bütün ilerlemeni ve buluttaki bilgilerini siler':'Deletes all your progress and your cloud data', 'Sil':'Delete', 'Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?':'All your progress, coins, purchases and cloud data will be deleted. This cannot be undone. Are you sure?', 'Son kez soruyoruz: her şey silinsin mi?':'Last check: delete everything?', 'Siliniyor…':'Deleting…', 'Lütfen bekle':'Please wait', 'Silmek için internet gerekli':'You need an internet connection to delete', 'Silinemedi':'Could not delete', 'Biraz sonra tekrar dene':'Try again a bit later', 'Bütün bilgilerin silindi. Oyun baştan başlayacak.':'All your data has been deleted. The game will start over.',
   'Başlangıç Paketi':'Starter Pack', 'Günün indirimi: %50':'Deal of the day: 50% off', 'Göster':'Show', '📨 Davet et: ikiniz de 100 jeton!':'📨 Invite: you both get 100 coins!',
   "Tower Balance'ı oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!":'Play Tower Balance! If you join with this link we both get 100 coins!', 'Yeni arkadaşın':'Your new friend', 'Davet ödülü!':'Invite reward!',
   'Arkadaşın listende':'Your friend is on your list', 'Sezon kartı':'Season pass', "Bugünlük reklam XP'si bitti":'No more ad XP today',
@@ -894,6 +898,7 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
+  'Privacy policy':'Datenschutzerklärung', '🔒 Privacy policy':'🔒 Datenschutzerklärung', 'What information the game stores':'Welche Daten das Spiel speichert', 'Read':'Lesen', 'Delete my data':'Meine Daten löschen', '🗑️ Delete my data':'🗑️ Meine Daten löschen', 'Deletes all your progress and your cloud data':'Löscht deinen ganzen Fortschritt und deine Cloud-Daten', 'Delete':'Löschen', 'All your progress, coins, purchases and cloud data will be deleted. This cannot be undone. Are you sure?':'Dein ganzer Fortschritt, deine Münzen, Käufe und Cloud-Daten werden gelöscht. Das kann nicht rückgängig gemacht werden. Bist du sicher?', 'Last check: delete everything?':'Letzte Frage: Alles löschen?', 'Deleting…':'Wird gelöscht…', 'Please wait':'Bitte warten', 'You need an internet connection to delete':'Zum Löschen brauchst du Internet', 'Could not delete':'Löschen fehlgeschlagen', 'Try again a bit later':'Versuch es später noch einmal', 'All your data has been deleted. The game will start over.':'Alle deine Daten wurden gelöscht. Das Spiel beginnt von vorn.',
   'Your account was updated!':'Dein Konto wurde aktualisiert!', 'New values loaded':'Neue Werte geladen',
   '📺 Continue with an ad':'📺 Mit Werbung weiterspielen', 'Use a continue':'Fortsetzung nutzen', 'Buy continues':'Fortsetzungen kaufen', 'Skip level':'Level überspringen', 'Buy level skips':'Level-Sprünge kaufen', 'Level skipped!':'Level übersprungen!', 'Get past a level you are stuck on':'Überspringe ein Level, an dem du feststeckst', '⏭️ Level skips':'⏭️ Level-Sprünge', '⏭️ Skip level':'⏭️ Level überspringen', 'Left':'Übrig', 'continue':'Fortsetzung', '❤️ Continues':'❤️ Fortsetzungen', 'Keep going after your tower falls':'Weiterspielen, wenn dein Turm fällt', 'You have':'Du hast', 'Continues':'Fortsetzungen', '1 Continue':'1 Fortsetzung', '3 Wheel Spins':'3 Glücksrad-Drehungen', '🎡 Lucky Wheel':'🎡 Glücksrad', 'spins':'Drehungen kaufen', 'left':'übrig', 'After your free and ad spins':'Nach deinen Gratis- und Werbe-Drehungen',
   'Tap, drop, keep it balanced!':'Tippen, fallen lassen, im Gleichgewicht halten!',
@@ -4362,7 +4367,7 @@ function cloud(){   // Firebase'i ilk lazım olunca yükler; internet yoksa hata
     await auth.authStateReady();
     if (!auth.currentUser) await U.signInAnonymously(auth);
     cloudState = 'ok';
-    return {F, db:F.getFirestore(app), uid:auth.currentUser.uid};
+    return {F, db:F.getFirestore(app), uid:auth.currentUser.uid, auth};
   })().catch(e => { console.warn('Bulut:', e); fbPromise = null; cloudState = 'err'; renderCloud(); throw e; });
   return fbPromise;
 }
@@ -4555,6 +4560,48 @@ async function renderBoard(box, seq, k, mine){
     console.warn('Sıralama:', e);
     if (seq === lbSeq) box.innerHTML = '<div class="lbgap">İnternet yok ya da bağlanılamadı</div>';
   }
+}
+
+// ----- Verilerimi sil -----
+// Apple, oyuncunun bütün bilgilerini oyunun içinden silebilmesini istiyor.
+// Buluttaki her şey (kayıt, sıralama skorları, arkadaş kodu, hediyeler, hayalet, takım üyeliği) ve telefondaki kayıt silinir.
+const PRIVACY_URL = 'https://spaceemir.github.io/kule-dengesi/privacy.html';
+const LB_FIRST_DAY = new Date(2026, 10, 16);   // ilk haftalık sıralamalardan önceki bir gün
+async function deleteMyData(){
+  if (!confirm(tx('Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?'))) return;
+  if (!confirm(tx('Son kez soruyoruz: her şey silinsin mi?'))) return;
+  toast('🗑️ ' + tx('Siliniyor…'), tx('Lütfen bekle'));
+  let c;
+  try { c = await cloud(); } catch (e){ return toast('⚠️ ' + tx('Bağlanılamadı'), tx('Silmek için internet gerekli')); }
+  const {F, db, uid, auth} = c;
+  cloudLocked = true; clearTimeout(upTimer);   // silerken kayıt tekrar buluta yüklenmesin
+  for (let i = 0; uploading && i < 50; i++) await new Promise(r => setTimeout(r, 200));   // yarım kalan yükleme bitsin
+  try {
+    const jobs = [], del = (...p) => jobs.push(F.deleteDoc(F.doc(db, ...p)));
+    del('boards', 'endless', 'scores', uid);
+    del('ghosts', uid);
+    for (const d = new Date(LB_FIRST_DAY), end = new Date(Date.now() + 864e5); d <= end; d.setDate(d.getDate() + 1)){
+      if (d.getDay() === 1) del('boards', 'w' + dateStr(d), 'scores', uid);   // haftalık (pazartesi)
+      if (d.getDay() === 6) del('boards', 't' + dateStr(d), 'scores', uid);   // turnuva (cumartesi)
+    }
+    if (save.cc){ del('saves', save.cc); del('edits', save.cc); }
+    if (save.fcode) del('fc', save.fcode);
+    for (const f of ['to', 'from']){
+      const snap = await F.getDocs(F.query(F.collection(db, 'gifts'), F.where(f, '==', uid)));
+      snap.forEach(g => jobs.push(F.deleteDoc(g.ref)));
+    }
+    if (save.team) jobs.push(F.updateDoc(F.doc(db, 'teams', save.team.id), {[`mem.${uid}`]:F.deleteField(), t:F.serverTimestamp()}).catch(() => {}));
+    const bad = (await Promise.allSettled(jobs)).filter(r => r.status === 'rejected');
+    if (bad.length) throw bad[0].reason;
+    await auth.currentUser.delete().catch(e => console.warn('Kimlik silinemedi:', e));
+  } catch (e){
+    console.warn('Silme:', e); cloudLocked = false;
+    return toast('⚠️ ' + tx('Silinemedi'), tx('Biraz sonra tekrar dene'));
+  }
+  wiped = true;
+  Object.keys(localStorage).filter(k => k.startsWith('kd_')).forEach(k => localStorage.removeItem(k));
+  alert(tx('Bütün bilgilerin silindi. Oyun baştan başlayacak.'));
+  location.reload();
 }
 
 // ----- Arkadaşlar -----
@@ -5368,6 +5415,8 @@ $('fcIn').addEventListener('keydown', e => { if (e.key === 'Enter') addFriend();
 $('lbNick').addEventListener('keydown', e => { if (e.key === 'Enter') saveNick(); });
 document.querySelectorAll('.lbtab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); lbTab = t.dataset.lb; renderLB(); }));
 tapBtn('bTut', () => { save.tut = false; persist(); startTutorial(); });
+tapBtn('bPriv', () => window.open(PRIVACY_URL + '?lang=' + (LANG === 'tr' ? 'tr' : 'en'), '_blank'));
+tapBtn('bDelData', deleteMyData);
 tapBtn('bSettings', () => show('settings'));
 tapBtn('bModes', () => show('modes'));
 tapBtn('bSeason', () => show('season'));

@@ -58,8 +58,10 @@ Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESA
 - [ ] 5.6 🤖 Reklamsız paketini alanlar reklam görmeden ödül almaya devam eder; bunu kontrol ederim.
 
 ## 6. Gizlilik ve kurallar 🤖👨
-- [ ] 6.1 🤖 **Gizlilik politikası** sayfası yazarım (Türkçe ve İngilizce) ve sitede yayınlarım. Sayfa oyunun hangi verileri tuttuğunu anlatır: takma ad, skorlar, bulut kaydı, reklam verileri.
-- [ ] 6.2 🤖 Ayarlara **"Verilerimi sil"** butonu eklerim. Bu buton buluttaki kaydı ve sıralamadaki adı siler; Apple bunu istiyor.
+- [x] 6.1 🤖 **Gizlilik politikası** sayfası (Türkçe ve İngilizce): https://spaceemir.github.io/kule-dengesi/privacy.html. Oyunda Ayarlar → 🔒 Gizlilik politikası ile açılıyor.
+  - [ ] 👨🧒 Sayfaya bir **iletişim e-postası** eklenecek. Apple istiyor. Hangi adresin yazılacağına baban karar versin; bana sadece adresi söyleyin.
+  - [ ] 🤖 Reklamlar (5. adım) eklenince sayfayı güncellerim.
+- [x] 6.2 🤖 Ayarlarda **🗑️ Verilerimi sil** butonu var. Buluttaki kaydı, bütün sıralama skorlarını, arkadaş kodunu, hediyeleri, hayalet yarışını, takım üyeliğini ve telefondaki kaydı siler; sonra oyun baştan başlar.
 - [ ] 6.3 🤖 App Store Connect'teki **gizlilik soruları** için cevapları hazırlarım, 👨 baban girer.
 - [ ] 6.4 🤖👨 **Yaş derecelendirmesi** sorularını cevaplarız. Oyun şiddet içermiyor, büyük ihtimalle 4+ veya 9+ çıkar.
 - [ ] 6.5 🧒 Karar ver: oyun "Çocuklar" kategorisine girmesin. Orada reklam kuralları çok sıkı; normal **Oyunlar** kategorisi daha uygun.
@@ -98,8 +100,6 @@ TestFlight, oyunu mağazaya çıkmadan önce başkalarına denetmek için Apple'
 
 ---
 
-**Şu an sıradaki iş:** 1. adım. Babanın Apple Developer hesabını açması gerekiyor. O beklerken yapabileceğim kod işleri:
-- 6.1: gizlilik politikası
-- 6.2: "Verilerimi sil" butonu
+**Şu an sıradaki iş:** 1. adım. Babanın Apple Developer hesabını açması gerekiyor; acelesi yok. O beklerken yapabileceğim kod işleri:
 - 7.1: App Store açıklaması
 - 7.3: ekran görüntüleri

@@ -26,6 +26,7 @@ service cloud.firestore {
       allow create: if request.auth != null && validSave(code) && request.resource.data.uid == request.auth.uid;
       allow update: if request.auth != null && validSave(code)
         && request.time > resource.data.t + duration.value(5, 's');
+      allow delete: if request.auth != null;   // "Verilerimi sil": kodu bilen (oyuncunun kendisi) siler
     }
 
     // Yönetici değişiklikleri: admin.html bir oyuncunun değerlerini değiştirince buraya yazar, oyuncunun oyunu okuyup uygular.
@@ -33,6 +34,7 @@ service cloud.firestore {
     match /edits/{code} {
       allow get: if request.auth != null;
       allow list, write: if isAdmin();
+      allow delete: if request.auth != null;   // "Verilerimi sil"
     }
 
     // Sıralama tabloları: Sonsuz Kule (endless), haftalık (wYYYY-AA-GG), hafta sonu turnuvası (tYYYY-AA-GG).
@@ -49,6 +51,7 @@ service cloud.firestore {
         && request.resource.data.t == request.time
         && (resource == null || (request.resource.data.score >= resource.data.score
             && request.time > resource.data.t + duration.value(10, 's')));
+      allow delete: if request.auth != null && request.auth.uid == uid;   // "Verilerimi sil"
     }
 
     // Arkadaş kodları: 6 harfli kod → oyuncu. Kodu bilen okuyabilir, herkes sadece kendi kodunu bir kez oluşturur.
@@ -58,6 +61,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 't'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.t == request.time;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;   // "Verilerimi sil"
     }
 
     // Arkadaşa hediye ve davet ödülü (k: 'inv'): belge adı alıcı_gönderen_tarih (günde bir kez). Sadece alıcı okuyabilir ve silebilir.
@@ -72,6 +76,7 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 30
         && request.resource.data.t == request.time;
       allow read, delete: if request.auth != null && resource.data.to == request.auth.uid;
+      allow read, delete: if request.auth != null && resource.data.from == request.auth.uid;   // "Verilerimi sil": gönderdiklerini de siler
     }
 
     // Hayalet yarışı: herkes kendi en iyi oyununun kat zamanlarını yazar, giriş yapan herkes okuyabilir.
@@ -83,6 +88,7 @@ service cloud.firestore {
         && request.resource.data.score is int && request.resource.data.score > 0 && request.resource.data.score <= 999
         && request.resource.data.ts is list && request.resource.data.ts.size() <= 1000
         && request.resource.data.t == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid;   // "Verilerimi sil"
     }
 
     // Takımlar: kodu bilen okuyabilir. Herkes sadece kendini ekleyip çıkarabilir, en fazla 10 üye.
