@@ -855,7 +855,7 @@ const PATTERNS = [
   [/^Yeni görevler: (\d+) sa (\d+) dk$/, 'New quests in: $1h $2m'], [/^Yeni haftalık görevler: (\d+) gün (\d+) saat$/, 'New weekly quests in: $1d $2h'], [/^Haftalık en iyin: (\d+) kat$/, 'Weekly best: $1 floors'],
   [/^Haftalık ödül · \+(\d+) jeton$/, 'Weekly reward · +$1 coins'], [/^Yeni bölge · \+(\d+) jeton$/, 'New zone · +$1 coins'],
   [/^Mükemmel! x(\d+)$/, 'Perfect! x$1'], [/^Rüzgâr -%(\d+)$/, 'Wind -$1%'], [/^Seviye (\d+) tamamlandı!$/, 'Level $1 complete!'],
-  [/^Can kaybetmeden (\d+) mükemmel$/, '$1 perfects without losing a life'], [/^⚠️ (.+) GELİYOR!$/, '⚠️ $1 INCOMING!'],
+  [/^Can kaybetmeden (\d+) mükemmel$/, '$1 perfects without losing a life'], [/^Can kaybetmeden (\d+) mükemmeli en fazla (\d+) blokla yap$/, '$1 perfects with at most $2 blocks, no lives lost'], [/^⚠️ (.+) GELİYOR!$/, '⚠️ $1 INCOMING!'],
   [/^🔒 Bu gezegene gitmek için (.+)'(?:nın|nin|un|ün|in|ın) roket seviyesini tamamla!$/, "🔒 Beat $1's rocket level to travel here!"],
   [/^🚀 Yeni gezegen: (.+)!$/, '🚀 New planet: $1!'], [/^(.+)'(?:a|e|ya|ye|na|ne) git$/, 'Go to $1'], [/^Hedef: (.+)$/, (m, g) => 'Goal: ' + tx(g)],
   [/^(.+) günlük jeton$/, '$1 daily coins'], [/^(.+) Paketi$/, '$1 Bundle'],
@@ -981,6 +981,7 @@ const DE = {
 };
 const DE_PATTERNS = [
   [/^(\d+) Level Skips$/, '$1 Level-Sprünge'],
+  [/^(\d+) perfects without losing a life$/, '$1 Perfekte, ohne ein Leben zu verlieren'], [/^(\d+) perfects with at most (\d+) blocks, no lives lost$/, '$1 Perfekte mit höchstens $2 Blöcken, ohne ein Leben zu verlieren'],
   [/^(\d+) coins$/, '$1 Münzen'], [/^(\d+) of each power-up$/, '$1 von jedem Power-up'], [/^(\d+) continues$/, '$1 Fortsetzungen'], [/^(\d+) wheel spins$/, '$1 Glücksrad-Drehungen'],
   [/^(.+): (\d+) floors$/, (m, a, n) => `${DE[a] || a}: ${n} Etagen`], [/^🚩 Record: (\d+)$/, '🚩 Rekord: $1'], [/^(\S+) (.+) event! Quests → .+$/, (m, i, n) => `${i} ${DE[n] || n}-Event! Aufgaben → ${i} ${DE[n] || n}`],
   [/^Best: (\d+)\/(\d+) · ⭐ (\d+)$/, 'Bestwert: $1/$2 · ⭐ $3'],
@@ -1927,10 +1928,13 @@ function checkLevel(){
   if (win && (ready || L.g === 'survive')) return levelWin();
   if (L.g === 'time' && G.timeLeft <= 0) gameOver('Süre doldu!');
 }
+// 3. yıldız: mükemmel seviyelerinde hedef zaten mükemmel sayısı, o yüzden "en fazla p3 blokla bitir"
+const star3 = L => L.g === 'perfect' ? G.score <= L.p3 : G.perf >= L.p3;
+const star3Text = L => L.g === 'perfect' ? `Can kaybetmeden ${L.n} mükemmeli en fazla ${L.p3} blokla yap` : `Can kaybetmeden ${L.p3} mükemmel`;
 function levelWin(){
   if (G.custom) return customWin();
   const L = G.L, full = G.hearts >= G.startHearts;
-  const stars = 1 + (full ? 1 : 0) + (full && G.perf >= L.p3 ? 1 : 0);
+  const stars = 1 + (full ? 1 : 0) + (full && star3(L) ? 1 : 0);
   const old = save.lv[G.li] || 0;
   let bonus = old ? 0 : 10;                               // ilk kez geçince +10
   if (stars > old){ bonus += (stars - old) * 5; save.lv[G.li] = stars; }   // her yeni yıldız +5
@@ -2046,7 +2050,7 @@ function showIntro(i){
   if (L.dark) notes.push('🔦 Karanlık');
   $('iCrit').innerHTML = `<div><span class="s">★</span>Hedefi tamamla</div>
     <div><span class="s">★★</span>Hiç can kaybetme</div>
-    <div><span class="s">★★★</span>Can kaybetmeden ${L.p3} mükemmel</div>`
+    <div><span class="s">★★★</span>${star3Text(L)}</div>`
     + (notes.length ? `<div style="margin-top:6px;opacity:.85">${notes.join(' · ')}</div>` : '');
   show('intro');
 }
@@ -4008,7 +4012,7 @@ function renderMaker(){
   $('mkN').parentElement.classList.toggle('hidden', M.g === 'survive');
   $('mkTRow').classList.toggle('hidden', M.g !== 'time' && M.g !== 'survive');
 }
-const mkLevel = M => ({...M, p3:Math.max(3, Math.round((M.g === 'perfect' ? M.n : M.n*.4))), dark:!!M.dark});
+const mkLevel = M => ({...M, p3:M.g === 'perfect' ? M.n + 2 : Math.max(3, Math.round(M.n*.4)), dark:!!M.dark});
 function startCustom(M){
   const L = mkLevel(mkClean(M));
   makeGame('play'); G.custom = M; G.L = L; G.li = L.p*10; G.P = PLANETS[L.p];
@@ -4017,7 +4021,7 @@ function startCustom(M){
   G.next = pickType(0); spawn(); qProg('games', 1); show(null);
 }
 function customWin(){
-  const L = G.L, full = G.hearts >= G.startHearts, stars = 1 + (full ? 1 : 0) + (full && G.perf >= L.p3 ? 1 : 0);
+  const L = G.L, full = G.hearts >= G.startHearts, stars = 1 + (full ? 1 : 0) + (full && star3(L) ? 1 : 0);
   save.coins += G.coins; G.coins = 0; persist();
   G.cur = null; G.state = 'win'; $('pw').classList.add('hidden'); fireworks(3);
   [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .2, 'triangle', .12), k*110)); vib([30, 30, 60]);

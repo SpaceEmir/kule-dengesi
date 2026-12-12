@@ -732,6 +732,7 @@
 "Perfect! x$1":"퍼펙트! x$1",
 "Wind -$1%":"바람 -$1%",
 "Level $1 complete!":"레벨 $1 클리어!",
+"$1 perfects with at most $2 blocks, no lives lost":"목숨을 잃지 않고 블록 $2개 이내로 퍼펙트 $1번",
 "$1 perfects without losing a life":"목숨을 잃지 않고 퍼펙트 $1번",
 "⚠️ $1 INCOMING!":"⚠️ $1 접근 중!",
 "🔒 Beat $1's rocket level to travel here!":"🔒 $1의 로켓 레벨을 깨면 여기로 갈 수 있어요!",
