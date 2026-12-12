@@ -1,0 +1,105 @@
+# Tower Balance: App Store'a giden adımlar
+
+Oyun web sitesinde çalışıyor: https://spaceemir.github.io/kule-dengesi/
+iPhone uygulaması da hazır ve simülatörde çalışıyor. Bulut kaydı ve sıralama uygulamada da çalışıyor.
+Sırada oyunu **App Store'a koymak** ve **para kazanmaya başlamak** var.
+
+Her adımın yanında işi kimin yapacağı yazıyor:
+- 👨 **Baban:** hesap, kimlik, şifre, kart, banka ve sözleşme işleri. Bunları güvenlik için ben yapamam.
+- 🧒 **Emir:** karar vermek, telefonda denemek, fikir vermek.
+- 🤖 **Ben (Claude):** kod, ayarlar, metinler, görseller ve testler.
+
+Bitenlerin başındaki kutuyu `[x]` yaparız.
+
+---
+
+## 1. Apple Developer hesabı 👨
+Ayrıntılı rehber: [APPLE_HESABI.md](APPLE_HESABI.md)
+- [ ] 1.1 Babanın Apple Hesabında iki adımlı doğrulamanın açık olduğunu kontrol et.
+- [ ] 1.2 iPhone'a **Apple Developer** uygulamasını indir, **Enroll Now** → **Individual** seç.
+- [ ] 1.3 Adı soyadı kimlikteki gibi yaz, yıllık 99 doları kendi kartıyla öde.
+- [ ] 1.4 "Welcome to the Apple Developer Program" e-postasını bekle (genelde 1–2 gün).
+- [ ] 1.5 Mac'te Xcode → Settings → Accounts → **+** ile babanın hesabını ekle.
+- [ ] 1.6 Emir bana "Xcode'a ekledik" yazar.
+
+## 2. Oyunu gerçek iPhone'da denemek 🤖🧒
+- [ ] 2.1 🤖 Uygulamayı babanın hesabına bağlarım (imzalama ayarları).
+- [ ] 2.2 🧒 iPhone'u kabloyla Mac'e tak. iPhone'da Ayarlar → Gizlilik ve Güvenlik → **Geliştirici Modu**'nu aç.
+- [ ] 2.3 🤖 Oyunu senin iPhone'una yüklerim.
+- [ ] 2.4 🧒 Bir gün boyunca oyna. Takılan, yavaş olan, yanlış görünen ne varsa bana yaz.
+- [ ] 2.5 🤖 Bulduğun sorunları düzeltirim.
+- [ ] 2.6 🧒 Karar ver: sadece iPhone mu, iPad de mi? Önerim şimdilik **sadece iPhone**. iPad için ayrı ekran düzeni ve ayrı ekran görüntüleri gerekir.
+
+## 3. Ücretli uygulama sözleşmesi ve banka 👨
+Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESABI.md](APPLE_HESABI.md) içinde, 4. bölümde.
+- [ ] 3.1 App Store Connect → Business → **Paid Apps Agreement**'ı kabul et.
+- [ ] 3.2 Vergi formunu (W-8BEN) doldur.
+- [ ] 3.3 Banka hesabını ekle. IBAN ve hesap numarası ayrı kutulara yazılır.
+- [ ] 3.4 "Trader" (tacir) durumunu seç.
+- [ ] 3.5 **Küçük İşletme Programı**'na başvur. Böylece Apple'ın payı %30 yerine %15 olur.
+
+## 4. Gerçek ödemeler (Apple satın alma) 🤖👨
+Şu an mağazadaki her şey test modunda bedava. Bu adımda gerçek paraya geçeceğiz.
+- [ ] 4.1 🤖 Satılacak ürünlerin listesini çıkarırım: reklamsız, gökyüzleri, devam hakkı, seviye atlama, çark, paketler, sezon kartı… Fiyatlar `settings.json`'dan gelir.
+- [ ] 4.2 🧒 Listeye bakıp fiyatları onayla, istersen değiştir.
+- [ ] 4.3 👨🤖 Ürünleri App Store Connect'e tek tek gireriz. Bilgileri ben hazırlarım, baban kaydeder.
+- [ ] 4.4 🤖 Oyuna Apple satın alma sistemini (StoreKit) bağlarım.
+- [ ] 4.5 🤖 **Satın alımları geri yükle** butonu eklerim. Apple bunu zorunlu tutuyor: telefon değişince reklamsız gibi kalıcı ürünler geri gelmeli.
+- [ ] 4.6 🤖🧒 Apple'ın sahte para kullanılan test hesabıyla (Sandbox) her ürünü deneriz.
+- [ ] 4.7 🤖 Uygulamada test modunu kapatırım. Web sitesinde mağaza test modunda kalır, çünkü sitede gerçek satış yapılamıyor.
+
+## 5. Gerçek reklamlar (AdMob) 👨🤖
+Şu an "Devam et", "2 katını al" ve günlük ödüldeki reklamlar sahte (test kutusu).
+- [ ] 5.1 👨 https://admob.google.com adresinde AdMob hesabı aç. Babanın Google hesabıyla açılır; banka bilgisi de istenir.
+- [ ] 5.2 👨 AdMob'da "Tower Balance (iOS)" uygulamasını ve bir **ödüllü reklam birimi** oluştur. Kimlik numaralarını bana yaz.
+- [ ] 5.3 🤖 Reklam eklentisini uygulamaya kurarım. Önce Google'ın test reklamlarıyla denerim.
+- [ ] 5.4 🤖 Oyundaki sahte reklam kutusunu gerçek reklamla değiştiririm.
+- [ ] 5.5 🤖 Oyunun ilk açılışına iPhone'un **"izin vermiyorum / izin ver"** takip sorusunu eklerim. Apple bunu zorunlu tutuyor.
+- [ ] 5.6 🤖 Reklamsız paketini alanlar reklam görmeden ödül almaya devam eder; bunu kontrol ederim.
+
+## 6. Gizlilik ve kurallar 🤖👨
+- [ ] 6.1 🤖 **Gizlilik politikası** sayfası yazarım (Türkçe ve İngilizce) ve sitede yayınlarım. Sayfa oyunun hangi verileri tuttuğunu anlatır: takma ad, skorlar, bulut kaydı, reklam verileri.
+- [ ] 6.2 🤖 Ayarlara **"Verilerimi sil"** butonu eklerim. Bu buton buluttaki kaydı ve sıralamadaki adı siler; Apple bunu istiyor.
+- [ ] 6.3 🤖 App Store Connect'teki **gizlilik soruları** için cevapları hazırlarım, 👨 baban girer.
+- [ ] 6.4 🤖👨 **Yaş derecelendirmesi** sorularını cevaplarız. Oyun şiddet içermiyor, büyük ihtimalle 4+ veya 9+ çıkar.
+- [ ] 6.5 🧒 Karar ver: oyun "Çocuklar" kategorisine girmesin. Orada reklam kuralları çok sıkı; normal **Oyunlar** kategorisi daha uygun.
+
+## 7. App Store sayfası 🤖🧒
+- [ ] 7.1 🤖 Uygulamanın adı, alt başlığı ve açıklamasını yazarım, 10 dile çeviririm.
+- [ ] 7.2 🤖 Arama için anahtar kelimeleri seçerim (örneğin kule, blok, denge, inşa).
+- [ ] 7.3 🤖 **Ekran görüntüleri** hazırlarım: en güzel 5–6 an (roket, gezegenler, mağaza, sıralama), üstüne kısa yazılarla.
+- [ ] 7.4 🧒 Ekran görüntülerine bakıp en güzellerini seç.
+- [ ] 7.5 🤖 İstersen 15–30 saniyelik tanıtım videosu hazırlarım (zorunlu değil).
+- [ ] 7.6 🤖 Kategoriyi seçerim: Oyunlar → Gündelik (Casual). Oyun ücretsiz olacak, içinde satın almalar olacak.
+- [ ] 7.7 🤖 Destek sayfası adresini ekleyip çalıştığını kontrol ederim. Bu sayfa olarak sitede bir "Yardım" sayfası kullanılabilir.
+
+## 8. TestFlight: arkadaşlarla deneme 🤖🧒
+TestFlight, oyunu mağazaya çıkmadan önce başkalarına denetmek için Apple'ın uygulaması.
+- [ ] 8.1 🤖 Oyunun App Store sürümünü paketleyip Apple'a yüklerim.
+- [ ] 8.2 🧒 En fazla 10–20 arkadaşının ve ailenin e-postasını topla (bana değil, babana ver; baban davet eder).
+- [ ] 8.3 🧒 Herkes 3–5 gün oynasın. Beğenmedikleri ve takıldıkları yerleri not al.
+- [ ] 8.4 🤖 Gelen yorumlara göre düzeltme yaparım.
+
+## 9. Apple incelemesine göndermek 🤖👨
+- [ ] 9.1 🤖 İnceleme notlarını yazarım: Apple çalışanı oyunu ve satın almaları nasıl deneyecek.
+- [ ] 9.2 👨 **Submit for Review** butonuna bas.
+- [ ] 9.3 Bekle. Genelde 1–3 gün sürer.
+- [ ] 9.4 🤖 Reddedilirse sebebini okuyup düzeltirim ve tekrar göndeririz. İlk seferde reddedilmek çok normal, korkma!
+- [ ] 9.5 🎉 Onaylanınca **yayınla**. Oyun App Store'da!
+
+## 10. Yayından sonra 🧒🤖
+- [ ] 10.1 🧒 Arkadaşlarına, okuluna, ailene duyur. Oyundaki davet özelliğinde ikiniz de 100 jeton kazanıyorsunuz.
+- [ ] 10.2 🧒 İstersen TikTok ya da YouTube Shorts için kısa oyun videoları çek. Bunu baban ya da ailenle birlikte yap.
+- [ ] 10.3 🤖 Yönetici sayfasından kaç kişinin oynadığına, nerede takıldığına ve ne satın aldığına bakarız.
+- [ ] 10.4 🤖 Her 2–4 haftada bir güncelleme: yeni gezegen, etkinlik, düzeltmeler.
+- [ ] 10.5 🤖 App Store yorumlarını okuyup cevaplar hazırlarım.
+- [ ] 10.6 👨 Para gelmeye başlayınca vergi için bir **mali müşavire** danışın.
+- [ ] 10.7 🧒 İstersen daha sonra **Google Play (Android)** sürümü: yol haritası [YAYIN.md](YAYIN.md) içinde.
+
+---
+
+**Şu an sıradaki iş:** 1. adım. Babanın Apple Developer hesabını açması gerekiyor. O beklerken yapabileceğim kod işleri:
+- 6.1: gizlilik politikası
+- 6.2: "Verilerimi sil" butonu
+- 7.1: App Store açıklaması
+- 7.3: ekran görüntüleri
