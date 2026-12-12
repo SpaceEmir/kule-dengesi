@@ -1,0 +1,80 @@
+// PICTURES.md dosyasını pictures/ ve videos/ klasörlerine bakarak yeniden yazar.
+//   node tools/magaza/liste.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import {ROOT} from './cdp.mjs';
+import {SCENES} from './ekranlar.mjs';
+
+const ls = d => fs.existsSync(path.join(ROOT, d)) ? fs.readdirSync(path.join(ROOT, d)).sort() : [];
+const icons = ls('pictures/icons').filter(f => /^icon-\d+\.png$/.test(f));
+const shots = ls('pictures/screenshots').filter(f => f.endsWith('.jpg'));
+const ads = ls('pictures/appstore').filter(f => /^as-\d+/.test(f));
+const vids = ls('videos').filter(f => f.endsWith('.mp4'));
+const ICON_NAMES = ['Klasik: mavi gökyüzü, renkli kule ve yıldız', 'Vinç: gece, ay ve vinçte sallanan blok', 'Roket: uzayda kuleden kalkan roket',
+  'Kedi: gün batımında kulenin tepesinde kedi', 'Sade: sarı zemin, üç büyük blok', 'Gezegen: halkalı gezegenin üstünde ince kule',
+  'Eğik kule: yeşil zemin, dengede duran eğri kule', 'TB: bloklardan yapılmış Tower Balance harfleri', 'Bulutların üstü: bulutlardan yükselen kule ve güneş',
+  'Mükemmel: mor zemin, tam üstüne oturan bloklar ve parıltılar', 'Buzul: buz blokları ve kar taneleri', 'Altın taç: kulenin tepesinde parlayan altın taç'];
+const AD_NAMES = {ana:'Dokun, bırak, dengede tut! (logolu)', gezegenler:'9 gezegen, 90 seviye', roket:'Roketle uzaya uç!', bulutlar:'Bulutların üstüne çık',
+  kum:'Kum fırtınasına dayan', buz:'Buzda kaymadan diz', lav:'Lav toplarından kaç', su:'Su altında kule kur', karadelik:'Kara deliğe meydan oku',
+  yildizlar:'3 yıldızın hepsini topla', siralama:'Arkadaşlarınla yarış', gunluk:'Her gün yeni ödüller', cark:'Şans çarkını çevir', susle:'Kuleni istediğin gibi süsle',
+  maskot:'Sevimli maskotlar', tasarla:'Kendi seviyeni tasarla', bulmaca:'Zekânı bulmacalarla dene', turnuva:'Hafta sonu turnuvası', modlar:'Bir sürü oyun modu (iki telefon)',
+  kolay:'Bir dokunuşla öğren, saatlerce oyna (iki telefon)'};
+const VID_NAMES = {'video-1-oynanis':'Oynanış: dokun, bırak, kombo yap, bulutların üstüne çık', 'video-2-gezegenler':'Gezegenler: 6 gezegen ve roket kalkışı',
+  'video-3-ozellikler':'Özellikler: seviyeler, 3 yıldız, mağaza, şans çarkı, sıralama'};
+const sceneDesc = f => { const n = +f.match(/^ss-(\d+)/)[1]; return SCENES[n - 1]?.[1] || f; };
+
+let md = `# Tower Balance: resimler ve videolar
+
+Hepsi oyundan otomatik çekildi ya da çizildi. Beğendiklerinin **numarasını** söylemen yeterli:
+- **İkon:** 1 tane seçeceğiz (App Store ve iPhone ana ekranı).
+- **App Store resimleri:** en fazla **10 tane** seçebiliriz (Apple sınırı). İlk 3 tanesi en önemlisi, insanlar önce onları görür.
+- **Video:** App Store'a en fazla **3 video** konabilir.
+
+Yeniden yapmak için (oyun değişirse): \`node tools/magaza/ekranlar.mjs\`, \`node tools/magaza/ikonlar.mjs\`, \`node tools/magaza/vitrin.mjs\`, \`node tools/magaza/videolar.mjs\`, sonra \`node tools/magaza/liste.mjs\`.
+
+---
+
+## 1. İkonlar (${icons.length} tane, 1024×1024)
+Hepsini iPhone'daki gibi yan yana görmek için: [pictures/icons/hepsi.png](pictures/icons/hepsi.png)
+
+| No | İkon | Açıklama |
+|---|---|---|
+${icons.map((f, i) => `| ${i + 1} | <img src="pictures/icons/${f}" width="120"> | [${f}](pictures/icons/${f}): ${ICON_NAMES[i] || ''} |`).join('\n')}
+
+---
+
+## 2. App Store resimleri (${ads.length} tane, 1320×2868, iPhone 6.9")
+Hepsini yan yana görmek için: [pictures/appstore/hepsi.jpg](pictures/appstore/hepsi.jpg)
+
+| No | Resim | Yazı |
+|---|---|---|
+${ads.filter(f => f !== 'hepsi.jpg').map((f, i) => `| ${i + 1} | <img src="pictures/appstore/${f}" width="140"> | [${f}](pictures/appstore/${f}): ${AD_NAMES[f.replace(/^as-\d+-/, '').replace('.jpg', '')] || ''} |`).join('\n')}
+
+---
+
+## 3. Oyundan ekran görüntüleri (${shots.length} tane, 1320×2868)
+Bunlar App Store resimlerinin içinde kullanıldı. İstersen bunlardan da doğrudan App Store'a koyabiliriz.
+
+| No | Ekran | Açıklama |
+|---|---|---|
+${shots.map((f, i) => `| ${i + 1} | <img src="pictures/screenshots/${f}" width="110"> | [${f}](pictures/screenshots/${f}): ${sceneDesc(f)} |`).join('\n')}
+
+---
+
+## 4. Tanıtım videoları (${vids.length} tane, 886×1920, App Store önizleme boyutu)
+
+| No | Video | Ne gösteriyor |
+|---|---|---|
+${vids.map((f, i) => `| ${i + 1} | [${f}](videos/${f}) | ${VID_NAMES[f.replace('.mp4', '')] || ''} |`).join('\n')}
+
+Videolar sessiz (sadece boş bir ses izi var, App Store öyle istiyor). İstersen sonra müzik ekleyebiliriz.
+
+---
+
+## Seçimlerin
+- İkon: ___
+- App Store resimleri (sırayla, en fazla 10): ___
+- Videolar: ___
+`;
+fs.writeFileSync(path.join(ROOT, 'PICTURES.md'), md);
+console.log('✓ PICTURES.md', icons.length, 'ikon,', ads.length, 'reklam resmi,', shots.length, 'ekran,', vids.length, 'video');

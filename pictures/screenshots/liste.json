@@ -1,0 +1,217 @@
+[
+ {
+  "n": 1,
+  "name": "menu",
+  "desc": "Ana menü"
+ },
+ {
+  "n": 2,
+  "name": "harita-yesilova",
+  "desc": "Seviye haritası: Yeşilova"
+ },
+ {
+  "n": 3,
+  "name": "harita-kizilkum",
+  "desc": "Seviye haritası: Kızıl Kum"
+ },
+ {
+  "n": 4,
+  "name": "harita-buzul",
+  "desc": "Seviye haritası: Buzul"
+ },
+ {
+  "n": 5,
+  "name": "harita-atestasi",
+  "desc": "Seviye haritası: Ateş Taşı"
+ },
+ {
+  "n": 6,
+  "name": "harita-mantarya",
+  "desc": "Seviye haritası: Mantarya"
+ },
+ {
+  "n": 7,
+  "name": "harita-halkadunya",
+  "desc": "Seviye haritası: Halka Dünya"
+ },
+ {
+  "n": 8,
+  "name": "harita-kristal",
+  "desc": "Seviye haritası: Kristal Çekirdek"
+ },
+ {
+  "n": 9,
+  "name": "harita-su",
+  "desc": "Seviye haritası: Su Gezegeni"
+ },
+ {
+  "n": 10,
+  "name": "harita-karadelik",
+  "desc": "Seviye haritası: Kara Delik"
+ },
+ {
+  "n": 11,
+  "name": "seviye-giris",
+  "desc": "Seviye başlangıç ekranı (yıldız kuralları)"
+ },
+ {
+  "n": 12,
+  "name": "oyun-yesilova",
+  "desc": "Oyun: Yeşilova"
+ },
+ {
+  "n": 13,
+  "name": "oyun-kizilkum",
+  "desc": "Oyun: Kızıl Kum (iki güneş)"
+ },
+ {
+  "n": 14,
+  "name": "oyun-buzul",
+  "desc": "Oyun: Buzul (kaygan buz blokları)"
+ },
+ {
+  "n": 15,
+  "name": "oyun-atestasi",
+  "desc": "Oyun: Ateş Taşı (lav topları)"
+ },
+ {
+  "n": 16,
+  "name": "oyun-mantarya",
+  "desc": "Oyun: Mantarya (zıplayan mantarlar)"
+ },
+ {
+  "n": 17,
+  "name": "oyun-halkadunya",
+  "desc": "Oyun: Halka Dünya"
+ },
+ {
+  "n": 18,
+  "name": "oyun-kristal",
+  "desc": "Oyun: Kristal Çekirdek"
+ },
+ {
+  "n": 19,
+  "name": "oyun-su",
+  "desc": "Oyun: Su Gezegeni (dalgalar)"
+ },
+ {
+  "n": 20,
+  "name": "oyun-karadelik",
+  "desc": "Oyun: Kara Delik (çekim)"
+ },
+ {
+  "n": 21,
+  "name": "sonsuz-gunbatimi",
+  "desc": "Sonsuz Kule, gün batımı gökyüzü"
+ },
+ {
+  "n": 22,
+  "name": "sonsuz-uzay",
+  "desc": "Sonsuz Kule: bulutların üstü, uzaya yakın"
+ },
+ {
+  "n": 23,
+  "name": "roket",
+  "desc": "Roket kalkıyor!"
+ },
+ {
+  "n": 24,
+  "name": "kazandin",
+  "desc": "Seviye kazanıldı, 3 yıldız"
+ },
+ {
+  "n": 25,
+  "name": "oyun-bitti",
+  "desc": "Kule yıkıldı ekranı (devam et)"
+ },
+ {
+  "n": 26,
+  "name": "magaza-bloklar",
+  "desc": "Mağaza: blok görünümleri"
+ },
+ {
+  "n": 27,
+  "name": "magaza-gokyuzu",
+  "desc": "Mağaza: gökyüzleri"
+ },
+ {
+  "n": 28,
+  "name": "magaza-maskot",
+  "desc": "Mağaza: maskotlar ve şapkalar"
+ },
+ {
+  "n": 29,
+  "name": "magaza-guc",
+  "desc": "Mağaza: güçlendirmeler"
+ },
+ {
+  "n": 30,
+  "name": "magaza-premium",
+  "desc": "Mağaza: premium paketler"
+ },
+ {
+  "n": 31,
+  "name": "cark",
+  "desc": "Şans çarkı"
+ },
+ {
+  "n": 32,
+  "name": "gorevler",
+  "desc": "Görevler"
+ },
+ {
+  "n": 33,
+  "name": "basarimlar",
+  "desc": "Başarımlar"
+ },
+ {
+  "n": 34,
+  "name": "sezon",
+  "desc": "Sezon kartı"
+ },
+ {
+  "n": 35,
+  "name": "profil",
+  "desc": "Oyuncu profili"
+ },
+ {
+  "n": 36,
+  "name": "siralama",
+  "desc": "Sıralama"
+ },
+ {
+  "n": 37,
+  "name": "modlar",
+  "desc": "Oyun modları"
+ },
+ {
+  "n": 38,
+  "name": "bulmacalar",
+  "desc": "Bulmacalar"
+ },
+ {
+  "n": 39,
+  "name": "seviye-yap",
+  "desc": "Kendi seviyeni yap"
+ },
+ {
+  "n": 40,
+  "name": "haftalik",
+  "desc": "Haftalık meydan okuma"
+ },
+ {
+  "n": 41,
+  "name": "gunluk-odul",
+  "desc": "Günlük ödül"
+ },
+ {
+  "n": 42,
+  "name": "album",
+  "desc": "Blok albümü"
+ },
+ {
+  "n": 43,
+  "name": "turnuva",
+  "desc": "Hafta sonu turnuvası"
+ }
+]

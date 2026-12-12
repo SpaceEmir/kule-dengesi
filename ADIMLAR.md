@@ -69,9 +69,10 @@ Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESA
 ## 7. App Store sayfası 🤖🧒
 - [ ] 7.1 🤖 Uygulamanın adı, alt başlığı ve açıklamasını yazarım, 10 dile çeviririm.
 - [ ] 7.2 🤖 Arama için anahtar kelimeleri seçerim (örneğin kule, blok, denge, inşa).
-- [ ] 7.3 🤖 **Ekran görüntüleri** hazırlarım: en güzel 5–6 an (roket, gezegenler, mağaza, sıralama), üstüne kısa yazılarla.
-- [ ] 7.4 🧒 Ekran görüntülerine bakıp en güzellerini seç.
-- [ ] 7.5 🤖 İstersen 15–30 saniyelik tanıtım videosu hazırlarım (zorunlu değil).
+- [x] 7.3 🤖 **Ekran görüntüleri** hazır: 43 oyun ekranı ve üstünde yazı olan 20 App Store resmi. Liste: [PICTURES.md](PICTURES.md)
+- [ ] 7.4 🧒 [PICTURES.md](PICTURES.md)'ye bakıp **ikonu**, en güzel **10 App Store resmini** ve **videoları** seç.
+- [x] 7.5 🤖 3 tanıtım videosu hazır (25–30 saniye, App Store boyutunda). Henüz müzikleri yok.
+- [x] 7.5b 🤖 12 farklı uygulama ikonu çizildi; 🧒 birini seçeceksin.
 - [ ] 7.6 🤖 Kategoriyi seçerim: Oyunlar → Gündelik (Casual). Oyun ücretsiz olacak, içinde satın almalar olacak.
 - [ ] 7.7 🤖 Destek sayfası adresini ekleyip çalıştığını kontrol ederim. Bu sayfa olarak sitede bir "Yardım" sayfası kullanılabilir.
 
@@ -101,5 +102,5 @@ TestFlight, oyunu mağazaya çıkmadan önce başkalarına denetmek için Apple'
 ---
 
 **Şu an sıradaki iş:** 1. adım. Babanın Apple Developer hesabını açması gerekiyor; acelesi yok. O beklerken yapabileceğim kod işleri:
+- 7.4: ikonu, resimleri ve videoları seçmek (Emir)
 - 7.1: App Store açıklaması
-- 7.3: ekran görüntüleri
