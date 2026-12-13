@@ -2709,8 +2709,10 @@ function render(){
     if (ly > -20 && ly < H){
       ctx.strokeStyle = 'rgba(190,150,255,.95)'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
       ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke(); ctx.setLineDash([]);
-      ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.font = '800 12px system-ui'; ctx.fillStyle = '#e0d2ff';
-      ctx.fillText('🚀 UZAY ÇİZGİSİ', W - 10, ly - 6);
+      if (ly > 30 + safeTop() + 95){   // en üstteyken yazı jeton sayısının ve sıradaki bloğun üstüne binmesin
+        ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.font = '800 12px system-ui'; ctx.fillStyle = '#e0d2ff';
+        ctx.fillText('🚀 UZAY ÇİZGİSİ', W - 10, ly - 6);
+      }
     }
   }
 

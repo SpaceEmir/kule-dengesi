@@ -28,7 +28,7 @@ const HELPERS = `
     #toast{z-index:40}\`;
   document.head.appendChild(st);
   const cap = document.createElement('div'); cap.id = '__cap'; document.body.appendChild(cap);
-  const end = document.createElement('div'); end.id = '__end'; end.innerHTML = '<img src="/pictures/icons/icon-01.png"><b>Tower Balance</b><span>Dokun, bırak, dengede tut!</span>'; document.body.appendChild(end);
+  const end = document.createElement('div'); end.id = '__end'; end.innerHTML = '<img src="/pictures/icons/icon-03.png"><b>Tower Balance</b><span>Dokun, bırak, dengede tut!</span>'; document.body.appendChild(end);
   window.__capT = 0;
   window.__cap = (txt, ms = 2600) => { clearTimeout(__capT); cap.innerHTML = txt; cap.classList.add('on'); __capT = setTimeout(() => cap.classList.remove('on'), ms); };
   window.__end = () => end.classList.add('on');

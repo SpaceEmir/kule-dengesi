@@ -125,7 +125,26 @@ Videolar sessiz (sadece boş bir ses izi var, App Store öyle istiyor). İsterse
 
 ---
 
-## Seçimlerin
-- İkon: ___
-- App Store resimleri (sırayla, en fazla 10): ___
-- Videolar: ___
+## Seçimlerin ✅
+Seçimler [tools/magaza/secim.json](tools/magaza/secim.json) dosyasında. Seçilen resimler sırayla [pictures/secilen/](pictures/secilen/) klasöründe.
+
+**İkon:** 3 (Roket)
+
+<img src="pictures/icons/icon-03.png" width="120"> <img src="pictures/icons/telefonda-03.jpg" width="120">
+
+**App Store resimleri (bu sırayla yüklenecek):**
+
+| Sıra | Resim | Dosya |
+|---|---|---|
+| 1 | <img src="pictures/secilen/appstore-01.jpg" width="110"> | [appstore-01.jpg](pictures/secilen/appstore-01.jpg) (resim 1: Dokun, bırak, dengede tut! (logolu)) |
+| 2 | <img src="pictures/secilen/appstore-02.jpg" width="110"> | [appstore-02.jpg](pictures/secilen/appstore-02.jpg) (resim 3: Roketle uzaya uç!) |
+| 3 | <img src="pictures/secilen/appstore-03.jpg" width="110"> | [appstore-03.jpg](pictures/secilen/appstore-03.jpg) (resim 4: Bulutların üstüne çık) |
+| 4 | <img src="pictures/secilen/appstore-04.jpg" width="110"> | [appstore-04.jpg](pictures/secilen/appstore-04.jpg) (resim 5: Kum fırtınasına dayan) |
+| 5 | <img src="pictures/secilen/appstore-05.jpg" width="110"> | [appstore-05.jpg](pictures/secilen/appstore-05.jpg) (resim 7: Lav toplarından kaç) |
+| 6 | <img src="pictures/secilen/appstore-06.jpg" width="110"> | [appstore-06.jpg](pictures/secilen/appstore-06.jpg) (resim 9: Kara deliğe meydan oku) |
+| 7 | <img src="pictures/secilen/appstore-07.jpg" width="110"> | [appstore-07.jpg](pictures/secilen/appstore-07.jpg) (resim 10: 3 yıldızın hepsini topla) |
+| 8 | <img src="pictures/secilen/appstore-08.jpg" width="110"> | [appstore-08.jpg](pictures/secilen/appstore-08.jpg) (resim 12: Her gün yeni ödüller) |
+| 9 | <img src="pictures/secilen/appstore-09.jpg" width="110"> | [appstore-09.jpg](pictures/secilen/appstore-09.jpg) (resim 13: Şans çarkını çevir) |
+| 10 | <img src="pictures/secilen/appstore-10.jpg" width="110"> | [appstore-10.jpg](pictures/secilen/appstore-10.jpg) (resim 19: Bir sürü oyun modu (iki telefon)) |
+
+**Video:** [video-2-gezegenler.mp4](videos/video-2-gezegenler.mp4) (Gezegenler: 6 gezegen ve roket kalkışı)

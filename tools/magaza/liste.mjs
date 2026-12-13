@@ -21,6 +21,17 @@ const AD_NAMES = {ana:'Dokun, bırak, dengede tut! (logolu)', gezegenler:'9 geze
   kolay:'Bir dokunuşla öğren, saatlerce oyna (iki telefon)'};
 const VID_NAMES = {'video-1-oynanis':'Oynanış: dokun, bırak, kombo yap, bulutların üstüne çık', 'video-2-gezegenler':'Gezegenler: 6 gezegen ve roket kalkışı',
   'video-3-ozellikler':'Özellikler: seviyeler, 3 yıldız, mağaza, şans çarkı, sıralama'};
+// Emir'in seçimleri (tools/magaza/secim.json). Seçilen resimler sırayla pictures/secilen/ klasörüne kopyalanır,
+// App Store'a yüklerken o klasördeki sırayla yüklemek yeterli.
+const SECIM = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/magaza/secim.json'), 'utf8'));
+const adList = ads.filter(f => f !== 'hepsi.jpg');
+const SEC_DIR = path.join(ROOT, 'pictures', 'secilen');
+fs.rmSync(SEC_DIR, {recursive:true, force:true}); fs.mkdirSync(SEC_DIR, {recursive:true});
+const secIcon = `icon-${String(SECIM.ikon).padStart(2, '0')}.png`;
+fs.copyFileSync(path.join(ROOT, 'pictures/icons', secIcon), path.join(SEC_DIR, 'ikon.png'));
+const secAds = SECIM.appstore.map((n, i) => { const f = adList[n - 1], to = `appstore-${String(i + 1).padStart(2, '0')}.jpg`;
+  fs.copyFileSync(path.join(ROOT, 'pictures/appstore', f), path.join(SEC_DIR, to)); return {n, f, to}; });
+const secVids = SECIM.videolar.map(n => vids[n - 1]);
 const sceneDesc = f => { const n = +f.match(/^ss-(\d+)/)[1]; return SCENES[n - 1]?.[1] || f; };
 
 let md = `# Tower Balance: resimler ve videolar
@@ -76,10 +87,20 @@ Videolar sessiz (sadece boş bir ses izi var, App Store öyle istiyor). İsterse
 
 ---
 
-## Seçimlerin
-- İkon: ___
-- App Store resimleri (sırayla, en fazla 10): ___
-- Videolar: ___
+## Seçimlerin ✅
+Seçimler [tools/magaza/secim.json](tools/magaza/secim.json) dosyasında. Seçilen resimler sırayla [pictures/secilen/](pictures/secilen/) klasöründe.
+
+**İkon:** ${SECIM.ikon} (${ICON_NAMES[SECIM.ikon - 1].split(':')[0]})
+
+<img src="pictures/icons/${secIcon}" width="120"> <img src="pictures/icons/telefonda-${String(SECIM.ikon).padStart(2, '0')}.jpg" width="120">
+
+**App Store resimleri (bu sırayla yüklenecek):**
+
+| Sıra | Resim | Dosya |
+|---|---|---|
+${secAds.map(({n, f, to}, i) => `| ${i + 1} | <img src="pictures/secilen/${to}" width="110"> | [${to}](pictures/secilen/${to}) (resim ${n}: ${AD_NAMES[f.replace(/^as-\d+-/, '').replace('.jpg', '')] || f}) |`).join('\n')}
+
+**Video:** ${secVids.map(f => `[${f}](videos/${f}) (${VID_NAMES[f.replace('.mp4', '')] || ''})`).join(', ')}
 `;
 fs.writeFileSync(path.join(ROOT, 'PICTURES.md'), md);
 console.log('✓ PICTURES.md', icons.length, 'ikon,', ads.length, 'reklam resmi,', shots.length, 'ekran,', vids.length, 'video');

@@ -32,7 +32,7 @@ function phone(img, {x = 55, y = 250, w = 330, rot = 0, z = 3} = {}){
 window.render = cfg => {
   const {bg, title, sub = '', img, img2, layout = 'top', deco = [], spark = [], badge = '', logo = false} = cfg;
   let h = `<div class="bg" style="background:${bg}"></div>` + blocks(deco) + sparks(spark);
-  const cap = (top, extra = '') => `<div class="cap" style="top:${top}px">${logo ? `<div class="logo"><img src="/pictures/icons/icon-01.png"><span>Tower Balance</span></div>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}${badge ? `<div class="badge">${badge}</div>` : ''}${extra}</div>`;
+  const cap = (top, extra = '') => `<div class="cap" style="top:${top}px">${logo ? `<div class="logo"><img src="/pictures/icons/icon-03.png"><span>Tower Balance</span></div>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}${badge ? `<div class="badge">${badge}</div>` : ''}${extra}</div>`;
   if (layout === 'top') h += cap(logo ? 50 : 70) + phone(img, {y:logo ? 300 : 262});
   else if (layout === 'bottom') h += phone(img, {y:-150}) + cap(640 + (sub ? 0 : 30));
   else if (layout === 'tilt') h += cap(64) + phone(img, {x:62, y:268, w:320, rot:-7});
