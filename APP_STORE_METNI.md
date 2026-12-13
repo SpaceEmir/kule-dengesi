@@ -11,7 +11,7 @@ Değiştirmek için [tools/magaza/metin.mjs](tools/magaza/metin.mjs) dosyasını
 | Fiyat | Ücretsiz (uygulama içi satın almalar var) |
 | Gizlilik politikası adresi (Privacy Policy URL) | https://spaceemir.github.io/kule-dengesi/privacy.html |
 | Pazarlama adresi (Marketing URL) | https://spaceemir.github.io/kule-dengesi/ |
-| Destek adresi (Support URL) | Henüz yok: 7.7 adımında bir Yardım sayfası yapılacak |
+| Destek adresi (Support URL) | https://spaceemir.github.io/kule-dengesi/help.html |
 | Telif hakkı (Copyright) | © 2026 (babanın adı ya da şirket adı yazılacak) |
 
 **Ad hakkında:** App Store'da her uygulamanın adı farklı olmalı. Şu an tam "Tower Balance" adında bir oyun görünmüyor (benzer olarak "Tower Balance 3D: Stack Tower" var).

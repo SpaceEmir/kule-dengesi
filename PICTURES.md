@@ -5,7 +5,7 @@ Hepsi oyundan otomatik çekildi ya da çizildi. Beğendiklerinin **numarasını*
 - **App Store resimleri:** en fazla **10 tane** seçebiliriz (Apple sınırı). İlk 3 tanesi en önemlisi, insanlar önce onları görür.
 - **Video:** App Store'a en fazla **3 video** konabilir.
 
-Yeniden yapmak için (oyun değişirse): `node tools/magaza/ekranlar.mjs`, `node tools/magaza/ikonlar.mjs`, `node tools/magaza/vitrin.mjs`, `node tools/magaza/videolar.mjs`, sonra `node tools/magaza/liste.mjs`.
+Yeniden yapmak için (oyun değişirse): `node tools/magaza/ekranlar.mjs`, `node tools/magaza/ikonlar.mjs`, `node tools/magaza/vitrin.mjs`, iPad için `TB_IPAD=1 node tools/magaza/ekranlar.mjs` ve `TB_IPAD=1 node tools/magaza/vitrin.mjs`, `node tools/magaza/videolar.mjs`, sonra `node tools/magaza/liste.mjs`.
 
 ---
 
@@ -146,5 +146,10 @@ Seçimler [tools/magaza/secim.json](tools/magaza/secim.json) dosyasında. Seçil
 | 8 | <img src="pictures/secilen/appstore-08.jpg" width="110"> | [appstore-08.jpg](pictures/secilen/appstore-08.jpg) (resim 12: Her gün yeni ödüller) |
 | 9 | <img src="pictures/secilen/appstore-09.jpg" width="110"> | [appstore-09.jpg](pictures/secilen/appstore-09.jpg) (resim 13: Şans çarkını çevir) |
 | 10 | <img src="pictures/secilen/appstore-10.jpg" width="110"> | [appstore-10.jpg](pictures/secilen/appstore-10.jpg) (resim 19: Bir sürü oyun modu (iki telefon)) |
+
+**iPad için aynı resimler (2064×2752, iPad 13"; bu sırayla yüklenecek):** [ipad-01.jpg](pictures/secilen/ipad-01.jpg), [ipad-02.jpg](pictures/secilen/ipad-02.jpg), [ipad-03.jpg](pictures/secilen/ipad-03.jpg), [ipad-04.jpg](pictures/secilen/ipad-04.jpg), [ipad-05.jpg](pictures/secilen/ipad-05.jpg), [ipad-06.jpg](pictures/secilen/ipad-06.jpg), [ipad-07.jpg](pictures/secilen/ipad-07.jpg), [ipad-08.jpg](pictures/secilen/ipad-08.jpg), [ipad-09.jpg](pictures/secilen/ipad-09.jpg), [ipad-10.jpg](pictures/secilen/ipad-10.jpg)
+Hepsini yan yana görmek için: [pictures/appstore-ipad/hepsi.jpg](pictures/appstore-ipad/hepsi.jpg). iPad ekran görüntüleri: [pictures/screenshots-ipad/](pictures/screenshots-ipad/)
+
+<img src="pictures/secilen/ipad-01.jpg" width="160"> <img src="pictures/secilen/ipad-02.jpg" width="160"> <img src="pictures/secilen/ipad-03.jpg" width="160">
 
 **Video:** [video-2-gezegenler.mp4](videos/video-2-gezegenler.mp4) (Gezegenler: 6 gezegen ve roket kalkışı)

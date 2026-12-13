@@ -18,6 +18,18 @@
   .logo{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px}
   .logo img{width:74px;height:74px;border-radius:17px;box-shadow:0 6px 16px #0005}
   .logo span{font-size:38px;font-weight:900;letter-spacing:-.5px}
+  /* iPad (1032×1376 → 2 katı: 2064×2752) */
+  body.ipad,html.ipad{width:1032px;height:1376px}
+  .ipad .cap{padding:0 60px}
+  .ipad .cap h1{font-size:72px}
+  .ipad .cap p{font-size:32px;margin-top:18px}
+  .ipad .badge{font-size:28px;padding:12px 26px;margin-top:20px}
+  .ipad .logo img{width:110px;height:110px;border-radius:25px}
+  .ipad .logo span{font-size:58px}
+  .ipad .spark{transform:scale(1.6)}
+  .tablet{position:absolute;background:#10131c;border-radius:56px;padding:18px;box-shadow:0 40px 80px #0006, inset 0 0 0 3px #3a4052;z-index:3}
+  .tablet img{display:block;width:100%;border-radius:40px}
+  .tablet .cam{position:absolute;top:7px;left:50%;width:8px;height:8px;margin-left:-4px;background:#2a2f3c;border-radius:50%}
 </style>
 </head><body>
 <div id="root"></div>
@@ -29,7 +41,24 @@ function sparks(list){ return list.map(([x, y, s]) => `<div class="spark" style=
 function phone(img, {x = 55, y = 250, w = 330, rot = 0, z = 3} = {}){
   return `<div class="phone" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg);z-index:${z}"><img src="${img}"><div class="island"></div></div>`;
 }
+function tablet(img, {x = 136, y = 330, w = 760, rot = 0, z = 3} = {}){
+  return `<div class="tablet" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg);z-index:${z}"><img src="${img}"><div class="cam"></div></div>`;
+}
+// iPad: aynı tasarım, geniş ekrana göre yerleşim. Süsler (bloklar, yıldızlar) iPhone yerlerinden büyütülür.
+function renderIpad(cfg){
+  const {bg, title, sub = '', img, img2, layout = 'top', deco = [], spark = [], badge = '', logo = false} = cfg;
+  const sx = 1032/440, sy = 1376/956;
+  let h = `<div class="bg" style="background:${bg}"></div>`
+    + blocks(deco.map(([x, y, w, r, c]) => [x*sx, y*sy, w*1.7, r, c])) + sparks(spark.map(([x, y, s]) => [x*sx, y*sy, s*1.6]));
+  const cap = top => `<div class="cap" style="top:${top}px">${logo ? `<div class="logo"><img src="/pictures/icons/icon-03.png"><span>Tower Balance</span></div>` : ''}<h1>${title.replace(/<br>/g, ' ')}</h1>${sub ? `<p>${sub}</p>` : ''}${badge ? `<div class="badge">${badge}</div>` : ''}</div>`;
+  const top = 70 + (logo ? 130 : 0) + 90 + (sub ? 60 : 0) + (badge ? 80 : 0) + 40;
+  if (layout === 'two') h += cap(60) + tablet(img2, {x:40, y:top + 40, w:520, rot:-6, z:2}) + tablet(img, {x:470, y:top, w:530, rot:5, z:3});
+  else { const w = Math.min(760, Math.round((1376 - top - 50) / (1376/1032))); h += cap(60) + tablet(img, {x:(1032 - w - 36)/2, y:top, w, rot:layout === 'tilt' ? -4 : 0}); }
+  document.getElementById('root').innerHTML = h;
+}
 window.render = cfg => {
+  if (cfg.ipad){ document.documentElement.classList.add('ipad'); document.body.classList.add('ipad'); renderIpad(cfg);
+    return Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = r; im.onerror = r; }))); }
   const {bg, title, sub = '', img, img2, layout = 'top', deco = [], spark = [], badge = '', logo = false} = cfg;
   let h = `<div class="bg" style="background:${bg}"></div>` + blocks(deco) + sparks(spark);
   const cap = (top, extra = '') => `<div class="cap" style="top:${top}px">${logo ? `<div class="logo"><img src="/pictures/icons/icon-03.png"><span>Tower Balance</span></div>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}${badge ? `<div class="badge">${badge}</div>` : ''}${extra}</div>`;

@@ -1,12 +1,15 @@
 // App Store'a konacak 20 tanıtım resmi (1320×2868) → pictures/appstore/
 // Önce ekran görüntüleri çekilmiş olmalı (ekranlar.mjs). Çalıştırmak için:  node tools/magaza/vitrin.mjs
+// iPad için (2064×2752, pictures/appstore-ipad/):  TB_IPAD=1 node tools/magaza/vitrin.mjs  (önce TB_IPAD=1 ile ekranlar.mjs)
 import fs from 'node:fs';
 import path from 'node:path';
 import {ROOT, startServer, launch, sleep} from './cdp.mjs';
 
-const OUT = path.join(ROOT, 'pictures', 'appstore');
-const SS = fs.readdirSync(path.join(ROOT, 'pictures', 'screenshots')).filter(f => f.endsWith('.jpg'));
-const ss = name => { const f = SS.find(x => x.replace(/^ss-\d+-/, '').replace('.jpg', '') === name); if (!f) throw new Error('Ekran yok: ' + name); return '/pictures/screenshots/' + f; };
+const IPAD = !!process.env.TB_IPAD;
+const OUT = path.join(ROOT, 'pictures', IPAD ? 'appstore-ipad' : 'appstore');
+const SSDIR = IPAD ? 'screenshots-ipad' : 'screenshots';
+const SS = fs.readdirSync(path.join(ROOT, 'pictures', SSDIR)).filter(f => f.endsWith('.jpg'));
+const ss = name => { const f = SS.find(x => x.replace(/^ss-\d+-/, '').replace('.jpg', '') === name); if (!f) throw new Error('Ekran yok: ' + name); return `/pictures/${SSDIR}/` + f; };
 
 // Arka planlar (gezegen renkleri)
 const BG = {
@@ -56,23 +59,23 @@ export const ADS = [
 async function main(){
   fs.mkdirSync(OUT, {recursive:true});
   const {srv, base} = await startServer();
-  const tab = await launch({width:440, height:956, scale:3});
+  const tab = await launch(IPAD ? {width:1032, height:1376, scale:2} : {width:440, height:956, scale:3});
   await tab.goto(base + '/tools/magaza/vitrin.html');
   const files = [];
   for (let i = 0; i < ADS.length; i++){
     const [name, cfg] = ADS[i];
-    await tab.eval(`await render(${JSON.stringify(cfg)})`); await sleep(200);
+    await tab.eval(`await render(${JSON.stringify({...cfg, ipad:IPAD})})`); await sleep(200);
     const f = `as-${String(i + 1).padStart(2, '0')}-${name}.jpg`;
     await tab.shot(path.join(OUT, f), {quality:90}); files.push(f);
     console.log('✓', f);
   }
   // Özet resim: hepsi yan yana küçük
-  const cols = 5, w = 220, h = Math.round(w*2868/1320), pad = 24;
+  const cols = 5, w = IPAD ? 300 : 220, h = Math.round(IPAD ? w*2752/2064 : w*2868/1320), pad = 24;
   await tab.setSize(cols*(w + pad) + pad, Math.ceil(files.length/cols)*(h + pad + 40) + pad, 1);
   await tab.eval(`document.body.style.cssText = 'margin:0;width:auto;height:auto;overflow:visible;background:#eef1f8';
     document.documentElement.style.cssText = 'width:auto;height:auto';
     document.body.innerHTML = '<div style="display:grid;grid-template-columns:repeat(${cols},${w}px);gap:${pad}px;padding:${pad}px;font:700 22px -apple-system;color:#1b2a4a;text-align:center">'
-      + ${JSON.stringify(files)}.map((f, i) => '<div><img src="/pictures/appstore/' + f + '" style="width:${w}px;height:${h}px;border-radius:14px;box-shadow:0 4px 12px #0003;display:block"><div style="margin-top:8px">' + (i + 1) + '</div></div>').join('') + '</div>';
+      + ${JSON.stringify(files)}.map((f, i) => '<div><img src="/pictures/${IPAD ? 'appstore-ipad' : 'appstore'}/' + f + '" style="width:${w}px;height:${h}px;border-radius:14px;box-shadow:0 4px 12px #0003;display:block"><div style="margin-top:8px">' + (i + 1) + '</div></div>').join('') + '</div>';
     await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => im.onload = r)));`);
   await sleep(300);
   await tab.shot(path.join(OUT, 'hepsi.jpg'), {quality:85});

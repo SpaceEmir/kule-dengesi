@@ -12,8 +12,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Tower Balance</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a radial-gradient(circle at 50% 30%,#2c3f6b,#0d1428 75%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;width:100vw;height:100vh}
+#c{margin:0 auto;box-shadow:0 0 40px #0009}
+.ui,#toast,#pw{zoom:var(--uz,1)}   /* iPad'de menüler ve butonlar büyüsün */
 .ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;background:rgba(12,18,36,.74);padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;backdrop-filter:blur(2px)}
 .hidden{display:none!important}
 h1{font-size:44px;margin:0;letter-spacing:1px;text-shadow:0 4px 0 #0006}
@@ -59,7 +61,7 @@ small{opacity:.75}
 .prem{color:#7fe0ff;font-size:12px;font-weight:700}
 .shopnote{font-size:12px;opacity:.65;max-width:300px}
 .sechead{font-size:14px;font-weight:800;opacity:.8;margin-top:6px}
-#pw{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 12px;pointer-events:none}
+#pw{position:fixed;left:var(--glz,0px);right:var(--glz,0px);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 12px;pointer-events:none}
 .pwl{display:flex;flex-direction:column-reverse;gap:8px;justify-content:flex-start}
 .pbtn{pointer-events:auto;position:relative;width:58px;height:58px;border-radius:18px;border:0;background:#ffffffe6;box-shadow:0 4px 0 #0005;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0;cursor:pointer}
 .pbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
@@ -153,7 +155,7 @@ body.bigtext .ui.scroll{zoom:1.08}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:320px}
 .chip{font:inherit;font-weight:700;font-size:13px;border:0;border-radius:20px;padding:6px 10px;background:#ffffff1f;color:#fff;cursor:pointer}
 .chip.on{background:#5ec8a6;color:#1b2a4a}
-.profbtn{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top));font:inherit;font-weight:800;font-size:14px;border:0;border-radius:20px;padding:7px 12px;background:#ffffffe6;color:#1b2a4a;box-shadow:0 3px 0 #0005;cursor:pointer}
+.profbtn{position:absolute;left:calc(var(--glz,0px) + 12px);top:calc(12px + env(safe-area-inset-top));font:inherit;font-weight:800;font-size:14px;border:0;border-radius:20px;padding:7px 12px;background:#ffffffe6;color:#1b2a4a;box-shadow:0 3px 0 #0005;cursor:pointer}
 .lvring{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;background:conic-gradient(#ffd54a var(--p),#ffffff22 0);position:relative}
 .lvring::after{content:'';position:absolute;inset:7px;border-radius:50%;background:#1b2a4a;z-index:0}
 .lvring span{position:relative;z-index:1}
@@ -301,6 +303,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div class="item"><div class="info"><b>🎨 Renk körü modu</b><br><small>Bloklarda yazı, mavi-turuncu renkler</small></div><button id="bCB" class="btn small">Kapalı</button></div>
   <div class="item"><div class="info"><b>📲 Ana ekrana ekle</b><br><small>Uygulama gibi açılır, internetsiz de oynanır</small></div><button id="bInstall" class="btn small">Ekle</button></div>
   <div class="item"><div class="info"><b>🎓 Nasıl oynanır?</b><br><small>Eğitimi tekrar oyna</small></div><button id="bTut" class="btn small">Oyna</button></div>
+  <div class="item"><div class="info"><b>❓ Yardım ve destek</b><br><small>Sık sorulan sorular, bize ulaş</small></div><button id="bHelp" class="btn small">Aç</button></div>
   <div class="item"><div class="info"><b>🔒 Gizlilik politikası</b><br><small>Oyunun hangi bilgileri sakladığı</small></div><button id="bPriv" class="btn small">Oku</button></div>
   <div class="item"><div class="info"><b>🗑️ Verilerimi sil</b><br><small>Bütün ilerlemeni ve buluttaki bilgilerini siler</small></div><button id="bDelData" class="btn small">Sil</button></div>
   <div class="note" style="margin-top:4px">Tower Balance · test sürümü</div>
@@ -610,9 +613,18 @@ let H = 640, scale = 1;
 const GROUND = 90;      // zeminin ekranın altından yüksekliği
 const K = 0.05;         // rüzgârın dengeye etkisi
 
+// iPad gibi geniş ekranlarda oyun ortada dik bir sütun olarak çizilir (telefon ekranı gibi), yanlarda arka plan kalır.
+const GAME_RATIO = .56;   // sütunun en fazla genişlik / yükseklik oranı (iPhone'lar zaten bunun altında)
+let gameLeft = 0;
 function resize(){
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  const gw = Math.min(innerWidth, Math.round(innerHeight * GAME_RATIO));
+  gameLeft = Math.round((innerWidth - gw) / 2);
+  cv.style.width = gw + 'px';
+  const uz = Math.max(1, Math.min(1.5, gw / 440));   // iPad'de yazı ve butonlar için büyütme
+  document.documentElement.style.setProperty('--uz', uz);
+  document.documentElement.style.setProperty('--glz', gameLeft / uz + 'px');
+  cv.width = gw * dpr; cv.height = innerHeight * dpr;
   scale = cv.width / W; H = cv.height / scale;
 }
 addEventListener('resize', resize); resize();
@@ -660,6 +672,7 @@ function toLX(en){
 }
 const EXACT = {
   'Evet':'Yes',
+  '❓ Yardım ve destek':'❓ Help & support', 'Sık sorulan sorular, bize ulaş':'FAQ and contact', 'Aç':'Open',
   'Gizlilik politikası':'Privacy policy', '🔒 Gizlilik politikası':'🔒 Privacy policy', 'Oyunun hangi bilgileri sakladığı':'What information the game stores', 'Oku':'Read', 'Verilerimi sil':'Delete my data', '🗑️ Verilerimi sil':'🗑️ Delete my data', 'Bütün ilerlemeni ve buluttaki bilgilerini siler':'Deletes all your progress and your cloud data', 'Sil':'Delete', 'Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?':'All your progress, coins, purchases and cloud data will be deleted. This cannot be undone. Are you sure?', 'Son kez soruyoruz: her şey silinsin mi?':'Last check: delete everything?', 'Siliniyor…':'Deleting…', 'Lütfen bekle':'Please wait', 'Silmek için internet gerekli':'You need an internet connection to delete', 'Silinemedi':'Could not delete', 'Biraz sonra tekrar dene':'Try again a bit later', 'Bütün bilgilerin silindi. Oyun baştan başlayacak.':'All your data has been deleted. The game will start over.',
   'Başlangıç Paketi':'Starter Pack', 'Günün indirimi: %50':'Deal of the day: 50% off', 'Göster':'Show', '📨 Davet et: ikiniz de 100 jeton!':'📨 Invite: you both get 100 coins!',
   "Tower Balance'ı oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!":'Play Tower Balance! If you join with this link we both get 100 coins!', 'Yeni arkadaşın':'Your new friend', 'Davet ödülü!':'Invite reward!',
@@ -915,6 +928,7 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
+  '❓ Help & support':'❓ Hilfe & Support', 'FAQ and contact':'Häufige Fragen und Kontakt', 'Open':'Öffnen',
   'Yes':'Ja',
   'Privacy policy':'Datenschutzerklärung', '🔒 Privacy policy':'🔒 Datenschutzerklärung', 'What information the game stores':'Welche Daten das Spiel speichert', 'Read':'Lesen', 'Delete my data':'Meine Daten löschen', '🗑️ Delete my data':'🗑️ Meine Daten löschen', 'Deletes all your progress and your cloud data':'Löscht deinen ganzen Fortschritt und deine Cloud-Daten', 'Delete':'Löschen', 'All your progress, coins, purchases and cloud data will be deleted. This cannot be undone. Are you sure?':'Dein ganzer Fortschritt, deine Münzen, Käufe und Cloud-Daten werden gelöscht. Das kann nicht rückgängig gemacht werden. Bist du sicher?', 'Last check: delete everything?':'Letzte Frage: Alles löschen?', 'Deleting…':'Wird gelöscht…', 'Please wait':'Bitte warten', 'You need an internet connection to delete':'Zum Löschen brauchst du Internet', 'Could not delete':'Löschen fehlgeschlagen', 'Try again a bit later':'Versuch es später noch einmal', 'All your data has been deleted. The game will start over.':'Alle deine Daten wurden gelöscht. Das Spiel beginnt von vorn.',
   'Your account was updated!':'Dein Konto wurde aktualisiert!', 'New values loaded':'Neue Werte geladen',
@@ -4586,6 +4600,7 @@ async function renderBoard(box, seq, k, mine){
 // Apple, oyuncunun bütün bilgilerini oyunun içinden silebilmesini istiyor.
 // Buluttaki her şey (kayıt, sıralama skorları, arkadaş kodu, hediyeler, hayalet, takım üyeliği) ve telefondaki kayıt silinir.
 const PRIVACY_URL = 'https://spaceemir.github.io/kule-dengesi/privacy.html';
+const HELP_URL = 'https://spaceemir.github.io/kule-dengesi/help.html';   // App Store'daki "Destek adresi" de bu
 const LB_FIRST_DAY = new Date(2026, 10, 16);   // ilk haftalık sıralamalardan önceki bir gün
 async function deleteMyData(){
   if (!(await ask(tx('Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?'), 'Sil', true))) return;
@@ -5461,6 +5476,7 @@ $('lbNick').addEventListener('keydown', e => { if (e.key === 'Enter') saveNick()
 document.querySelectorAll('.lbtab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); lbTab = t.dataset.lb; renderLB(); }));
 tapBtn('bTut', () => { save.tut = false; persist(); startTutorial(); });
 tapBtn('bPriv', () => window.open(PRIVACY_URL + '?lang=' + (LANG === 'tr' ? 'tr' : 'en'), '_blank'));
+tapBtn('bHelp', () => window.open(HELP_URL + '?lang=' + (LANG === 'tr' ? 'tr' : 'en'), '_blank'));
 tapBtn('bDelData', deleteMyData);
 tapBtn('bSettings', () => show('settings'));
 tapBtn('bModes', () => show('modes'));
@@ -5479,10 +5495,13 @@ tapBtn('bDailyBack', () => show('menu'));
 $('bClaim').addEventListener('click', () => { initAudio(); claimDaily(1); });
 $('bClaim2x').addEventListener('click', () => { initAudio(); showRewardedAd(() => claimDaily(2)); });
 
-cv.addEventListener('pointerdown', e => {
+function tapDrop(e){
   e.preventDefault(); initAudio();
   if (G.state === 'play' && G.cur && G.cur.phase === 'swing'){ G.cur.phase = 'drop'; G.cur.vy = -100; beep(300, .05, 'sine', .08); }
-});
+}
+cv.addEventListener('pointerdown', tapDrop);
+// iPad'de oyun sütununun yanındaki boşluğa dokununca da blok bırakılsın
+document.addEventListener('pointerdown', e => { if (e.target === document.body || e.target === document.documentElement){ if (replay) endReplay(); tapDrop(e); } });
 
 // ---------- Döngü ----------
 applySettings();

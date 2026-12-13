@@ -2,13 +2,17 @@
 // Çalıştırmak için:  node tools/magaza/ekranlar.mjs            (hepsi)
 //                    node tools/magaza/ekranlar.mjs 12 13       (sadece bu numaralar)
 //                    TB_LANG=en node tools/magaza/ekranlar.mjs  (başka dilde, pictures/screenshots-en/ içine)
+//                    TB_IPAD=1 node tools/magaza/ekranlar.mjs   (13 inç iPad boyutunda, 2064×2752, pictures/screenshots-ipad/ içine)
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
 import {ROOT, startServer, launch, prepGame, sleep, AUTOPLAY} from './cdp.mjs';
 
 const LANG = process.env.TB_LANG || 'tr';
-const OUT = path.join(ROOT, 'pictures', LANG === 'tr' ? 'screenshots' : 'screenshots-' + LANG);
+const IPAD = !!process.env.TB_IPAD;
+const OUT = path.join(ROOT, 'pictures', (LANG === 'tr' ? 'screenshots' : 'screenshots-' + LANG) + (IPAD ? '-ipad' : ''));
+// iPhone 6.9 inç: 440×956 nokta ×3 = 1320×2868 · iPad 13 inç: 1032×1376 nokta ×2 = 2064×2752
+const DEVICE = IPAD ? {width:1032, height:1376, scale:2, safe:{top:24, bottom:20}} : {safe:true};
 
 // Zengin bir oyuncu kaydı: çok seviye geçmiş, jetonu ve görünümleri olan biri
 export function richSave(extra = {}){
@@ -90,7 +94,7 @@ async function main(){
     const date = opt.date || '2027-02-17T15:00:00';
     if (!tab || date !== curDate){
       if (tab) await tab.close();
-      tab = await launch({safe:true}); curDate = date;
+      tab = await launch(DEVICE); curDate = date;
       await prepGame(tab, {save:richSave(), date, lang:LANG});
     }
     const t0 = Date.now();

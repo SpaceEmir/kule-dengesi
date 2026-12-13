@@ -31,6 +31,10 @@ const secIcon = `icon-${String(SECIM.ikon).padStart(2, '0')}.png`;
 fs.copyFileSync(path.join(ROOT, 'pictures/icons', secIcon), path.join(SEC_DIR, 'ikon.png'));
 const secAds = SECIM.appstore.map((n, i) => { const f = adList[n - 1], to = `appstore-${String(i + 1).padStart(2, '0')}.jpg`;
   fs.copyFileSync(path.join(ROOT, 'pictures/appstore', f), path.join(SEC_DIR, to)); return {n, f, to}; });
+// iPad için aynı resimlerin iPad sürümleri (pictures/appstore-ipad/, 2064×2752)
+const ipadAds = fs.existsSync(path.join(ROOT, 'pictures/appstore-ipad')) ? ls('pictures/appstore-ipad').filter(f => /^as-\d+/.test(f)) : [];
+const secIpad = ipadAds.length ? SECIM.appstore.map((n, i) => { const f = ipadAds[n - 1], to = `ipad-${String(i + 1).padStart(2, '0')}.jpg`;
+  fs.copyFileSync(path.join(ROOT, 'pictures/appstore-ipad', f), path.join(SEC_DIR, to)); return {n, f, to}; }) : [];
 const secVids = SECIM.videolar.map(n => vids[n - 1]);
 const sceneDesc = f => { const n = +f.match(/^ss-(\d+)/)[1]; return SCENES[n - 1]?.[1] || f; };
 
@@ -41,7 +45,7 @@ Hepsi oyundan otomatik çekildi ya da çizildi. Beğendiklerinin **numarasını*
 - **App Store resimleri:** en fazla **10 tane** seçebiliriz (Apple sınırı). İlk 3 tanesi en önemlisi, insanlar önce onları görür.
 - **Video:** App Store'a en fazla **3 video** konabilir.
 
-Yeniden yapmak için (oyun değişirse): \`node tools/magaza/ekranlar.mjs\`, \`node tools/magaza/ikonlar.mjs\`, \`node tools/magaza/vitrin.mjs\`, \`node tools/magaza/videolar.mjs\`, sonra \`node tools/magaza/liste.mjs\`.
+Yeniden yapmak için (oyun değişirse): \`node tools/magaza/ekranlar.mjs\`, \`node tools/magaza/ikonlar.mjs\`, \`node tools/magaza/vitrin.mjs\`, iPad için \`TB_IPAD=1 node tools/magaza/ekranlar.mjs\` ve \`TB_IPAD=1 node tools/magaza/vitrin.mjs\`, \`node tools/magaza/videolar.mjs\`, sonra \`node tools/magaza/liste.mjs\`.
 
 ---
 
@@ -100,6 +104,11 @@ Seçimler [tools/magaza/secim.json](tools/magaza/secim.json) dosyasında. Seçil
 |---|---|---|
 ${secAds.map(({n, f, to}, i) => `| ${i + 1} | <img src="pictures/secilen/${to}" width="110"> | [${to}](pictures/secilen/${to}) (resim ${n}: ${AD_NAMES[f.replace(/^as-\d+-/, '').replace('.jpg', '')] || f}) |`).join('\n')}
 
+${secIpad.length ? `**iPad için aynı resimler (2064×2752, iPad 13"; bu sırayla yüklenecek):** ${secIpad.map(({to}) => `[${to}](pictures/secilen/${to})`).join(', ')}
+Hepsini yan yana görmek için: [pictures/appstore-ipad/hepsi.jpg](pictures/appstore-ipad/hepsi.jpg). iPad ekran görüntüleri: [pictures/screenshots-ipad/](pictures/screenshots-ipad/)
+
+<img src="pictures/secilen/ipad-01.jpg" width="160"> <img src="pictures/secilen/ipad-02.jpg" width="160"> <img src="pictures/secilen/ipad-03.jpg" width="160">
+` : ''}
 **Video:** ${secVids.map(f => `[${f}](videos/${f}) (${VID_NAMES[f.replace('.mp4', '')] || ''})`).join(', ')}
 `;
 fs.writeFileSync(path.join(ROOT, 'PICTURES.md'), md);

@@ -1,0 +1,596 @@
+{
+  "identifier": "593AD268-7342-3754-4376-6B2BB76A0590",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "5.99",
+      "familyShareable": false,
+      "internalID": "3539CA79-F146-C438-AEAB-C31DCFA1984D",
+      "localizations": [
+        {
+          "description": "100 coins to spend in the shop",
+          "displayName": "100 Coins",
+          "locale": "en_US"
+        },
+        {
+          "description": "Mağazada harcamak için 100 jeton",
+          "displayName": "100 Jeton",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.coins.c100",
+      "referenceName": "100 Jeton",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "10.99",
+      "familyShareable": false,
+      "internalID": "156C63D0-203E-9AE4-D0C4-1F721DD4251B",
+      "localizations": [
+        {
+          "description": "200 coins to spend in the shop",
+          "displayName": "200 Coins",
+          "locale": "en_US"
+        },
+        {
+          "description": "Mağazada harcamak için 200 jeton",
+          "displayName": "200 Jeton",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.coins.c200",
+      "referenceName": "200 Jeton",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "20.99",
+      "familyShareable": false,
+      "internalID": "D8FA9D50-C61F-B0CD-A1D0-4CEF11E55371",
+      "localizations": [
+        {
+          "description": "500 coins to spend in the shop",
+          "displayName": "500 Coins",
+          "locale": "en_US"
+        },
+        {
+          "description": "Mağazada harcamak için 500 jeton",
+          "displayName": "500 Jeton",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.coins.c500",
+      "referenceName": "500 Jeton",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "39.99",
+      "familyShareable": false,
+      "internalID": "B67A712F-D552-ED64-A32D-ED8E8FCF6A9A",
+      "localizations": [
+        {
+          "description": "1000 coins to spend in the shop",
+          "displayName": "1000 Coins",
+          "locale": "en_US"
+        },
+        {
+          "description": "Mağazada harcamak için 1000 jeton",
+          "displayName": "1000 Jeton",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.coins.c1000",
+      "referenceName": "1000 Jeton",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "79.99",
+      "familyShareable": false,
+      "internalID": "52BF4EC2-B471-DAEB-F3EE-423B06DAF5F7",
+      "localizations": [
+        {
+          "description": "2000 coins to spend in the shop",
+          "displayName": "2000 Coins",
+          "locale": "en_US"
+        },
+        {
+          "description": "Mağazada harcamak için 2000 jeton",
+          "displayName": "2000 Jeton",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.coins.c2000",
+      "referenceName": "2000 Jeton",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "199.99",
+      "familyShareable": false,
+      "internalID": "B846B11F-3941-1EC8-94A9-71D034A095B7",
+      "localizations": [
+        {
+          "description": "5000 coins to spend in the shop",
+          "displayName": "5000 Coins",
+          "locale": "en_US"
+        },
+        {
+          "description": "Mağazada harcamak için 5000 jeton",
+          "displayName": "5000 Jeton",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.coins.c5000",
+      "referenceName": "5000 Jeton",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "14.99",
+      "familyShareable": false,
+      "internalID": "3B31063A-3305-3B60-CACF-7CD958A15619",
+      "localizations": [
+        {
+          "description": "Keep going after your tower falls",
+          "displayName": "1 Continue",
+          "locale": "en_US"
+        },
+        {
+          "description": "Kule yıkılınca kaldığın yerden devam et",
+          "displayName": "1 Devam Hakkı",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.cont1",
+      "referenceName": "1 Devam Hakkı",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "41BE3F65-2EFA-2F58-A954-9B219756FE1E",
+      "localizations": [
+        {
+          "description": "Spin the lucky wheel 4 more times",
+          "displayName": "4 Wheel Spins",
+          "locale": "en_US"
+        },
+        {
+          "description": "Şans çarkını 4 kez daha çevir",
+          "displayName": "4 Çark Çevirme",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.spin4",
+      "referenceName": "4 Çark Çevirme",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "249.99",
+      "familyShareable": false,
+      "internalID": "DBA53AFC-D577-C0C3-3343-35352E6325D4",
+      "localizations": [
+        {
+          "description": "Skip a level you are stuck on",
+          "displayName": "2 Level Skips",
+          "locale": "en_US"
+        },
+        {
+          "description": "Takıldığın seviyeyi geç",
+          "displayName": "2 Seviye Atlama",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.skip2",
+      "referenceName": "2 Seviye Atlama",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "659BE3DE-B36E-6062-4EC3-309CC7DC8434",
+      "localizations": [
+        {
+          "description": "500 coins, power-ups and Robot mascot",
+          "displayName": "Starter Pack",
+          "locale": "en_US"
+        },
+        {
+          "description": "500 jeton, güçlendirmeler ve Robot maskot",
+          "displayName": "Başlangıç Paketi",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.starter",
+      "referenceName": "Başlangıç Paketi",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "29.99",
+      "familyShareable": false,
+      "internalID": "156D9E75-E7BB-B644-2A93-9961B9C60C80",
+      "localizations": [
+        {
+          "description": "300 coins + 5 of every power-up",
+          "displayName": "Power-Up Pack",
+          "locale": "en_US"
+        },
+        {
+          "description": "300 jeton + her güçlendirmeden 5",
+          "displayName": "Güçlendirme Paketi",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.bundle.guc",
+      "referenceName": "Güçlendirme Paketi",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "49.99",
+      "familyShareable": false,
+      "internalID": "CC6D7CB4-8DCF-1A73-E9B5-47E526A19E17",
+      "localizations": [
+        {
+          "description": "1000 coins, power-ups, continues, spins",
+          "displayName": "Adventure Pack",
+          "locale": "en_US"
+        },
+        {
+          "description": "1000 jeton, güçlendirme, devam ve çark",
+          "displayName": "Macera Paketi",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.bundle.macera",
+      "referenceName": "Macera Paketi",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "59.99",
+      "familyShareable": false,
+      "internalID": "305F46E6-9285-F120-E134-CCA380473751",
+      "localizations": [
+        {
+          "description": "Dragon, crown, space sky, neon blocks",
+          "displayName": "Style Pack",
+          "locale": "en_US"
+        },
+        {
+          "description": "Ejderha, taç, uzay gökyüzü, neon blok",
+          "displayName": "Stil Paketi",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.bundle.stil",
+      "referenceName": "Stil Paketi",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "119.99",
+      "familyShareable": false,
+      "internalID": "B04B5D60-E684-6020-7507-D3FC369C19E8",
+      "localizations": [
+        {
+          "description": "3000 coins and lots of power-ups",
+          "displayName": "Mega Pack",
+          "locale": "en_US"
+        },
+        {
+          "description": "3000 jeton ve bir sürü güçlendirme",
+          "displayName": "Mega Paket",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.bundle.mega",
+      "referenceName": "Mega Paket",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "69.99",
+      "familyShareable": false,
+      "internalID": "326B81BC-DF4A-9A67-B77F-64F091A08C9B",
+      "localizations": [
+        {
+          "description": "Unlock this season's premium rewards",
+          "displayName": "Premium Season Pass",
+          "locale": "en_US"
+        },
+        {
+          "description": "Bu sezonun premium ödüllerini aç",
+          "displayName": "Premium Sezon Kartı",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.pass",
+      "referenceName": "Premium Sezon Kartı",
+      "type": "NonRenewingSubscription"
+    },
+    {
+      "displayPrice": "24.99",
+      "familyShareable": false,
+      "internalID": "57C80BBC-E6D2-72A9-0599-332B387B054F",
+      "localizations": [
+        {
+          "description": "Premium block skin",
+          "displayName": "Diamond Blocks",
+          "locale": "en_US"
+        },
+        {
+          "description": "Premium blok görünümü",
+          "displayName": "Elmas Bloklar",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.skin.diamond",
+      "referenceName": "Elmas Bloklar",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "24.99",
+      "familyShareable": false,
+      "internalID": "E2585876-B7C2-0268-6B9B-154D722E0159",
+      "localizations": [
+        {
+          "description": "Premium block skin",
+          "displayName": "Brick Blocks",
+          "locale": "en_US"
+        },
+        {
+          "description": "Premium blok görünümü",
+          "displayName": "Lego Bloklar",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.skin.lego",
+      "referenceName": "Lego Bloklar",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "24.99",
+      "familyShareable": false,
+      "internalID": "3B9C4394-7E96-66BF-6807-F7813F14D987",
+      "localizations": [
+        {
+          "description": "Premium block skin",
+          "displayName": "Gold Blocks",
+          "locale": "en_US"
+        },
+        {
+          "description": "Premium blok görünümü",
+          "displayName": "Altın Bloklar",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.skin.gold",
+      "referenceName": "Altın Bloklar",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "24.99",
+      "familyShareable": false,
+      "internalID": "E330B676-3B84-7EEF-11AD-B85D31165E07",
+      "localizations": [
+        {
+          "description": "Premium block skin",
+          "displayName": "Stone Blocks",
+          "locale": "en_US"
+        },
+        {
+          "description": "Premium blok görünümü",
+          "displayName": "Taş Bloklar",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.skin.stone",
+      "referenceName": "Taş Bloklar",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "24.99",
+      "familyShareable": false,
+      "internalID": "CA4B3AC0-C914-EBB2-4871-72C09F69E9EC",
+      "localizations": [
+        {
+          "description": "Premium block skin",
+          "displayName": "Crystal Blocks",
+          "locale": "en_US"
+        },
+        {
+          "description": "Premium blok görünümü",
+          "displayName": "Kristal Bloklar",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.skin.crystal",
+      "referenceName": "Kristal Bloklar",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "24.99",
+      "familyShareable": false,
+      "internalID": "B7814203-23BF-EDA0-6333-B15BD1D43143",
+      "localizations": [
+        {
+          "description": "Premium sky",
+          "displayName": "Northern Lights Sky",
+          "locale": "en_US"
+        },
+        {
+          "description": "Premium gökyüzü",
+          "displayName": "Kuzey Işıkları",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.skin.aurora",
+      "referenceName": "Kuzey Işıkları",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "24.99",
+      "familyShareable": false,
+      "internalID": "34CB6A86-8593-FC46-092A-981B3F84C8A2",
+      "localizations": [
+        {
+          "description": "Premium sky",
+          "displayName": "Rainy Sky",
+          "locale": "en_US"
+        },
+        {
+          "description": "Premium gökyüzü",
+          "displayName": "Yağmurlu Gökyüzü",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.skin.rain",
+      "referenceName": "Yağmurlu Gökyüzü",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "24.99",
+      "familyShareable": false,
+      "internalID": "A682F5F0-ED21-BB8C-78EA-A3D5EBA938BA",
+      "localizations": [
+        {
+          "description": "Premium sky",
+          "displayName": "Under the Sea Sky",
+          "locale": "en_US"
+        },
+        {
+          "description": "Premium gökyüzü",
+          "displayName": "Deniz Altı",
+          "locale": "tr"
+        }
+      ],
+      "productID": "com.spaceemir.towerbalance.skin.sea",
+      "referenceName": "Deniz Altı",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_lastSynchronizedDate": 0,
+    "_locale": "tr",
+    "_storefront": "TUR",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "25BA9152-3E47-FEC1-507D-0D54DDAE0154",
+      "localizations": [],
+      "name": "Tower Balance Plus",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "19.99",
+          "familyShareable": false,
+          "groupNumber": 4,
+          "internalID": "3927D27E-2586-9AA7-A22E-6534A3CBA790",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Get rewards without watching ads",
+              "displayName": "No Ads",
+              "locale": "en_US"
+            },
+            {
+              "description": "Ödülleri reklam izlemeden al",
+              "displayName": "Reklamsız",
+              "locale": "tr"
+            }
+          ],
+          "productID": "com.spaceemir.towerbalance.sub.noads",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Reklamsız",
+          "subscriptionGroupID": "25BA9152-3E47-FEC1-507D-0D54DDAE0154",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "35",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "3C6588BE-2EDE-82D3-F68D-5C2EE4BF17C5",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "750 coins every month, no ads",
+              "displayName": "Starter (monthly)",
+              "locale": "en_US"
+            },
+            {
+              "description": "Her ay 750 jeton ve reklamsız",
+              "displayName": "Starter (aylık)",
+              "locale": "tr"
+            }
+          ],
+          "productID": "com.spaceemir.towerbalance.sub.starter",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Starter (aylık)",
+          "subscriptionGroupID": "25BA9152-3E47-FEC1-507D-0D54DDAE0154",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "159.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "23C46AA9-A52F-5CCA-E00F-3BF06F9B7825",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "500 coins every day, no ads",
+              "displayName": "Pro (monthly)",
+              "locale": "en_US"
+            },
+            {
+              "description": "Her gün 500 jeton, reklamsız",
+              "displayName": "Pro (aylık)",
+              "locale": "tr"
+            }
+          ],
+          "productID": "com.spaceemir.towerbalance.sub.pro",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Pro (aylık)",
+          "subscriptionGroupID": "25BA9152-3E47-FEC1-507D-0D54DDAE0154",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "319.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "4D24817D-04AE-A4E6-DD1A-78A9D585E319",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "1000 coins a day, all premium skins",
+              "displayName": "Master (monthly)",
+              "locale": "en_US"
+            },
+            {
+              "description": "Her gün 1000 jeton, bütün premium görünümler",
+              "displayName": "Master (aylık)",
+              "locale": "tr"
+            }
+          ],
+          "productID": "com.spaceemir.towerbalance.sub.master",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Master (aylık)",
+          "subscriptionGroupID": "25BA9152-3E47-FEC1-507D-0D54DDAE0154",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

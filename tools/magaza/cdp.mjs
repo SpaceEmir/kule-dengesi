@@ -52,7 +52,7 @@ export async function launch({width = 440, height = 956, scale = 3, offline = tr
   await tab.send('Page.enable'); await tab.send('Runtime.enable');
   await tab.setSize(width, height, scale);
   // iPhone gibi: üstte çentik (Dynamic Island), altta ana ekran çizgisi payı
-  if (safe) await tab.send('Emulation.setSafeAreaInsetsOverride', {insets:{top:62, bottom:34, left:0, right:0}});
+  if (safe) await tab.send('Emulation.setSafeAreaInsetsOverride', {insets:{top:62, bottom:34, left:0, right:0, ...(typeof safe === 'object' ? safe : {})}});
   return tab;
 }
 

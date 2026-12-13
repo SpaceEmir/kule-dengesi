@@ -12,7 +12,7 @@ export const ORTAK = {
   fiyat: 'Ücretsiz (uygulama içi satın almalar var)',
   gizlilik: SITE + 'privacy.html',
   pazarlama: SITE,
-  destek: 'Henüz yok: 7.7 adımında bir Yardım sayfası yapılacak',
+  destek: SITE + 'help.html',
   telif: '© 2026 (babanın adı ya da şirket adı yazılacak)',
 };
 

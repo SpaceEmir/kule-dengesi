@@ -28,7 +28,7 @@ Ayrıntılı rehber: [APPLE_HESABI.md](APPLE_HESABI.md)
 - [ ] 2.3 🤖 Oyunu senin iPhone'una yüklerim.
 - [ ] 2.4 🧒 Bir gün boyunca oyna. Takılan, yavaş olan, yanlış görünen ne varsa bana yaz.
 - [ ] 2.5 🤖 Bulduğun sorunları düzeltirim.
-- [ ] 2.6 🧒 Karar ver: sadece iPhone mu, iPad de mi? Önerim şimdilik **sadece iPhone**. iPad için ayrı ekran düzeni ve ayrı ekran görüntüleri gerekir.
+- [x] 2.6 🧒 Karar: **iPhone + iPad**. 🤖 iPad'de oyun ortada dik bir sütun olarak oynanır, menüler büyür; yatay tutunca da çalışır. iPad simülatöründe denendi. iPad App Store resimleri (2064×2752): [pictures/secilen/](pictures/secilen/) içinde `ipad-01..10.jpg`.
 
 ## 3. Ücretli uygulama sözleşmesi ve banka 👨
 Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESABI.md](APPLE_HESABI.md) içinde, 4. bölümde.
@@ -40,8 +40,8 @@ Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESA
 
 ## 4. Gerçek ödemeler (Apple satın alma) 🤖👨
 Şu an mağazadaki her şey test modunda bedava. Bu adımda gerçek paraya geçeceğiz.
-- [ ] 4.1 🤖 Satılacak ürünlerin listesini çıkarırım: reklamsız, gökyüzleri, devam hakkı, seviye atlama, çark, paketler, sezon kartı… Fiyatlar `settings.json`'dan gelir.
-- [ ] 4.2 🧒 Listeye bakıp fiyatları onayla, istersen değiştir.
+- [x] 4.1 🤖 Satılacak 27 ürünün listesi, Apple ürün kodları ve 10 dilde adları: [URUNLER.md](URUNLER.md). Fiyatlar `settings.json`'dan gelir.
+- [x] 4.2 🧒 Fiyatlar onaylandı.
 - [ ] 4.3 👨🤖 Ürünleri App Store Connect'e tek tek gireriz. Bilgileri ben hazırlarım, baban kaydeder.
 - [ ] 4.4 🤖 Oyuna Apple satın alma sistemini (StoreKit) bağlarım.
 - [ ] 4.5 🤖 **Satın alımları geri yükle** butonu eklerim. Apple bunu zorunlu tutuyor: telefon değişince reklamsız gibi kalıcı ürünler geri gelmeli.
@@ -64,7 +64,7 @@ Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESA
 - [x] 6.2 🤖 Ayarlarda **🗑️ Verilerimi sil** butonu var. Buluttaki kaydı, bütün sıralama skorlarını, arkadaş kodunu, hediyeleri, hayalet yarışını, takım üyeliğini ve telefondaki kaydı siler; sonra oyun baştan başlar.
 - [ ] 6.3 🤖 App Store Connect'teki **gizlilik soruları** için cevapları hazırlarım, 👨 baban girer.
 - [ ] 6.4 🤖👨 **Yaş derecelendirmesi** sorularını cevaplarız. Oyun şiddet içermiyor, büyük ihtimalle 4+ veya 9+ çıkar.
-- [ ] 6.5 🧒 Karar ver: oyun "Çocuklar" kategorisine girmesin. Orada reklam kuralları çok sıkı; normal **Oyunlar** kategorisi daha uygun.
+- [x] 6.5 🧒 Karar: oyun "Çocuklar" kategorisine girmiyor, normal **Oyunlar** kategorisinde.
 
 ## 7. App Store sayfası 🤖🧒
 - [x] 7.1 🤖 Uygulamanın adı, alt başlığı, tanıtım metni ve açıklaması 10 dilde yazıldı: [APP_STORE_METNI.md](APP_STORE_METNI.md)
@@ -75,7 +75,8 @@ Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESA
 - [x] 7.5 🤖 3 tanıtım videosu hazır (25–30 saniye, App Store boyutunda). Henüz müzikleri yok.
 - [x] 7.5b 🤖 12 farklı uygulama ikonu çizildi; 🧒 3 numara (Roket) seçildi.
 - [x] 7.6 🤖 Kategori seçildi: Oyunlar → Gündelik (Casual), ikinci kategori Bulmaca. Oyun ücretsiz, içinde satın almalar var. 👨 Baban App Store Connect'te seçecek.
-- [ ] 7.7 🤖 Destek sayfası adresini ekleyip çalıştığını kontrol ederim. Bu sayfa olarak sitede bir "Yardım" sayfası kullanılabilir.
+- [x] 7.7 🤖 Yardım sayfası: https://spaceemir.github.io/kule-dengesi/help.html (Türkçe ve İngilizce). Oyunda Ayarlar → ❓ Yardım ve destek. App Store'daki **Support URL** bu adres.
+  - [ ] 👨🧒 İletişim e-postası belli olunca sayfaya eklenecek (gizlilik sayfasıyla aynı adres).
 
 ## 8. TestFlight: arkadaşlarla deneme 🤖🧒
 TestFlight, oyunu mağazaya çıkmadan önce başkalarına denetmek için Apple'ın uygulaması.
