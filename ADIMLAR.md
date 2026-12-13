@@ -67,14 +67,14 @@ Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESA
 - [ ] 6.5 🧒 Karar ver: oyun "Çocuklar" kategorisine girmesin. Orada reklam kuralları çok sıkı; normal **Oyunlar** kategorisi daha uygun.
 
 ## 7. App Store sayfası 🤖🧒
-- [ ] 7.1 🤖 Uygulamanın adı, alt başlığı ve açıklamasını yazarım, 10 dile çeviririm.
-- [ ] 7.2 🤖 Arama için anahtar kelimeleri seçerim (örneğin kule, blok, denge, inşa).
+- [x] 7.1 🤖 Uygulamanın adı, alt başlığı, tanıtım metni ve açıklaması 10 dilde yazıldı: [APP_STORE_METNI.md](APP_STORE_METNI.md)
+- [x] 7.2 🤖 Arama için anahtar kelimeler 10 dilde seçildi (aynı dosyada).
 - [x] 7.3 🤖 **Ekran görüntüleri** hazır: 43 oyun ekranı ve üstünde yazı olan 20 App Store resmi. Liste: [PICTURES.md](PICTURES.md)
 - [x] 7.4 🧒 Seçildi: **ikon 3 (Roket)**, 10 App Store resmi ve video 2 (Gezegenler). Seçilen resimler sırayla [pictures/secilen/](pictures/secilen/) klasöründe.
   - [x] Roket ikonu iPhone uygulamasına, açılış ekranına ve web sitesine kondu.
 - [x] 7.5 🤖 3 tanıtım videosu hazır (25–30 saniye, App Store boyutunda). Henüz müzikleri yok.
 - [x] 7.5b 🤖 12 farklı uygulama ikonu çizildi; 🧒 3 numara (Roket) seçildi.
-- [ ] 7.6 🤖 Kategoriyi seçerim: Oyunlar → Gündelik (Casual). Oyun ücretsiz olacak, içinde satın almalar olacak.
+- [x] 7.6 🤖 Kategori seçildi: Oyunlar → Gündelik (Casual), ikinci kategori Bulmaca. Oyun ücretsiz, içinde satın almalar var. 👨 Baban App Store Connect'te seçecek.
 - [ ] 7.7 🤖 Destek sayfası adresini ekleyip çalıştığını kontrol ederim. Bu sayfa olarak sitede bir "Yardım" sayfası kullanılabilir.
 
 ## 8. TestFlight: arkadaşlarla deneme 🤖🧒
@@ -103,4 +103,6 @@ TestFlight, oyunu mağazaya çıkmadan önce başkalarına denetmek için Apple'
 ---
 
 **Şu an sıradaki iş:** 1. adım. Babanın Apple Developer hesabını açması gerekiyor; acelesi yok. O beklerken yapabileceğim kod işleri:
-- 7.1: App Store açıklaması
+- 7.7: Destek için Yardım sayfası
+- 6.3: Gizlilik sorularının cevapları
+- 4.1: Satılacak ürünlerin listesi
