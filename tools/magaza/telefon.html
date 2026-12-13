@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* iPhone ana ekranı (440×956 pt, 6.9"). telefon.mjs bunu ×3 çekip gerçek boyutta resim yapar. */
+html,body{margin:0;width:440px;height:956px;overflow:hidden;font-family:-apple-system,'SF Pro Text',sans-serif;-webkit-font-smoothing:antialiased}
+#scr{position:relative;width:440px;height:956px;overflow:hidden}
+.wall{position:absolute;inset:0}
+.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.75}
+.status{position:absolute;top:0;left:0;right:0;height:54px;color:#fff;font-weight:600;font-size:17px}
+.status .time{position:absolute;left:52px;top:19px;letter-spacing:-.2px}
+.island{position:absolute;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;background:#000;border-radius:20px}
+.status .right{position:absolute;right:34px;top:21px;display:flex;gap:6px;align-items:center}
+.bars{display:flex;gap:2px;align-items:flex-end;height:12px}.bars i{display:block;width:3px;background:#fff;border-radius:1px}
+.batt{width:25px;height:12px;border:1.5px solid #fffa;border-radius:4px;position:relative;box-sizing:border-box;padding:1.5px}
+.batt b{display:block;height:100%;width:80%;background:#fff;border-radius:1.5px}
+.batt:after{content:'';position:absolute;right:-4px;top:3px;width:2px;height:4px;background:#fffa;border-radius:0 1px 1px 0}
+.grid{position:absolute;left:24px;top:72px;width:392px;display:grid;grid-template-columns:repeat(4,98px);grid-auto-rows:104px}
+.app{display:flex;flex-direction:column;align-items:center;position:relative}
+.ic{width:64px;height:64px;border-radius:14.3px;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden;position:relative}
+.ic img{width:100%;height:100%;display:block}
+.lb{margin-top:6px;color:#fff;font-size:12px;font-weight:500;text-shadow:0 1px 3px #0006;white-space:nowrap;letter-spacing:-.1px}
+.badge{position:absolute;top:-6px;left:58px;min-width:22px;height:22px;border-radius:11px;background:#ff3b30;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box}
+.widget{grid-column:span 2;grid-row:span 2;margin:0 10px 22px 8px;border-radius:24px;padding:16px 16px;box-sizing:border-box;color:#fff;background:linear-gradient(170deg,#3c7fd6,#6fb2f0)}
+.widget .city{font-size:15px;font-weight:600}.widget .deg{font-size:44px;font-weight:300;line-height:1.1}
+.widget .sky{font-size:13px;font-weight:600;margin-top:22px}.widget .hl{font-size:13px;font-weight:600;opacity:.9}
+.search{position:absolute;left:50%;top:800px;transform:translateX(-50%);padding:6px 14px;border-radius:16px;background:#ffffff38;backdrop-filter:blur(20px);color:#fff;font-size:13px;font-weight:600}
+.dock{position:absolute;left:12px;right:12px;bottom:14px;height:96px;border-radius:38px;background:#ffffff38;backdrop-filter:blur(30px);display:flex;justify-content:space-around;align-items:center;padding:0 14px}
+.home{position:absolute;left:50%;bottom:8px;width:150px;height:5px;margin-left:-75px;background:#fff;border-radius:3px}
+</style></head><body>
+<div id="scr"></div>
+<script>
+// Uydurma, genel uygulamalar (gerçek bir uygulamanın ikonu değil, sadece emoji ve renk)
+const APPS = [
+  ['Mesajlar','💬','linear-gradient(#6de06d,#2fbf3f)',3], ['Kamera','📷','linear-gradient(#e8e8ec,#b8b8c0)'], ['Fotoğraflar','🌼','#fff'], ['Saat','⏰','#1c1c1e'],
+  ['Takvim','🗓️','#fff'], ['Notlar','📝','linear-gradient(#fff9d6,#ffe680)'], ['Harita','🗺️','linear-gradient(#bff0c0,#7fd0f0)'], ['Müzik','🎵','linear-gradient(#ff6a88,#ff2e55)'],
+  ['Hesap','🧮','#2c2c2e'], ['Kitaplar','📚','linear-gradient(#ffa54a,#ff7a1a)'], ['Oyunlar','🎮','linear-gradient(#9b7bff,#5b3fd6)'], ['Podcast','🎙️','linear-gradient(#d36cff,#8a2be2)'],
+  ['Sağlık','❤️','#fff'], ['Cüzdan','💳','#1c1c1e'], ['Ayarlar','⚙️','linear-gradient(#c9c9cf,#8e8e96)'], ['Posta','✉️','linear-gradient(#5ab0ff,#1a7cf0)',12],
+  ['Market','🛍️','linear-gradient(#5ab8ff,#2a6cf0)'], ['Hatırlat','✅','#fff'], ['Hava','⛅','linear-gradient(#4a90e2,#8cc4f5)'], ['Çeviri','🌐','linear-gradient(#3a3a3c,#1c1c1e)'],
+  ['Dosyalar','📁','#fff'], ['Ev','🏠','linear-gradient(#ffb36b,#ff8a3d)'], ['Fitness','🏃','#1c1c1e'], ['Borsa','📈','#1c1c1e'],
+];
+const DOCK = [['Telefon','📞','linear-gradient(#6de06d,#2fbf3f)'], ['Tarayıcı','🧭','linear-gradient(#5ab0ff,#1a7cf0)'], ['Mesajlar','💬','linear-gradient(#6de06d,#2fbf3f)'], ['Müzik','🎵','linear-gradient(#ff6a88,#ff2e55)']];
+const WALLS = [
+  {bg:'linear-gradient(170deg,#2b3a8f 0%,#6a4fc8 45%,#f08a8a 100%)', blobs:[['#ff9ad5',-60,120,300],['#5ad1ff',260,520,320],['#ffd36a',40,700,260]]},
+  {bg:'linear-gradient(170deg,#0e1a2e 0%,#1d3a5c 50%,#20515e 100%)', blobs:[['#2f7fb8',-80,200,300],['#3fb59a',240,600,300],['#6a4fc8',60,820,240]]},
+];
+const appHTML = ([name, emo, bg, badge], {label = true} = {}) =>
+  `<div class="app"><div class="ic" style="background:${bg}">${emo}</div>${badge ? `<div class="badge">${badge}</div>` : ''}${label ? `<div class="lb">${name}</div>` : ''}</div>`;
+const ours = (n, label) => `<div class="app"><div class="ic"><img src="/pictures/icons/icon-${String(n).padStart(2, '0')}.png"></div><div class="lb">${label}</div></div>`;
+
+// n: ikon numarası (1-12), 0 ise hepsi; dark: koyu duvar kağıdı
+function render(n, dark = false){
+  const W = WALLS[dark ? 1 : 0];
+  let cells = [`<div class="widget"><div class="city">İstanbul</div><div class="deg">12°</div><div class="sky">⛅ Parçalı bulutlu</div><div class="hl">Y:14° D:8°</div></div>`];
+  const gen = APPS.slice();
+  const take = () => appHTML(gen.shift());
+  for (let i = 0; i < 4; i++) cells.push(take());              // widget'ın yanındaki 4 uygulama
+  if (n){
+    // 4 satır uygulama; bizimki 2. satırın 2. sütununda (göz önünde ama ortada)
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++)
+      cells.push(r === 1 && c === 1 ? ours(n, 'Tower Balance') : take());
+  } else {
+    for (let i = 1; i <= 12; i++) cells.push(ours(i, 'İkon ' + i));
+    for (let i = 0; i < 4; i++) cells.push(take());
+  }
+  document.getElementById('scr').innerHTML = `
+    <div class="wall" style="background:${W.bg}">${W.blobs.map(([c, x, y, s]) => `<div class="blob" style="background:${c};left:${x}px;top:${y}px;width:${s}px;height:${s}px"></div>`).join('')}</div>
+    <div class="status"><div class="time">9:41</div><div class="island"></div>
+      <div class="right"><div class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></div>
+      <span style="font-size:14px">5G</span><div class="batt"><b></b></div></div></div>
+    <div class="grid">${cells.join('')}</div>
+    <div class="search">🔍 Ara</div>
+    <div class="dock">${DOCK.map(a => appHTML(a, {label:false})).join('')}</div>
+    <div class="home"></div>`;
+  return Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => im.onload = im.onerror = r)));
+}
+</script></body></html>

@@ -37,9 +37,14 @@ Yeniden yapmak için (oyun değişirse): \`node tools/magaza/ekranlar.mjs\`, \`n
 ## 1. İkonlar (${icons.length} tane, 1024×1024)
 Hepsini iPhone'daki gibi yan yana görmek için: [pictures/icons/hepsi.png](pictures/icons/hepsi.png)
 
-| No | İkon | Açıklama |
-|---|---|---|
-${icons.map((f, i) => `| ${i + 1} | <img src="pictures/icons/${f}" width="120"> | [${f}](pictures/icons/${f}): ${ICON_NAMES[i] || ''} |`).join('\n')}
+**Telefonda gerçek boyutu:** Aşağıdaki büyük resimler ikonu çok büyük gösteriyor. iPhone'da ikon parmak ucu kadar küçük olur.
+"Telefonda" sütunundaki resimler, ikonun diğer uygulamaların arasında **gerçek boyutta** nasıl göründüğünü gösteriyor.
+Onları telefonunda açarsan ekranın tamamını kaplar ve tam gerçekteki gibi görünür.
+12 ikon aynı ekranda: [açık duvar kağıdı](pictures/icons/telefonda-hepsi.jpg) · [koyu duvar kağıdı](pictures/icons/telefonda-hepsi-koyu.jpg)
+
+| No | İkon | Telefonda | Açıklama |
+|---|---|---|---|
+${icons.map((f, i) => { const t = `telefonda-${String(i + 1).padStart(2, '0')}.jpg`; return `| ${i + 1} | <img src="pictures/icons/${f}" width="120"> | <a href="pictures/icons/${t}"><img src="pictures/icons/${t}" width="110"></a> | [${f}](pictures/icons/${f}): ${ICON_NAMES[i] || ''} |`; }).join('\n')}
 
 ---
 

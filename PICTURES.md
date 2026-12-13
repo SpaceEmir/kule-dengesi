@@ -12,20 +12,25 @@ Yeniden yapmak için (oyun değişirse): `node tools/magaza/ekranlar.mjs`, `node
 ## 1. İkonlar (12 tane, 1024×1024)
 Hepsini iPhone'daki gibi yan yana görmek için: [pictures/icons/hepsi.png](pictures/icons/hepsi.png)
 
-| No | İkon | Açıklama |
-|---|---|---|
-| 1 | <img src="pictures/icons/icon-01.png" width="120"> | [icon-01.png](pictures/icons/icon-01.png): Klasik: mavi gökyüzü, renkli kule ve yıldız |
-| 2 | <img src="pictures/icons/icon-02.png" width="120"> | [icon-02.png](pictures/icons/icon-02.png): Vinç: gece, ay ve vinçte sallanan blok |
-| 3 | <img src="pictures/icons/icon-03.png" width="120"> | [icon-03.png](pictures/icons/icon-03.png): Roket: uzayda kuleden kalkan roket |
-| 4 | <img src="pictures/icons/icon-04.png" width="120"> | [icon-04.png](pictures/icons/icon-04.png): Kedi: gün batımında kulenin tepesinde kedi |
-| 5 | <img src="pictures/icons/icon-05.png" width="120"> | [icon-05.png](pictures/icons/icon-05.png): Sade: sarı zemin, üç büyük blok |
-| 6 | <img src="pictures/icons/icon-06.png" width="120"> | [icon-06.png](pictures/icons/icon-06.png): Gezegen: halkalı gezegenin üstünde ince kule |
-| 7 | <img src="pictures/icons/icon-07.png" width="120"> | [icon-07.png](pictures/icons/icon-07.png): Eğik kule: yeşil zemin, dengede duran eğri kule |
-| 8 | <img src="pictures/icons/icon-08.png" width="120"> | [icon-08.png](pictures/icons/icon-08.png): TB: bloklardan yapılmış Tower Balance harfleri |
-| 9 | <img src="pictures/icons/icon-09.png" width="120"> | [icon-09.png](pictures/icons/icon-09.png): Bulutların üstü: bulutlardan yükselen kule ve güneş |
-| 10 | <img src="pictures/icons/icon-10.png" width="120"> | [icon-10.png](pictures/icons/icon-10.png): Mükemmel: mor zemin, tam üstüne oturan bloklar ve parıltılar |
-| 11 | <img src="pictures/icons/icon-11.png" width="120"> | [icon-11.png](pictures/icons/icon-11.png): Buzul: buz blokları ve kar taneleri |
-| 12 | <img src="pictures/icons/icon-12.png" width="120"> | [icon-12.png](pictures/icons/icon-12.png): Altın taç: kulenin tepesinde parlayan altın taç |
+**Telefonda gerçek boyutu:** Aşağıdaki büyük resimler ikonu çok büyük gösteriyor. iPhone'da ikon parmak ucu kadar küçük olur.
+"Telefonda" sütunundaki resimler, ikonun diğer uygulamaların arasında **gerçek boyutta** nasıl göründüğünü gösteriyor.
+Onları telefonunda açarsan ekranın tamamını kaplar ve tam gerçekteki gibi görünür.
+12 ikon aynı ekranda: [açık duvar kağıdı](pictures/icons/telefonda-hepsi.jpg) · [koyu duvar kağıdı](pictures/icons/telefonda-hepsi-koyu.jpg)
+
+| No | İkon | Telefonda | Açıklama |
+|---|---|---|---|
+| 1 | <img src="pictures/icons/icon-01.png" width="120"> | <a href="pictures/icons/telefonda-01.jpg"><img src="pictures/icons/telefonda-01.jpg" width="110"></a> | [icon-01.png](pictures/icons/icon-01.png): Klasik: mavi gökyüzü, renkli kule ve yıldız |
+| 2 | <img src="pictures/icons/icon-02.png" width="120"> | <a href="pictures/icons/telefonda-02.jpg"><img src="pictures/icons/telefonda-02.jpg" width="110"></a> | [icon-02.png](pictures/icons/icon-02.png): Vinç: gece, ay ve vinçte sallanan blok |
+| 3 | <img src="pictures/icons/icon-03.png" width="120"> | <a href="pictures/icons/telefonda-03.jpg"><img src="pictures/icons/telefonda-03.jpg" width="110"></a> | [icon-03.png](pictures/icons/icon-03.png): Roket: uzayda kuleden kalkan roket |
+| 4 | <img src="pictures/icons/icon-04.png" width="120"> | <a href="pictures/icons/telefonda-04.jpg"><img src="pictures/icons/telefonda-04.jpg" width="110"></a> | [icon-04.png](pictures/icons/icon-04.png): Kedi: gün batımında kulenin tepesinde kedi |
+| 5 | <img src="pictures/icons/icon-05.png" width="120"> | <a href="pictures/icons/telefonda-05.jpg"><img src="pictures/icons/telefonda-05.jpg" width="110"></a> | [icon-05.png](pictures/icons/icon-05.png): Sade: sarı zemin, üç büyük blok |
+| 6 | <img src="pictures/icons/icon-06.png" width="120"> | <a href="pictures/icons/telefonda-06.jpg"><img src="pictures/icons/telefonda-06.jpg" width="110"></a> | [icon-06.png](pictures/icons/icon-06.png): Gezegen: halkalı gezegenin üstünde ince kule |
+| 7 | <img src="pictures/icons/icon-07.png" width="120"> | <a href="pictures/icons/telefonda-07.jpg"><img src="pictures/icons/telefonda-07.jpg" width="110"></a> | [icon-07.png](pictures/icons/icon-07.png): Eğik kule: yeşil zemin, dengede duran eğri kule |
+| 8 | <img src="pictures/icons/icon-08.png" width="120"> | <a href="pictures/icons/telefonda-08.jpg"><img src="pictures/icons/telefonda-08.jpg" width="110"></a> | [icon-08.png](pictures/icons/icon-08.png): TB: bloklardan yapılmış Tower Balance harfleri |
+| 9 | <img src="pictures/icons/icon-09.png" width="120"> | <a href="pictures/icons/telefonda-09.jpg"><img src="pictures/icons/telefonda-09.jpg" width="110"></a> | [icon-09.png](pictures/icons/icon-09.png): Bulutların üstü: bulutlardan yükselen kule ve güneş |
+| 10 | <img src="pictures/icons/icon-10.png" width="120"> | <a href="pictures/icons/telefonda-10.jpg"><img src="pictures/icons/telefonda-10.jpg" width="110"></a> | [icon-10.png](pictures/icons/icon-10.png): Mükemmel: mor zemin, tam üstüne oturan bloklar ve parıltılar |
+| 11 | <img src="pictures/icons/icon-11.png" width="120"> | <a href="pictures/icons/telefonda-11.jpg"><img src="pictures/icons/telefonda-11.jpg" width="110"></a> | [icon-11.png](pictures/icons/icon-11.png): Buzul: buz blokları ve kar taneleri |
+| 12 | <img src="pictures/icons/icon-12.png" width="120"> | <a href="pictures/icons/telefonda-12.jpg"><img src="pictures/icons/telefonda-12.jpg" width="110"></a> | [icon-12.png](pictures/icons/icon-12.png): Altın taç: kulenin tepesinde parlayan altın taç |
 
 ---
 
