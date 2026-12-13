@@ -103,6 +103,7 @@
 
   <div id="app" class="hidden">
     <div class="cards" id="cards"></div>
+    <div id="reports"></div>
     <p class="note">Satır başlığına tıklayınca sıralanır. Bir oyuncuya tıklayınca bütün bilgileri aşağıda açılır. ·
       Satın almalar şimdilik <b>test modunda</b> (gerçek para alınmadı). Oynama süresi ve satın alma geçmişi 6 Aralık 2026'dan itibaren kaydediliyor.</p>
     <div class="tablewrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
@@ -462,6 +463,39 @@ function sendEdit(p){
   };
 }
 
+// ----- Şikayetler: oyuncular sıralamada uygunsuz bulduğu adları şikayet eder -----
+let reports = [];
+const boardName = b => b === 'endless' ? 'Sonsuz Kule' : b.startsWith('w') ? 'Haftalık ' + b.slice(1) : b.startsWith('t') ? 'Turnuva ' + b.slice(1) : b === 'teams' ? 'Takım adı' : b.startsWith('team:') ? 'Takım üyesi' : b;
+async function loadReports(){
+  try { reports = (await F.getDocs(F.collection(db, 'reports'))).docs.map(d => ({id:d.id, ...d.data()})); }
+  catch (e){ reports = []; console.warn('Şikayetler:', e); }
+  renderReports();
+}
+function renderReports(){
+  const box = $('reports'), by = {};
+  for (const r of reports) (by[r.to] = by[r.to] || []).push(r);
+  const list = Object.entries(by).sort((a, b) => b[1].length - a[1].length);
+  if (!list.length){ box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="box" style="margin-bottom:16px;border-color:#ef7b6c88"><h3>🚩 Şikayet edilen adlar (${list.length})</h3>
+    <p class="note" style="margin-top:0">Uygunsuz bir adsa: <b>Skoru sil</b> (sıralamadan kalkar) ya da oyuncunun kaydını açıp takma adını değiştir. Sorun yoksa <b>Kapat</b>.</p>
+    ${list.map(([to, rs]) => { const r = rs[0], pl = players.find(p => p.uid === to), canDel = /^(endless|[wt]\d{4}-\d{2}-\d{2})$/.test(r.board);
+      return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)">
+        <b>${esc(r.name)}</b> <span class="pill r">${rs.length} şikayet</span> <span class="note">${esc(boardName(r.board))}</span>
+        <span style="flex:1"></span>
+        ${pl ? `<button class="ghost" data-open="${esc(pl.code)}">👤 Kaydını aç</button>` : ''}
+        ${canDel ? `<button class="ghost" data-del="${esc(to)}" data-b="${esc(r.board)}">🗑️ Skoru sil</button>` : ''}
+        <button class="ghost" data-close="${esc(to)}">✓ Kapat</button></div>`; }).join('')}</div>`;
+  box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { selCode = b.dataset.open; renderTable(); renderDetail(); $('detail').scrollIntoView({behavior:'smooth'}); });
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('Bu oyuncunun skoru sıralamadan silinsin mi?')) return;
+    try { await F.deleteDoc(F.doc(db, 'boards', b.dataset.b, 'scores', b.dataset.del)); b.textContent = '✅ Silindi'; b.disabled = true; }
+    catch (e){ alert('Silinemedi: ' + (e.code || e.message)); } });
+  box.querySelectorAll('[data-close]').forEach(b => b.onclick = async () => {
+    const rs = by[b.dataset.close];
+    try { await Promise.all(rs.map(r => F.deleteDoc(F.doc(db, 'reports', r.id)))); reports = reports.filter(r => r.to !== b.dataset.close); renderReports(); }
+    catch (e){ alert('Kapatılamadı: ' + (e.code || e.message)); } });
+}
+
 async function load(){
   $('status').textContent = 'Yükleniyor…';
   await auth.authStateReady();
@@ -472,7 +506,7 @@ async function load(){
     players = snap.docs.map(derive);
     $('lock').classList.add('hidden'); $('app').classList.remove('hidden');
     $('status').textContent = `${players.length} oyuncu · ${new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'})}`;
-    renderTable(); renderDetail();
+    renderTable(); renderDetail(); loadReports();
   } catch (e){
     if (e.code === 'permission-denied'){
       $('app').classList.add('hidden'); $('lock').classList.remove('hidden'); $('myUid').textContent = auth.currentUser.uid; $('status').textContent = '';

@@ -119,6 +119,7 @@ small{opacity:.75}
 /* Görevler */
 .lblist{display:flex;flex-direction:column;gap:4px;width:300px;max-width:88vw}
 .lbrow{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:10px;padding:8px 12px;font-size:15px}
+.lbrow.tap{cursor:pointer}
 .lbrow .r{min-width:30px;font-weight:800;opacity:.85;text-align:left}
 .lbrow .n{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbrow .s{font-weight:800;color:#ffd54a}
@@ -134,6 +135,10 @@ small{opacity:.75}
 .tile:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
 .tile i{font-style:normal;font-size:24px;line-height:1}
 .wheelbox{position:relative;width:280px;height:280px}
+.whodds{background:#ffffff14;border-radius:12px;padding:8px 14px;font-size:13px;width:250px;box-sizing:border-box}
+.whodds b{display:block;margin-bottom:4px}
+.whodds div{display:grid;grid-template-columns:1fr auto;gap:1px 10px;text-align:left;white-space:nowrap}
+.whodds div span:nth-child(even){text-align:right;opacity:.85}
 #wheelCv{width:280px;height:280px;border-radius:50%;box-shadow:0 0 0 6px #ffd54a,0 0 0 10px #1b2a4a,0 8px 24px #0008;transition:transform 4.2s cubic-bezier(.12,.8,.18,1)}
 .wpin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:30px solid #ff4d6d;filter:drop-shadow(0 2px 2px #0008);z-index:2}
 .whub{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#1b2a4a;border:4px solid #ffd54a;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:20px}
@@ -447,6 +452,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div id="whPieces" class="stats" style="margin-top:6px"></div>
   <button id="whSpin" class="btn big">Çevir!</button>
   <div id="whNote" class="note"></div>
+  <div id="whOdds" class="whodds notx"></div>
   <button id="whBuy" class="btn gold">🎡 3 çevirme al · ₺6,99</button>
   <button id="whBack" class="btn">Menü</button>
 </div>
@@ -477,6 +483,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   </div>
   <div id="lbTeam" class="hidden" style="display:flex;flex-direction:column;gap:8px;align-items:center"></div>
   <div id="lbList" class="lblist"></div>
+  <div class="note" style="max-width:300px">🚩 Uygunsuz bir ad görürsen üstüne dokun</div>
   <button id="lbBack" class="btn">Menü</button>
 </div>
 
@@ -673,6 +680,8 @@ function toLX(en){
 const EXACT = {
   'Evet':'Yes',
   '❓ Yardım ve destek':'❓ Help & support', 'Sık sorulan sorular, bize ulaş':'FAQ and contact', 'Aç':'Open',
+  'Kazanma şansları':'Chances to win', 'Gökkuşağı parçası':'Rainbow piece',
+  'Gizlenen oyuncu':'Hidden player', 'Bu ad uygunsuz mu? Şikayet edersen bu ad sana bir daha gösterilmez.':'Is this name inappropriate? If you report it, you won\'t see it again.', 'Şikayet et':'Report', 'Şikayet edildi':'Reported', 'Teşekkürler! İnceleyeceğiz.':'Thanks! We\'ll take a look.', '🚩 Uygunsuz bir ad görürsen üstüne dokun':'🚩 See an inappropriate name? Tap it',
   'Gizlilik politikası':'Privacy policy', '🔒 Gizlilik politikası':'🔒 Privacy policy', 'Oyunun hangi bilgileri sakladığı':'What information the game stores', 'Oku':'Read', 'Verilerimi sil':'Delete my data', '🗑️ Verilerimi sil':'🗑️ Delete my data', 'Bütün ilerlemeni ve buluttaki bilgilerini siler':'Deletes all your progress and your cloud data', 'Sil':'Delete', 'Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?':'All your progress, coins, purchases and cloud data will be deleted. This cannot be undone. Are you sure?', 'Son kez soruyoruz: her şey silinsin mi?':'Last check: delete everything?', 'Siliniyor…':'Deleting…', 'Lütfen bekle':'Please wait', 'Silmek için internet gerekli':'You need an internet connection to delete', 'Silinemedi':'Could not delete', 'Biraz sonra tekrar dene':'Try again a bit later', 'Bütün bilgilerin silindi. Oyun baştan başlayacak.':'All your data has been deleted. The game will start over.',
   'Başlangıç Paketi':'Starter Pack', 'Günün indirimi: %50':'Deal of the day: 50% off', 'Göster':'Show', '📨 Davet et: ikiniz de 100 jeton!':'📨 Invite: you both get 100 coins!',
   "Tower Balance'ı oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!":'Play Tower Balance! If you join with this link we both get 100 coins!', 'Yeni arkadaşın':'Your new friend', 'Davet ödülü!':'Invite reward!',
@@ -928,6 +937,8 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
+  'Hidden player':'Ausgeblendeter Spieler', 'Is this name inappropriate? If you report it, you won\'t see it again.':'Ist dieser Name unangemessen? Wenn du ihn meldest, siehst du ihn nicht mehr.', 'Report':'Melden', 'Reported':'Gemeldet', 'Thanks! We\'ll take a look.':'Danke! Wir sehen es uns an.', '🚩 See an inappropriate name? Tap it':'🚩 Unangemessener Name? Tippe darauf',
+  'Chances to win':'Gewinnchancen', 'Rainbow piece':'Regenbogen-Teil',
   '❓ Help & support':'❓ Hilfe & Support', 'FAQ and contact':'Häufige Fragen und Kontakt', 'Open':'Öffnen',
   'Yes':'Ja',
   'Privacy policy':'Datenschutzerklärung', '🔒 Privacy policy':'🔒 Datenschutzerklärung', 'What information the game stores':'Welche Daten das Spiel speichert', 'Read':'Lesen', 'Delete my data':'Meine Daten löschen', '🗑️ Delete my data':'🗑️ Meine Daten löschen', 'Deletes all your progress and your cloud data':'Löscht deinen ganzen Fortschritt und deine Cloud-Daten', 'Delete':'Löschen', 'All your progress, coins, purchases and cloud data will be deleted. This cannot be undone. Are you sure?':'Dein ganzer Fortschritt, deine Münzen, Käufe und Cloud-Daten werden gelöscht. Das kann nicht rückgängig gemacht werden. Bist du sicher?', 'Last check: delete everything?':'Letzte Frage: Alles löschen?', 'Deleting…':'Wird gelöscht…', 'Please wait':'Bitte warten', 'You need an internet connection to delete':'Zum Löschen brauchst du Internet', 'Could not delete':'Löschen fehlgeschlagen', 'Try again a bit later':'Versuch es später noch einmal', 'All your data has been deleted. The game will start over.':'Alle deine Daten wurden gelöscht. Das Spiel beginnt von vorn.',
@@ -3447,7 +3458,7 @@ function renderTour(){
     const snap = await F.getDocs(F.query(F.collection(db, 'boards', 't' + T.id, 'scores'), F.orderBy('score', 'desc'), F.limit(10)));
     if (seq !== lbSeq) return;
     box.innerHTML = '';
-    snap.docs.forEach((dd, i) => { const v = dd.data(); box.appendChild(lbRow(i + 1, v.name, v.score, dd.id === uid)); });
+    snap.docs.forEach((dd, i) => { const v = dd.data(); box.appendChild(lbRow(i + 1, v.name, v.score, dd.id === uid, {id:dd.id, board:'t' + T.id})); });
     if (!snap.size) box.innerHTML = `<div class="lbgap">${T.active ? 'Henüz kimse yok. İlk sen ol!' : 'Turnuva cumartesi başlıyor'}</div>`;
   })().catch(e => { console.warn('Turnuva:', e); if (seq === lbSeq) box.innerHTML = '<div class="lbgap">İnternet yok ya da bağlanılamadı</div>'; });
 }
@@ -4233,6 +4244,10 @@ function renderWheel(){
   else { b.textContent = 'Yarın yine gel!'; b.disabled = true; b.className = 'btn'; }
   $('whNote').textContent = save.whFree && save.whAd && !(save.whSpins > 0) ? 'Her gün 1 ücretsiz çevirme hakkın var' : '';
   $('whBuy').textContent = `🎡 ${SPIN_PACK} ${tx('çevirme al')} · ${SPIN_PRICE}`; $('whBuy').disabled = whBusy;
+  // Apple kuralı (3.1.1): parayla alınan rastgele ödüllerde her ödülün çıkma ihtimali satın almadan önce gösterilmeli
+  const tot = WHEEL.reduce((t, sg) => t + sg.w, 0), pct = w => { const v = w/tot*100; return '%' + (Number.isInteger(v) ? v : v.toFixed(1)); };
+  const name = sg => sg.coins ? `${sg.coins} ${tx('jeton')}` : sg.pw ? tx(POWERS[sg.pw].name) : own ? `75 ${tx('jeton')}` : '🧩 ' + tx('Gökkuşağı parçası');
+  $('whOdds').innerHTML = `<b>🎲 ${tx('Kazanma şansları')}</b><div>${WHEEL.map(sg => `<span>${name(sg)}</span><span>${pct(sg.w)}</span>`).join('')}</div>`;
   b.disabled = b.disabled || whBusy;
 }
 function spinWheel(){
@@ -4526,12 +4541,27 @@ async function lbSubmit(k){
   await F.setDoc(F.doc(db, 'boards', b, 'scores', uid), {name:lbName(), score, t:F.serverTimestamp()});
   save.lbs[k] = sig; persist();
 }
-function lbRow(rank, name, score, me){
+// who = {id, board}: başka bir oyuncunun (ya da takımın) satırı. Dokununca şikayet edip gizleyebilirsin.
+function lbRow(rank, name, score, me, who){
   const r = document.createElement('div'); r.className = 'lbrow' + (me ? ' me' : '');
   const a = document.createElement('div'); a.className = 'r'; a.textContent = ['🥇', '🥈', '🥉'][rank - 1] || rank + '.';
-  const n = document.createElement('div'); n.className = 'n notx'; n.textContent = name;
+  const hid = who && !me && (save.hidden || []).includes(who.id);
+  const n = document.createElement('div'); n.className = 'n notx'; n.textContent = hid ? '🙈 ' + tx('Gizlenen oyuncu') : name;
   const s = document.createElement('div'); s.className = 's'; s.textContent = score;
-  r.append(a, n, s); return r;
+  r.append(a, n, s);
+  if (who && !me && !hid){ r.classList.add('tap'); r.onclick = () => { initAudio(); reportName(who, name); }; }
+  return r;
+}
+// Apple kuralı (1.2): oyuncular başkalarının uygunsuz adlarını şikayet edip gizleyebilmeli.
+// Şikayet buluta yazılır (reports), yönetici sayfasında görünür. Ad bu telefonda hemen gizlenir.
+async function reportName(who, name){
+  if (!(await ask(`“${name}” · ${tx('Bu ad uygunsuz mu? Şikayet edersen bu ad sana bir daha gösterilmez.')}`, tx('Şikayet et'), true))) return;
+  save.hidden = save.hidden || []; if (!save.hidden.includes(who.id)) save.hidden.push(who.id); persist();
+  toast('🚩 ' + tx('Şikayet edildi'), tx('Teşekkürler! İnceleyeceğiz.'));
+  try { const {F, db, uid} = await cloud();
+    await F.setDoc(F.doc(db, 'reports', uid + '_' + who.id), {to:who.id, name:String(name).slice(0, 30), board:who.board, by:uid, t:F.serverTimestamp()});
+  } catch (e){ console.warn('Şikayet gönderilemedi:', e); }
+  if (!$('lb').classList.contains('hidden')) renderLB(); else if (!$('tour').classList.contains('hidden')) show('tour');
 }
 async function renderLB(){
   document.querySelectorAll('.lbtab').forEach(t => t.classList.toggle('on', t.dataset.lb === lbTab));
@@ -4581,7 +4611,7 @@ async function renderBoard(box, seq, k, mine){
     if (seq !== lbSeq) return;
     box.innerHTML = '';
     let found = false;
-    snap.docs.forEach((d, i) => { const v = d.data(), isMe = d.id === uid; found = found || isMe; box.appendChild(lbRow(i + 1, v.name, v.score, isMe)); });
+    snap.docs.forEach((d, i) => { const v = d.data(), isMe = d.id === uid; found = found || isMe; box.appendChild(lbRow(i + 1, v.name, v.score, isMe, {id:d.id, board:lbBoard(k)})); });
     if (!snap.size) box.innerHTML = '<div class="lbgap">Henüz kimse yok. İlk sen ol!</div>';
     if (!found && save.nick && mine > 0){
       const above = (await F.getCountFromServer(F.query(col, F.where('score', '>', mine)))).data().count;
@@ -4818,7 +4848,7 @@ async function renderTeam(box, seq){
     tb.innerHTML = `<div class="item"><div class="info"><b class="notx">🛡️ ${td.name.replace(/[<>&]/g, '')}</b><br><small>Kod: <b class="notx">${save.team.id}</b> · ${Object.keys(td.mem).length}/${TEAM_MAX} üye</small></div><button id="tmCopy" class="btn small">Kopyala</button></div>
       <div class="stats">Bu hafta takım puanı: <b>${sum}</b></div>`;
     const ml = document.createElement('div'); ml.className = 'lblist';
-    Object.entries(td.mem).map(([u, n]) => [u, n, m[u] || 0]).sort((a, b) => b[2] - a[2]).forEach(([u, n, sc], i) => ml.appendChild(lbRow(i + 1, n, sc, u === uid)));
+    Object.entries(td.mem).map(([u, n]) => [u, n, m[u] || 0]).sort((a, b) => b[2] - a[2]).forEach(([u, n, sc], i) => ml.appendChild(lbRow(i + 1, n, sc, u === uid, {id:u, board:'team:' + save.team.id})));
     tb.appendChild(ml);
     const lv = document.createElement('button'); lv.className = 'btn small'; lv.textContent = 'Takımdan ayrıl'; lv.onclick = () => { initAudio(); leaveTeam(); }; tb.appendChild(lv);
     $('tmCopy').onclick = () => { const c = save.team.id; if (navigator.clipboard) navigator.clipboard.writeText(c).then(() => toast('🛡️ ' + tx('Kod kopyalandı'), c), () => {}); };
@@ -4826,7 +4856,7 @@ async function renderTeam(box, seq){
   const snap = await F.getDocs(F.query(F.collection(db, 'tw', wid, 'teams'), F.orderBy('sum', 'desc'), F.limit(20)));
   if (seq !== lbSeq) return;
   box.innerHTML = '<div class="sechead">🏆 Bu haftanın takımları</div>';
-  snap.docs.forEach((d, i) => box.appendChild(lbRow(i + 1, d.data().name, d.data().sum, save.team && d.id === save.team.id)));
+  snap.docs.forEach((d, i) => box.appendChild(lbRow(i + 1, d.data().name, d.data().sum, save.team && d.id === save.team.id, {id:'team:' + d.id, board:'teams'})));
   if (!snap.size) box.innerHTML += '<div class="lbgap">Bu hafta henüz takım puanı yok</div>';
 }
 async function claimTeamPrize(){   // geçen haftanın takım ödülü
