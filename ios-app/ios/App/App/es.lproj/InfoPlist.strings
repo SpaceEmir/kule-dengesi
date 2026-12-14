@@ -1,0 +1,2 @@
+/* iPhone'un "takip izni" sorusundaki açıklama (Magaza.swift → ReklamPlugin) */
+"NSUserTrackingUsageDescription" = "Tower Balance lo usa para mostrarte anuncios más adecuados. El juego funciona igual en ambos casos.";

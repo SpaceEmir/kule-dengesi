@@ -1,7 +1,7 @@
 # Apple'ın soruları ve cevapları
 
 App Store Connect'te uygulamayı ilk kez hazırlarken Apple birkaç soru listesi soruyor. 👨 Baban bu dosyaya bakarak işaretlesin.
-Cevaplar oyunun **şu anki** hâline göre (13 Aralık 2026). Gerçek reklamlar (AdMob, 5. adım) açılınca 🔁 işaretli yerler değişecek; o zaman bu dosyayı güncellerim.
+Cevaplar oyunun **şu anki** hâline göre (14 Aralık 2026). Uygulamada Google AdMob ödüllü reklamları ve iPhone'un takip izni sorusu var (şimdilik Google'ın test reklamlarıyla).
 
 ---
 
@@ -20,18 +20,16 @@ Toplanan bilgi türleri (sadece bunları işaretle):
 | User Content | **Gameplay Content** | Takma ad, skorlar, oyun ilerlemesi (bulut kaydı), kendi yaptığın seviyeler, takım adı | App Functionality | **Yes** | No |
 | Purchases | **Purchase History** | Hangi ürünü aldığın (yönetici sayfasında görünüyor) | App Functionality, Analytics | **Yes** | No |
 | Usage Data | **Product Interaction** | Oynama süresi, geçilen seviyeler | Analytics | **Yes** | No |
+| Identifiers | **Device ID** | Reklam kimliği (Google AdMob; sadece oyuncu takibe izin verirse) | Third-Party Advertising | **Yes** | **Yes** |
+| Usage Data | **Advertising Data** | Hangi reklam gösterildi, izlendi mi (Google AdMob) | Third-Party Advertising | No | **Yes** |
+| Location | **Coarse Location** | IP adresinden yaklaşık konum (Google AdMob) | Third-Party Advertising | No | **Yes** |
+| Diagnostics | **Crash Data**, **Performance Data** | Reklam aracının hata bilgileri (Google AdMob) | App Functionality | No | No |
 
-Bunları **işaretleme** (oyun toplamıyor): Contact Info (ad, e-posta, telefon), Health, Financial Info (kart bilgisi Apple'da kalır), Location, Sensitive Info, Contacts, Emails or Text Messages, Photos or Videos, Audio, Browsing History, Search History, Diagnostics, Device ID, Advertising Data.
+Bunları **işaretleme** (oyun toplamıyor): Contact Info (ad, e-posta, telefon), Health, Financial Info (kart bilgisi Apple'da kalır), Precise Location, Sensitive Info, Contacts, Emails or Text Messages, Photos or Videos, Audio, Browsing History, Search History.
 
-Her türün sonunda gelen sorular:
-- "Is this data linked to the user's identity?" → **Yes** (bulut kaydı ve sıralama oyuncunun kimlik numarasına bağlı)
-- "Do you or your third-party partners use this data for tracking purposes?" → **No**
+Her türün sonunda gelen sorular: tablodaki "Kişiye bağlı mı?" ve "Takip" sütunlarına göre cevapla.
+Takip (Tracking) sadece reklam bilgileri için **Yes**: oyuncu iPhone'un sorusunda izin verirse Google reklam kimliğini kullanır.
 
-🔁 **Gerçek reklamlar (AdMob) eklenince eklenecekler** (Google'ın reklam aracı bunları topluyor):
-- Identifiers → **Device ID** (reklam kimliği, sadece oyuncu izin verirse) → Third-Party Advertising, Linked: Yes, **Tracking: Yes**
-- Usage Data → **Advertising Data** → Third-Party Advertising
-- Location → **Coarse Location** (IP adresinden kaba konum) → Third-Party Advertising
-- Diagnostics → **Crash Data**, **Performance Data** → App Functionality, Analytics
 
 ---
 
@@ -45,7 +43,7 @@ Yer: App Store Connect → Uygulama → **App Information** → Age Rating → E
 | Unrestricted Web Access (serbest internet gezme) | **No** | Oyun sadece kendi Yardım ve Gizlilik sayfalarını açıyor |
 | User-Generated Content (oyuncuların yaptığı içerik) | **Yes** | Takma adlar ve takım adları sıralamada görünüyor. Kötü kelime filtresi, şikayet etme ve gizleme var |
 | Messaging and Chat (mesajlaşma) | **No** | Oyuncular birbirine yazı yazamıyor; sadece hazır hediye (jeton) gönderiliyor |
-| Advertising (reklam) | **No** 🔁 | Şu an gerçek reklam yok. AdMob eklenince **Yes** |
+| Advertising (reklam) | **Yes** | İsteğe bağlı ödüllü reklamlar (Google AdMob) |
 | Profanity or Crude Humor (küfür) | None | |
 | Horror/Fear Themes (korku) | None | |
 | Alcohol, Tobacco, or Drug Use | None | |
@@ -111,6 +109,9 @@ USER-GENERATED CONTENT
 - Nicknames and team names appear on leaderboards. Names are checked by a word filter. Players can tap any name on a leaderboard to report it; the name is hidden for that player at once and the report goes to our moderation page, where we remove the name or score.
 - There is no chat or messaging between players.
 
+ADS
+- Rewarded ads (Google AdMob) are optional: they only play when the player taps a "watch an ad" button. The App Tracking Transparency prompt appears before any ad is loaded. No Ads subscribers get rewards without ads.
+
 ACCOUNT DELETION
 - Settings > "Delete my data" deletes all progress on the device and in the cloud (Guideline 5.1.1(v)).
 
@@ -120,4 +121,4 @@ OTHER
 - Privacy policy: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
-🔁 AdMob eklenince notlara şu satır da eklenecek: *"Rewarded ads are optional. The App Tracking Transparency prompt appears before any ad is loaded."*
+(Notlara reklam satırı eklendi.)

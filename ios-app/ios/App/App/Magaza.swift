@@ -1,12 +1,94 @@
 import UIKit
 import Capacitor
 import StoreKit
+import GoogleMobileAds
+import AppTrackingTransparency
 
-// Oyunun ana ekranı: Capacitor'ın web ekranı + bizim "Magaza" eklentimiz (Apple satın alma, StoreKit 2).
-// Main.storyboard bu sınıfı kullanır.
+// Oyunun ana ekranı: Capacitor'ın web ekranı + bizim eklentilerimiz:
+//   "Magaza": Apple satın alma (StoreKit 2)   ·   "Reklam": Google AdMob ödüllü reklam ve iPhone'un takip izni sorusu
+// SceneDelegate.swift bu sınıfı kullanır.
 class OyunViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(MagazaPlugin())
+        bridge?.registerPluginInstance(ReklamPlugin())
+    }
+}
+
+// Ödüllü reklam: oyuncu isterse izler, sonunda ödül alır (devam etme, 2 katı ödül, jeton…).
+// Reklam birimi kodu oyundan (settings.json → reklam) gelir. Uygulama kodu Info.plist'te: GADApplicationIdentifier.
+// Şimdilik Google'ın TEST kodları kullanılıyor: gerçek para kazanılmaz, "Test Ad" yazan reklamlar çıkar.
+@objc(ReklamPlugin)
+public class ReklamPlugin: CAPPlugin, CAPBridgedPlugin, FullScreenContentDelegate {
+    public let identifier = "ReklamPlugin"
+    public let jsName = "Reklam"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "baslat", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "goster", returnType: CAPPluginReturnPromise),
+    ]
+
+    private var reklam: RewardedAd?
+    private var birim = ""
+    private var odulAlindi = false
+    private var bekleyenCagri: CAPPluginCall?
+    private var basladi = false
+
+    // Önce iPhone'un "takip etmesine izin ver?" sorusu (Apple kuralı), sonra Google reklam sistemi başlar
+    @objc func baslat(_ call: CAPPluginCall) {
+        birim = call.getString("birim") ?? birim
+        DispatchQueue.main.async {
+            let devam = { (izin: String) in
+                if !self.basladi { self.basladi = true; MobileAds.shared.start(completionHandler: nil) }
+                self.yukle()
+                call.resolve(["izin": izin])
+            }
+            if #available(iOS 14, *) {
+                if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+                    ATTrackingManager.requestTrackingAuthorization { durum in DispatchQueue.main.async { devam(Self.izinAdi(durum)) } }
+                } else { devam(Self.izinAdi(ATTrackingManager.trackingAuthorizationStatus)) }
+            } else { devam("eski") }
+        }
+    }
+
+    @available(iOS 14, *)
+    private static func izinAdi(_ d: ATTrackingManager.AuthorizationStatus) -> String {
+        switch d { case .authorized: return "izin"; case .denied: return "red"; case .restricted: return "kisitli"; default: return "sorulmadi" }
+    }
+
+    private func yukle(_ bitince: ((Bool) -> Void)? = nil) {
+        guard !birim.isEmpty else { bitince?(false); return }
+        RewardedAd.load(with: birim, request: Request()) { [weak self] ad, hata in
+            DispatchQueue.main.async {
+                if let hata = hata { CAPLog.print("Reklam yüklenemedi: \(hata.localizedDescription)") }
+                self?.reklam = ad
+                ad?.fullScreenContentDelegate = self
+                bitince?(ad != nil)
+            }
+        }
+    }
+
+    // Reklamı göster. Sonuç: {odul: true} reklam sonuna kadar izlendiyse
+    @objc func goster(_ call: CAPPluginCall) {
+        if let b = call.getString("birim"), !b.isEmpty { birim = b }
+        DispatchQueue.main.async {
+            if self.bekleyenCagri != nil { return call.resolve(["odul": false, "hata": "mesgul"]) }
+            let oynat = {
+                guard let ad = self.reklam, let vc = self.bridge?.viewController else { return call.resolve(["odul": false, "hata": "reklam yok"]) }
+                self.bekleyenCagri = call; self.odulAlindi = false
+                ad.present(from: vc) { self.odulAlindi = true }
+            }
+            if self.reklam != nil { oynat() }
+            else { self.yukle { hazir in if hazir { oynat() } else { call.resolve(["odul": false, "hata": "reklam yok"]) } } }
+        }
+    }
+
+    public func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
+        bekleyenCagri?.resolve(["odul": odulAlindi]); bekleyenCagri = nil
+        reklam = nil; yukle()   // bir sonraki reklamı şimdiden hazırla
+    }
+
+    public func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
+        bekleyenCagri?.resolve(["odul": false, "hata": error.localizedDescription]); bekleyenCagri = nil
+        reklam = nil; yukle()
     }
 }
 

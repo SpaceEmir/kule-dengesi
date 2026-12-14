@@ -41,6 +41,11 @@
     }
   },
 
+  "reklam": {
+    "_bilgi": "Google AdMob ödüllü reklam birimi (iPhone/iPad uygulaması). Şimdilik Google'ın TEST kodu: gerçek para kazanılmaz. Baban AdMob hesabını açınca buraya gerçek kodu yazarız; uygulama kodu da ios-app/ios/App/App/Info.plist içindeki GADApplicationIdentifier'a yazılır.",
+    "ios_odullu_birim": "ca-app-pub-3940256099942544/1712485313"
+  },
+
   "jetonla_alinanlar": {
     "guclendirmeler": {
       "glue":   {"ad": "Yapıştırıcı",     "fiyat": 70},

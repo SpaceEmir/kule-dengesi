@@ -53,15 +53,16 @@ Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESA
 Şu an "Devam et", "2 katını al" ve günlük ödüldeki reklamlar sahte (test kutusu).
 - [ ] 5.1 👨 https://admob.google.com adresinde AdMob hesabı aç. Babanın Google hesabıyla açılır; banka bilgisi de istenir.
 - [ ] 5.2 👨 AdMob'da "Tower Balance (iOS)" uygulamasını ve bir **ödüllü reklam birimi** oluştur. Kimlik numaralarını bana yaz.
-- [ ] 5.3 🤖 Reklam eklentisini uygulamaya kurarım. Önce Google'ın test reklamlarıyla denerim.
-- [ ] 5.4 🤖 Oyundaki sahte reklam kutusunu gerçek reklamla değiştiririm.
-- [ ] 5.5 🤖 Oyunun ilk açılışına iPhone'un **"izin vermiyorum / izin ver"** takip sorusunu eklerim. Apple bunu zorunlu tutuyor.
-- [ ] 5.6 🤖 Reklamsız paketini alanlar reklam görmeden ödül almaya devam eder; bunu kontrol ederim.
+- [x] 5.3 🤖 Google'ın resmi reklam paketi (Google Mobile Ads) uygulamaya kuruldu, Google'ın **test reklamlarıyla** denendi: reklam açıldı, sonunda ödül geldi.
+- [x] 5.4 🤖 Uygulamada sahte reklam kutusu yerine gerçek reklam açılıyor (sitede sahte kutu kalıyor).
+  - [ ] 🤖 Baban AdMob numaralarını verince: uygulama kodunu `Info.plist`'e, reklam birimi kodunu `settings.json` → `reklam` içine yazarım. Avrupa'daki oyuncular için Google'ın izin penceresini (AdMob → Privacy & messaging) de o zaman bağlarım.
+- [x] 5.5 🤖 iPhone'un **takip izni** sorusu eklendi (10 dilde açıklama). Eğitimden sonraki ilk açılışta bir kez sorulur.
+- [x] 5.6 🤖 Reklamsız (ya da aylık paket) olanlar reklam görmeden ödül alır; onlara takip sorusu da sorulmaz.
 
 ## 6. Gizlilik ve kurallar 🤖👨
 - [x] 6.1 🤖 **Gizlilik politikası** sayfası (Türkçe ve İngilizce): https://spaceemir.github.io/kule-dengesi/privacy.html. Oyunda Ayarlar → 🔒 Gizlilik politikası ile açılıyor.
   - [ ] 👨🧒 Sayfaya bir **iletişim e-postası** eklenecek. Apple istiyor. Hangi adresin yazılacağına baban karar versin; bana sadece adresi söyleyin.
-  - [ ] 🤖 Reklamlar (5. adım) eklenince sayfayı güncellerim.
+  - [x] 🤖 Reklamlar ve takip izni sayfaya yazıldı.
 - [x] 6.2 🤖 Ayarlarda **🗑️ Verilerimi sil** butonu var. Buluttaki kaydı, bütün sıralama skorlarını, arkadaş kodunu, hediyeleri, hayalet yarışını, takım üyeliğini ve telefondaki kaydı siler; sonra oyun baştan başlar.
 - [x] 6.3 🤖 **Gizlilik soruları**nın cevapları hazır: [APPLE_CEVAPLAR.md](APPLE_CEVAPLAR.md). 👨 Baban girer.
 - [x] 6.4 🤖 **Yaş derecelendirmesi** cevapları hazır (aynı dosyada). 👨 Baban girer.

@@ -684,6 +684,7 @@ const EXACT = {
   'Kazanma şansları':'Chances to win', 'Gökkuşağı parçası':'Rainbow piece',
   'Gizlenen oyuncu':'Hidden player', 'Bu ad uygunsuz mu? Şikayet edersen bu ad sana bir daha gösterilmez.':'Is this name inappropriate? If you report it, you won\'t see it again.', 'Şikayet et':'Report', 'Şikayet edildi':'Reported', 'Teşekkürler! İnceleyeceğiz.':'Thanks! We\'ll take a look.', '🚩 Uygunsuz bir ad görürsen üstüne dokun':'🚩 See an inappropriate name? Tap it',
   'Onay bekleniyor':'Waiting for approval', 'Onaylanınca ürün kendiliğinden gelecek':'Your item will arrive once it\'s approved', 'Satın alma doğrulanamadı':'Purchase could not be verified', 'Satın alma yapılamadı':'Purchase failed', 'Geri yükleniyor…':'Restoring…', 'Satın alımlar geri yüklendi':'Purchases restored', 'ürün':'items', 'Geri yüklenecek ürün yok':'Nothing to restore', 'Geri yüklenemedi':'Could not restore', 'Aylık paketler ve Reklamsız her ay kendiliğinden yenilenen aboneliklerdir. Ödeme Apple hesabından alınır. Yenilemeden en az 24 saat önce iPhone Ayarlar → [adın] → Abonelikler bölümünden iptal edebilirsin.':'Monthly plans and No Ads are subscriptions that renew automatically every month. Payment is charged to your Apple Account. Cancel at least 24 hours before renewal in iPhone Settings → [your name] → Subscriptions.', 'Kullanım koşulları':'Terms of Use', 'Satın alımları geri yükle':'Restore purchases', '🔄 Satın alımları geri yükle':'🔄 Restore purchases', 'Reklamsız, görünümler ve aboneliklerin geri gelir':'Brings back No Ads, skins and subscriptions', 'Yükle':'Restore',
+  'Şu an reklam yok':'No ad right now',
   'Gizlilik politikası':'Privacy policy', '🔒 Gizlilik politikası':'🔒 Privacy policy', 'Oyunun hangi bilgileri sakladığı':'What information the game stores', 'Oku':'Read', 'Verilerimi sil':'Delete my data', '🗑️ Verilerimi sil':'🗑️ Delete my data', 'Bütün ilerlemeni ve buluttaki bilgilerini siler':'Deletes all your progress and your cloud data', 'Sil':'Delete', 'Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?':'All your progress, coins, purchases and cloud data will be deleted. This cannot be undone. Are you sure?', 'Son kez soruyoruz: her şey silinsin mi?':'Last check: delete everything?', 'Siliniyor…':'Deleting…', 'Lütfen bekle':'Please wait', 'Silmek için internet gerekli':'You need an internet connection to delete', 'Silinemedi':'Could not delete', 'Biraz sonra tekrar dene':'Try again a bit later', 'Bütün bilgilerin silindi. Oyun baştan başlayacak.':'All your data has been deleted. The game will start over.',
   'Başlangıç Paketi':'Starter Pack', 'Günün indirimi: %50':'Deal of the day: 50% off', 'Göster':'Show', '📨 Davet et: ikiniz de 100 jeton!':'📨 Invite: you both get 100 coins!',
   "Tower Balance'ı oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!":'Play Tower Balance! If you join with this link we both get 100 coins!', 'Yeni arkadaşın':'Your new friend', 'Davet ödülü!':'Invite reward!',
@@ -939,6 +940,7 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
+  'No ad right now':'Gerade keine Werbung',
   'Waiting for approval':'Warte auf Bestätigung', 'Your item will arrive once it\'s approved':'Nach der Bestätigung kommt dein Artikel automatisch', 'Purchase could not be verified':'Kauf konnte nicht bestätigt werden', 'Purchase failed':'Kauf fehlgeschlagen', 'Restoring…':'Wird wiederhergestellt…', 'Purchases restored':'Käufe wiederhergestellt', 'items':'Artikel', 'Nothing to restore':'Nichts wiederherzustellen', 'Could not restore':'Wiederherstellen fehlgeschlagen', 'Monthly plans and No Ads are subscriptions that renew automatically every month. Payment is charged to your Apple Account. Cancel at least 24 hours before renewal in iPhone Settings → [your name] → Subscriptions.':'Monatspakete und Keine Werbung sind Abos, die sich jeden Monat automatisch verlängern. Die Zahlung erfolgt über deinen Apple Account. Kündige mindestens 24 Stunden vor der Verlängerung in den iPhone-Einstellungen → [dein Name] → Abonnements.', 'Terms of Use':'Nutzungsbedingungen', 'Restore purchases':'Käufe wiederherstellen', '🔄 Restore purchases':'🔄 Käufe wiederherstellen', 'Brings back No Ads, skins and subscriptions':'Holt Keine Werbung, Designs und Abos zurück', 'Restore':'Laden',
   'Hidden player':'Ausgeblendeter Spieler', 'Is this name inappropriate? If you report it, you won\'t see it again.':'Ist dieser Name unangemessen? Wenn du ihn meldest, siehst du ihn nicht mehr.', 'Report':'Melden', 'Reported':'Gemeldet', 'Thanks! We\'ll take a look.':'Danke! Wir sehen es uns an.', '🚩 See an inappropriate name? Tap it':'🚩 Unangemessener Name? Tippe darauf',
   'Chances to win':'Gewinnchancen', 'Rainbow piece':'Regenbogen-Teil',
@@ -3887,9 +3889,26 @@ document.addEventListener('visibilitychange', notifyCheck);
 // Şimdilik tarayıcıda 5 saniyelik bir TEST reklamı çıkar. Reklamsız alan oyuncu reklam izlemeden ödülü alır.
 const AD_COINS = C('oduller.reklam_izle_jeton', 25), AD_DAILY = C('oduller.reklam_izle_gunde_kac_kez', 5);
 let adActive = false, adReward = null, adTimer = 0;
+// Uygulamada gerçek ödüllü reklam (Google AdMob, Swift tarafı: Magaza.swift → ReklamPlugin). Sitede sahte reklam kutusu.
+const REKLAM = (window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Reklam) || null;
+const AD_UNIT = C('reklam.ios_odullu_birim', 'ca-app-pub-3940256099942544/1712485313');
+let reklamHazir = null;
+// İlk kez: iPhone "takip izni" sorusunu sorar (Apple kuralı), sonra reklam sistemini başlatır
+const reklamStart = () => reklamHazir = reklamHazir || REKLAM.baslat({birim:AD_UNIT}).catch(e => { console.warn('Reklam başlatılamadı:', e); reklamHazir = null; });
+let reklamBusy = false;
+async function nativeAd(onReward){
+  if (reklamBusy) return; reklamBusy = true;
+  try {
+    await reklamStart();
+    const r = await REKLAM.goster({birim:AD_UNIT});
+    if (r.odul) onReward();
+    else if (r.hata) toast('📺 ' + tx('Şu an reklam yok'), tx('Biraz sonra tekrar dene'));
+  } catch (e){ console.warn('Reklam:', e); toast('📺 ' + tx('Şu an reklam yok'), tx('Biraz sonra tekrar dene')); }
+  finally { reklamBusy = false; }
+}
 function showRewardedAd(onReward){
   if (noAds()){ onReward(); return; }
-  // TODO (AdMob): AdMob.showRewardVideoAd() → ödül olayı gelince onReward()
+  if (REKLAM) return nativeAd(onReward);
   adActive = true; adReward = onReward; adTimer = 5;
   $('ad').classList.remove('hidden'); $('adGet').classList.add('hidden'); $('adSkip').classList.remove('hidden');
   tickAd();
@@ -5639,7 +5658,7 @@ appleStart();
 makeGame('menu');
 readInvite();
 const chalLink = readChallenge();
-const firstScreen = () => { if (!save.tut) startTutorial(); else show(dailyInfo().canClaim ? 'daily' : 'menu'); };
+const firstScreen = () => { if (!save.tut) startTutorial(); else { show(dailyInfo().canClaim ? 'daily' : 'menu'); if (REKLAM && !noAds()) setTimeout(reklamStart, 1500); } };
 if (chalLink){ save.tut = true; showChallenge(chalLink); }
 else if (!save.nick) showNick(true, firstScreen);   // ilk açılış: önce takma ad, sonra eğitimli oyun
 else firstScreen();
