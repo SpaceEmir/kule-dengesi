@@ -2,6 +2,7 @@
 //   node tools/magaza/videolar.mjs        (hepsi)
 //   node tools/magaza/videolar.mjs 2      (sadece 2. video)
 // Oyun görünmez Chrome'da kendi kendine oynar; kayıt sırasında üstte Türkçe yazılar çıkar.
+// Sonra müzik eklemek için:  python3 tools/magaza/muzik.py  (oyunun kendi şarkılarından)
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
