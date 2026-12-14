@@ -43,8 +43,9 @@ Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESA
 - [x] 4.1 🤖 Satılacak 27 ürünün listesi, Apple ürün kodları ve 10 dilde adları: [URUNLER.md](URUNLER.md). Fiyatlar `settings.json`'dan gelir.
 - [x] 4.2 🧒 Fiyatlar onaylandı.
 - [ ] 4.3 👨🤖 Ürünleri App Store Connect'e tek tek gireriz. Bilgileri ben hazırlarım, baban kaydeder.
-- [ ] 4.4 🤖 Oyuna Apple satın alma sistemini (StoreKit) bağlarım.
-- [ ] 4.5 🤖 **Satın alımları geri yükle** butonu eklerim. Apple bunu zorunlu tutuyor: telefon değişince reklamsız gibi kalıcı ürünler geri gelmeli.
+- [x] 4.4 🤖 Oyuna Apple satın alma sistemi (StoreKit 2) bağlandı: `ios-app/ios/App/App/Magaza.swift`. Uygulamada ödemeler Apple'dan geçer, fiyatlar oyuncunun ülkesinin parasıyla görünür. Sitede mağaza test modunda kalır.
+  - [ ] 🧒 İstersen dene: Xcode'da projeyi aç, üstteki ▶ (Run) butonuna bas. Xcode'un içindeki deneme mağazasıyla (`Urunler.storekit`) para ödemeden satın alabilirsin.
+- [x] 4.5 🤖 **Satın alımları geri yükle**: Ayarlar'da ve Mağaza'nın altında (sadece uygulamada).
 - [ ] 4.6 🤖🧒 Apple'ın sahte para kullanılan test hesabıyla (Sandbox) her ürünü deneriz.
 - [ ] 4.7 🤖 Uygulamada test modunu kapatırım. Web sitesinde mağaza test modunda kalır, çünkü sitede gerçek satış yapılamıyor.
 
@@ -62,8 +63,9 @@ Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESA
   - [ ] 👨🧒 Sayfaya bir **iletişim e-postası** eklenecek. Apple istiyor. Hangi adresin yazılacağına baban karar versin; bana sadece adresi söyleyin.
   - [ ] 🤖 Reklamlar (5. adım) eklenince sayfayı güncellerim.
 - [x] 6.2 🤖 Ayarlarda **🗑️ Verilerimi sil** butonu var. Buluttaki kaydı, bütün sıralama skorlarını, arkadaş kodunu, hediyeleri, hayalet yarışını, takım üyeliğini ve telefondaki kaydı siler; sonra oyun baştan başlar.
-- [ ] 6.3 🤖 App Store Connect'teki **gizlilik soruları** için cevapları hazırlarım, 👨 baban girer.
-- [ ] 6.4 🤖👨 **Yaş derecelendirmesi** sorularını cevaplarız. Oyun şiddet içermiyor, büyük ihtimalle 4+ veya 9+ çıkar.
+- [x] 6.3 🤖 **Gizlilik soruları**nın cevapları hazır: [APPLE_CEVAPLAR.md](APPLE_CEVAPLAR.md). 👨 Baban girer.
+- [x] 6.4 🤖 **Yaş derecelendirmesi** cevapları hazır (aynı dosyada). 👨 Baban girer.
+- [x] 6.6 🤖 Apple kuralları için eklendi: şans çarkında kazanma ihtimalleri yazıyor; sıralamada uygunsuz bir ada dokununca şikayet edilir ve gizlenir (şikayetler yönetici sayfasında).
 - [x] 6.5 🧒 Karar: oyun "Çocuklar" kategorisine girmiyor, normal **Oyunlar** kategorisinde.
 
 ## 7. App Store sayfası 🤖🧒
@@ -86,7 +88,7 @@ TestFlight, oyunu mağazaya çıkmadan önce başkalarına denetmek için Apple'
 - [ ] 8.4 🤖 Gelen yorumlara göre düzeltme yaparım.
 
 ## 9. Apple incelemesine göndermek 🤖👨
-- [ ] 9.1 🤖 İnceleme notlarını yazarım: Apple çalışanı oyunu ve satın almaları nasıl deneyecek.
+- [x] 9.1 🤖 İnceleme notları yazıldı: [APPLE_CEVAPLAR.md](APPLE_CEVAPLAR.md), 5. bölüm.
 - [ ] 9.2 👨 **Submit for Review** butonuna bas.
 - [ ] 9.3 Bekle. Genelde 1–3 gün sürer.
 - [ ] 9.4 🤖 Reddedilirse sebebini okuyup düzeltirim ve tekrar göndeririz. İlk seferde reddedilmek çok normal, korkma!

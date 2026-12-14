@@ -308,6 +308,7 @@ body.bigtext .ui.scroll{zoom:1.08}
   <div class="item"><div class="info"><b>🎨 Renk körü modu</b><br><small>Bloklarda yazı, mavi-turuncu renkler</small></div><button id="bCB" class="btn small">Kapalı</button></div>
   <div class="item"><div class="info"><b>📲 Ana ekrana ekle</b><br><small>Uygulama gibi açılır, internetsiz de oynanır</small></div><button id="bInstall" class="btn small">Ekle</button></div>
   <div class="item"><div class="info"><b>🎓 Nasıl oynanır?</b><br><small>Eğitimi tekrar oyna</small></div><button id="bTut" class="btn small">Oyna</button></div>
+  <div id="restoreRow" class="item hidden"><div class="info"><b>🔄 Satın alımları geri yükle</b><br><small>Reklamsız, görünümler ve aboneliklerin geri gelir</small></div><button id="bRestore" class="btn small">Yükle</button></div>
   <div class="item"><div class="info"><b>❓ Yardım ve destek</b><br><small>Sık sorulan sorular, bize ulaş</small></div><button id="bHelp" class="btn small">Aç</button></div>
   <div class="item"><div class="info"><b>🔒 Gizlilik politikası</b><br><small>Oyunun hangi bilgileri sakladığı</small></div><button id="bPriv" class="btn small">Oku</button></div>
   <div class="item"><div class="info"><b>🗑️ Verilerimi sil</b><br><small>Bütün ilerlemeni ve buluttaki bilgilerini siler</small></div><button id="bDelData" class="btn small">Sil</button></div>
@@ -682,6 +683,7 @@ const EXACT = {
   '❓ Yardım ve destek':'❓ Help & support', 'Sık sorulan sorular, bize ulaş':'FAQ and contact', 'Aç':'Open',
   'Kazanma şansları':'Chances to win', 'Gökkuşağı parçası':'Rainbow piece',
   'Gizlenen oyuncu':'Hidden player', 'Bu ad uygunsuz mu? Şikayet edersen bu ad sana bir daha gösterilmez.':'Is this name inappropriate? If you report it, you won\'t see it again.', 'Şikayet et':'Report', 'Şikayet edildi':'Reported', 'Teşekkürler! İnceleyeceğiz.':'Thanks! We\'ll take a look.', '🚩 Uygunsuz bir ad görürsen üstüne dokun':'🚩 See an inappropriate name? Tap it',
+  'Onay bekleniyor':'Waiting for approval', 'Onaylanınca ürün kendiliğinden gelecek':'Your item will arrive once it\'s approved', 'Satın alma doğrulanamadı':'Purchase could not be verified', 'Satın alma yapılamadı':'Purchase failed', 'Geri yükleniyor…':'Restoring…', 'Satın alımlar geri yüklendi':'Purchases restored', 'ürün':'items', 'Geri yüklenecek ürün yok':'Nothing to restore', 'Geri yüklenemedi':'Could not restore', 'Aylık paketler ve Reklamsız her ay kendiliğinden yenilenen aboneliklerdir. Ödeme Apple hesabından alınır. Yenilemeden en az 24 saat önce iPhone Ayarlar → [adın] → Abonelikler bölümünden iptal edebilirsin.':'Monthly plans and No Ads are subscriptions that renew automatically every month. Payment is charged to your Apple Account. Cancel at least 24 hours before renewal in iPhone Settings → [your name] → Subscriptions.', 'Kullanım koşulları':'Terms of Use', 'Satın alımları geri yükle':'Restore purchases', '🔄 Satın alımları geri yükle':'🔄 Restore purchases', 'Reklamsız, görünümler ve aboneliklerin geri gelir':'Brings back No Ads, skins and subscriptions', 'Yükle':'Restore',
   'Gizlilik politikası':'Privacy policy', '🔒 Gizlilik politikası':'🔒 Privacy policy', 'Oyunun hangi bilgileri sakladığı':'What information the game stores', 'Oku':'Read', 'Verilerimi sil':'Delete my data', '🗑️ Verilerimi sil':'🗑️ Delete my data', 'Bütün ilerlemeni ve buluttaki bilgilerini siler':'Deletes all your progress and your cloud data', 'Sil':'Delete', 'Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?':'All your progress, coins, purchases and cloud data will be deleted. This cannot be undone. Are you sure?', 'Son kez soruyoruz: her şey silinsin mi?':'Last check: delete everything?', 'Siliniyor…':'Deleting…', 'Lütfen bekle':'Please wait', 'Silmek için internet gerekli':'You need an internet connection to delete', 'Silinemedi':'Could not delete', 'Biraz sonra tekrar dene':'Try again a bit later', 'Bütün bilgilerin silindi. Oyun baştan başlayacak.':'All your data has been deleted. The game will start over.',
   'Başlangıç Paketi':'Starter Pack', 'Günün indirimi: %50':'Deal of the day: 50% off', 'Göster':'Show', '📨 Davet et: ikiniz de 100 jeton!':'📨 Invite: you both get 100 coins!',
   "Tower Balance'ı oyna, bu linkle gelirsen ikimiz de 100 jeton kazanırız!":'Play Tower Balance! If you join with this link we both get 100 coins!', 'Yeni arkadaşın':'Your new friend', 'Davet ödülü!':'Invite reward!',
@@ -937,6 +939,7 @@ const PHRASES = Object.entries({
 // Almanca, İngilizce çevirinin üstüne kurulur: Türkçe → İngilizce → Almanca.
 // Burada olmayan (az görünen) yazılar İngilizce kalır. Yeni yazı eklersen buraya da Almancasını ekleyebilirsin.
 const DE = {
+  'Waiting for approval':'Warte auf Bestätigung', 'Your item will arrive once it\'s approved':'Nach der Bestätigung kommt dein Artikel automatisch', 'Purchase could not be verified':'Kauf konnte nicht bestätigt werden', 'Purchase failed':'Kauf fehlgeschlagen', 'Restoring…':'Wird wiederhergestellt…', 'Purchases restored':'Käufe wiederhergestellt', 'items':'Artikel', 'Nothing to restore':'Nichts wiederherzustellen', 'Could not restore':'Wiederherstellen fehlgeschlagen', 'Monthly plans and No Ads are subscriptions that renew automatically every month. Payment is charged to your Apple Account. Cancel at least 24 hours before renewal in iPhone Settings → [your name] → Subscriptions.':'Monatspakete und Keine Werbung sind Abos, die sich jeden Monat automatisch verlängern. Die Zahlung erfolgt über deinen Apple Account. Kündige mindestens 24 Stunden vor der Verlängerung in den iPhone-Einstellungen → [dein Name] → Abonnements.', 'Terms of Use':'Nutzungsbedingungen', 'Restore purchases':'Käufe wiederherstellen', '🔄 Restore purchases':'🔄 Käufe wiederherstellen', 'Brings back No Ads, skins and subscriptions':'Holt Keine Werbung, Designs und Abos zurück', 'Restore':'Laden',
   'Hidden player':'Ausgeblendeter Spieler', 'Is this name inappropriate? If you report it, you won\'t see it again.':'Ist dieser Name unangemessen? Wenn du ihn meldest, siehst du ihn nicht mehr.', 'Report':'Melden', 'Reported':'Gemeldet', 'Thanks! We\'ll take a look.':'Danke! Wir sehen es uns an.', '🚩 See an inappropriate name? Tap it':'🚩 Unangemessener Name? Tippe darauf',
   'Chances to win':'Gewinnchancen', 'Rainbow piece':'Regenbogen-Teil',
   '❓ Help & support':'❓ Hilfe & Support', 'FAQ and contact':'Häufige Fragen und Kontakt', 'Open':'Öffnen',
@@ -1012,7 +1015,7 @@ const DE = {
   'Levels passed':'Geschaffte Level', 'Stars':'Sterne', 'Coins earned':'Verdiente Münzen', 'Max level!':'Höchste Stufe!', '🏅 Your badge on the leaderboard':'🏅 Dein Abzeichen in der Rangliste',
   '🧱 Blocks':'🧱 Blöcke', '🪐 Planets':'🪐 Planeten', '🐾 Mascots':'🐾 Maskottchen', '🎉 Event blocks':'🎉 Event-Blöcke', 'Section reward':'Abschnittsbelohnung',
   // Planeten und Events
-  'Greenvale':'Grüntal', '🌍 Greenvale':'🌍 Grüntal', 'Red Sand':'Roter Sand', 'Glacier':'Gletscher', 'Water Planet':'Wasserplanet', 'Black Hole':'Schwarzes Loch',
+  'Greenvale':'Grüntal', 'Red Sands':'Rotsand', 'Firestone':'Feuerstein', 'Mushroomia':'Pilzland', 'Ring World':'Ringwelt', 'Crystal Core':'Kristallkern', '🌍 Greenvale':'🌍 Grüntal', 'Red Sand':'Roter Sand', 'Glacier':'Gletscher', 'Water Planet':'Wasserplanet', 'Black Hole':'Schwarzes Loch',
   '🎄 New Year':'🎄 Neujahr', 'April 23rd':'23. April', 'Holiday':'Feiertag', 'Summer':'Sommer', 'Halloween':'Halloween', 'Birthday':'Geburtstag', 'Holiday pocket money':'Feiertags-Taschengeld',
   'New sky!':'Neuer Himmel!', 'New blocks!':'Neue Blöcke!', 'New mascot!':'Neues Maskottchen!', 'New hat!':'Neuer Hut!',
   // Maskottchen-Sprüche
@@ -1914,7 +1917,7 @@ function musicTick(){
 setInterval(musicTick, 60);
 
 // Devam etmenin iki yolu: oyun başına 1 kez reklamla, ya da mağazadan alınan devam haklarıyla (oyun başına en çok 3).
-const CONT_PACK = C('gercek_para.devam_hakki.adet', 1), CONT_PRICE = C('gercek_para.devam_hakki.fiyat', '₺24,99'), CONT_MAX = C('sinirlar.devam_oyun_basina_satin_alinan_en_cok', 3), CONT_AD_DAILY = C('sinirlar.devam_reklamla_hak_gunde', 3);
+let CONT_PACK = C('gercek_para.devam_hakki.adet', 1), CONT_PRICE = C('gercek_para.devam_hakki.fiyat', '₺24,99'), CONT_MAX = C('sinirlar.devam_oyun_basina_satin_alinan_en_cok', 3), CONT_AD_DAILY = C('sinirlar.devam_reklamla_hak_gunde', 3);
 const canContinue = () => !G.chal && !G.wk && G.mode !== 'ta' && G.mode !== 'pz' && G.mode !== 'duo';   // haftalıkta, zamana karşıda... devam yok
 function updContBtns(){
   const ok = canContinue(), n = save.conts || 0;
@@ -1944,7 +1947,7 @@ function continueGame(){
 
 // ---------- Seviye atlama ----------
 // Takıldığın seviyeyi satın alınan bir hakla geç: seviye 1 yıldızla geçilmiş sayılır, sonraki açılır (jeton ödülü yok).
-const SKIP_PACK = C('gercek_para.seviye_atlama.adet', 2), SKIP_PRICE = C('gercek_para.seviye_atlama.fiyat', '₺249,99');
+let SKIP_PACK = C('gercek_para.seviye_atlama.adet', 2), SKIP_PRICE = C('gercek_para.seviye_atlama.fiyat', '₺249,99');
 const skipText = () => (save.skips || 0) > 0 ? `⏭️ ${tx('Seviyeyi atla')} (${save.skips})` : `⏭️ ${tx('Seviye atlama al')} · ${SKIP_PRICE}`;
 function updSkipBtns(){
   const o = $('bSkip'), ok = G && G.L && !G.custom && !(save.lv[G.li] > 0);
@@ -3545,7 +3548,7 @@ const SUBS = {
   master: {name:'Master',  icon:'👑', price:'₺319,99 / ay', perks:['Her gün 1000 jeton', 'Reklamsız', 'Bütün premium görünümler'], daily:1000, allPremium:true},
 };
 const subActive = () => save.sub && new Date(save.sub.until) > new Date() ? SUBS[save.sub.plan] : null;
-const noAds = () => save.noAds || !!subActive();
+const noAds = () => save.noAds || (save.noAdsUntil || 0) > Date.now() || !!subActive();
 function ownsSkin(kind, id){
   const list = kind === 'blocks' ? save.ownedBlocks : save.ownedSky, def = (kind === 'blocks' ? BLOCK_SKINS : SKIES)[id];
   if (!def) return false;
@@ -3600,17 +3603,17 @@ function dealName(){
 }
 
 let pendingBuy = null, buyBack = 'shop';
-const NOADS_PRICE = C('gercek_para.reklamsiz', '₺19,99 / ay'), PASS_PRICE = C('gercek_para.premium_sezon_karti', '₺49,99');
+let NOADS_PRICE = C('gercek_para.reklamsiz', '₺19,99 / ay'), PASS_PRICE = C('gercek_para.premium_sezon_karti', '₺49,99');
 function buy(pid){
   buyBack = pid === 'pass' ? 'season' : pid.startsWith('cont') && !$('over').classList.contains('hidden') ? 'over' : pid.startsWith('spin') && !$('wheel').classList.contains('hidden') ? 'wheel' : pid.startsWith('skip') && !$('over').classList.contains('hidden') ? 'over' : pid.startsWith('skip') && !$('intro').classList.contains('hidden') ? 'intro' : 'shop';
   const p = productInfo(pid);
+  if (MAGAZA) return appleBuy(pid);   // iPhone/iPad uygulaması: gerçek Apple ödemesi
   if (TEST_PURCHASES){
     pendingBuy = pid;
     $('buyTitle').textContent = `${p.icon} ${p.name}`;
     $('buyPrice').textContent = p.price;
     show('buy'); return;
   }
-  // TODO: Gerçek uygulamada burada mağaza ödemesi açılacak; ödeme onaylanınca grant(pid) çağrılacak.
 }
 function productInfo(pid){
   const [t, a, b] = pid.split(':');
@@ -3625,10 +3628,11 @@ function productInfo(pid){
   if (t === 'sub'){ const sb = SUBS[a]; return {icon:sb.icon, name:sb.name + ' Paketi', price:sb.price}; }
   const def = (a === 'blocks' ? BLOCK_SKINS : SKIES)[b]; return {icon:'💎', name:def.name, price:def.premium};
 }
-function grant(pid){
+// iap: Apple'dan gelen satın alma bilgisi (aboneliklerde bitiş tarihi). Test modunda boş.
+function grant(pid, iap){
   const [t, a, b] = pid.split(':');
   if (t === 'coins') save.coins += COIN_PACKS.find(x => x.id === a).coins;
-  if (t === 'noads') save.noAds = true;
+  if (t === 'noads'){ if (iap && iap.bitis) save.noAdsUntil = Math.max(save.noAdsUntil || 0, iap.bitis); else save.noAds = true; }
   if (t === 'cont') save.conts = (save.conts || 0) + (+a);
   if (t === 'spin') save.whSpins = (save.whSpins || 0) + (+a);
   if (t === 'skip') save.skips = (save.skips || 0) + (+a);
@@ -3650,17 +3654,101 @@ function grant(pid){
   }
   if (t === 'sub'){
     const until = new Date(); until.setDate(until.getDate() + 30);
-    save.sub = {plan:a, until:until.toISOString()};
+    save.sub = {plan:a, until:iap && iap.bitis ? new Date(iap.bitis).toISOString() : until.toISOString()};
+    if (iap) save.sub.apple = true;
     if (SUBS[a].coins) save.coins += SUBS[a].coins;
     save.subDay = '';
   }
-  if (t === 'skin') (a === 'blocks' ? save.ownedBlocks : save.ownedSky).push(b);
+  if (t === 'skin'){ const L = a === 'blocks' ? save.ownedBlocks : save.ownedSky; if (!L.includes(b)) L.push(b); }
   { const P = productInfo(pid); logBuy(`${P.icon} ${P.name}`, P.price, true); }
   persist();
   [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => beep(f, .18, 'triangle', .12), k*100)); vib([30, 30, 60]);
   toast(`${productInfo(pid).icon} ${productInfo(pid).name}`, 'Satın alındı!');
   checkSubDaily();
 }
+// ---------- Apple satın alma (iPhone/iPad uygulamasında) ----------
+// Swift tarafı: ios-app/ios/App/App/Magaza.swift. Ürün kodları App Store Connect'tekilerle aynı olmalı (URUNLER.md).
+// Sitede MAGAZA yoktur, mağaza test modunda çalışır.
+const MAGAZA = (window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Magaza) || null;
+const IAP_ID = 'com.spaceemir.towerbalance.';
+function appleId(pid){
+  const [t, a, b] = pid.split(':');
+  return IAP_ID + ({coins:'coins.' + a, cont:'cont' + a, spin:'spin' + a, skip:'skip' + a, pack:'starter', bnd:'bundle.' + a, pass:'pass', skin:'skin.' + b, noads:'sub.noads', sub:'sub.' + a})[t];
+}
+function allPids(){
+  const skins = [...Object.entries(BLOCK_SKINS).filter(([, d]) => d.premium).map(([k]) => 'skin:blocks:' + k), ...Object.entries(SKIES).filter(([, d]) => d.premium).map(([k]) => 'skin:sky:' + k)];
+  return [...COIN_PACKS.map(c => 'coins:' + c.id), 'cont:' + CONT_PACK, 'spin:' + SPIN_PACK, 'skip:' + SKIP_PACK, 'pack:starter', ...BUNDLES.map(B => 'bnd:' + B.id), 'pass', ...skins, 'noads', ...Object.keys(SUBS).map(k => 'sub:' + k)];
+}
+const pidOf = id => allPids().find(p => appleId(p) === id);
+// Ekrandaki fiyatlar oyuncunun ülkesindeki App Store fiyatıyla değişir (₺, $, €…)
+function setPrice(pid, f){
+  const [t, a, b] = pid.split(':'), ay = ' / ay';
+  if (t === 'coins') COIN_PACKS.find(x => x.id === a).price = f;
+  else if (t === 'cont') CONT_PRICE = f; else if (t === 'spin') SPIN_PRICE = f; else if (t === 'skip') SKIP_PRICE = f;
+  else if (t === 'pass') PASS_PRICE = f; else if (t === 'noads') NOADS_PRICE = f + ay; else if (t === 'pack') STARTER.price = f;
+  else if (t === 'bnd') BUNDLES.find(x => x.id === a).price = f;
+  else if (t === 'sub') SUBS[a].price = f + ay;
+  else if (t === 'skin') (a === 'blocks' ? BLOCK_SKINS : SKIES)[b].premium = f;
+}
+function afterBuy(){
+  if (!$('shop').classList.contains('hidden')) renderShop();
+  if (!$('season').classList.contains('hidden')) renderSeason();
+  if (!$('wheel').classList.contains('hidden')) renderWheel();
+  updContBtns(); updSkipBtns();
+}
+let appleBusy = false;
+async function appleBuy(pid){
+  if (appleBusy) return; appleBusy = true;
+  try {
+    const r = await MAGAZA.satinAl({id:appleId(pid)});
+    if (r.durum === 'tamam') appleTx(r, pid);
+    else if (r.durum === 'bekliyor') toast('⏳ ' + tx('Onay bekleniyor'), tx('Onaylanınca ürün kendiliğinden gelecek'));
+    else if (r.durum === 'dogrulanamadi') toast('⚠️ ' + tx('Satın alma doğrulanamadı'), tx('Biraz sonra tekrar dene'));
+  } catch (e){ console.warn('Satın alma:', e); toast('⚠️ ' + tx('Satın alma yapılamadı'), tx('Biraz sonra tekrar dene')); }
+  finally { appleBusy = false; }
+}
+// Bir satın alma geldi: ürünü ver (aynı satın alma iki kez verilmez), sonra Apple'a "teslim edildi" de
+function appleTx(t, pid){
+  pid = pid || pidOf(t.urun);
+  save.iapDone = save.iapDone || [];
+  if (pid && !t.iptal && !save.iapDone.includes(t.islem)){
+    save.iapDone.push(t.islem); if (save.iapDone.length > 300) save.iapDone.splice(0, save.iapDone.length - 300);
+    grant(pid, t); afterBuy();
+  }
+  MAGAZA.bitir({islem:t.islem}).catch(e => console.warn('Satın alma bitirilemedi:', e));
+}
+// Apple'daki haklar (kalıcı görünümler, açık abonelikler) oyuna yazılır
+function appleRights(list){
+  const now = Date.now(); let n = 0, noadsUntil = 0, sub = null;
+  for (const t of list){
+    const pid = pidOf(t.urun); if (!pid) continue;
+    if (pid.startsWith('skin:')){ const [, k, id] = pid.split(':'), L = k === 'blocks' ? save.ownedBlocks : save.ownedSky; if (!L.includes(id)) L.push(id); n++; }
+    else if (pid === 'noads' && t.bitis > now){ noadsUntil = Math.max(noadsUntil, t.bitis); n++; }
+    else if (pid.startsWith('sub:') && t.bitis > now && (!sub || t.bitis > Date.parse(sub.until))){ sub = {plan:pid.slice(4), until:new Date(t.bitis).toISOString(), apple:true}; n++; }
+  }
+  save.noAdsUntil = noadsUntil;
+  if (sub) save.sub = sub; else if (save.sub && save.sub.apple) save.sub = null;   // iptal edilen abonelik kapanır
+  persist(); afterBuy(); return n;
+}
+async function restorePurchases(){
+  if (!MAGAZA) return;
+  toast('🔄 ' + tx('Geri yükleniyor…'), tx('Lütfen bekle'));
+  try { const r = await MAGAZA.geriYukle(); const n = appleRights(r.liste || []);
+    toast('✅ ' + tx('Satın alımlar geri yüklendi'), n ? `${n} ${tx('ürün')}` : tx('Geri yüklenecek ürün yok'));
+  } catch (e){ console.warn('Geri yükleme:', e); toast('⚠️ ' + tx('Geri yüklenemedi'), tx('Biraz sonra tekrar dene')); }
+}
+function appleStart(){   // oyun yüklenince bir kez (en altta, applySettings'ten sonra) çağrılır
+  if (window.Capacitor?.isNativePlatform?.()) console.log('🛒 Apple mağazası eklentisi: ' + (MAGAZA ? 'hazır' : 'YOK'));
+  if (!MAGAZA) return;
+  MAGAZA.addListener('islem', t => appleTx(t));
+  MAGAZA.bekleyenler().then(r => (r.liste || []).forEach(t => appleTx(t))).catch(e => console.warn('Bekleyen satın almalar:', e));
+  MAGAZA.haklar().then(r => appleRights(r.liste || [])).catch(e => console.warn('Haklar:', e));
+  MAGAZA.urunler({idler:allPids().map(appleId)}).then(r => { const list = Object.entries(r.urunler || {});
+    console.log(`🛒 Apple mağazası: ${list.length}/${allPids().length} ürün bulundu`);
+    for (const [id, u] of list){ const pid = pidOf(id); if (pid) setPrice(pid, u.fiyat); } afterBuy(); })
+    .catch(e => console.warn('Fiyatlar alınamadı:', e));
+}
+
 function checkSubDaily(){   // Pro / Master: her gün jeton
   const sb = subActive(), today = dateStr(new Date());
   if (!sb || !sb.daily || save.subDay === today) return;
@@ -3717,7 +3805,16 @@ function renderPremium(el){
     const def = (kind === 'blocks' ? BLOCK_SKINS : SKIES)[id];
     row(kind === 'blocks' ? '🧱' : '🌌', def.name, kind === 'blocks' ? 'Blok görünümü' : 'Gökyüzü', def.premium, `skin:${kind}:${id}`, ownsSkin(kind, id) ? 'Sende' : '');
   }
-  if (TEST_PURCHASES){
+  if (MAGAZA){
+    // Apple kuralı (3.1.2): abonelik bilgisi, kullanım koşulları ve gizlilik bağlantısı satın alma yerinde görünmeli
+    const n = document.createElement('div'); n.className = 'shopnote';
+    n.innerHTML = `${tx('Aylık paketler ve Reklamsız her ay kendiliğinden yenilenen aboneliklerdir. Ödeme Apple hesabından alınır. Yenilemeden en az 24 saat önce iPhone Ayarlar → [adın] → Abonelikler bölümünden iptal edebilirsin.')}<br>
+      <a href="#" id="lnkTerms">${tx('Kullanım koşulları')}</a> · <a href="#" id="lnkPriv">${tx('Gizlilik politikası')}</a> · <a href="#" id="lnkRestore">${tx('Satın alımları geri yükle')}</a>`;
+    el.appendChild(n);
+    n.querySelector('#lnkTerms').onclick = e => { e.preventDefault(); window.open(TERMS_URL, '_blank'); };
+    n.querySelector('#lnkPriv').onclick = e => { e.preventDefault(); window.open(PRIVACY_URL + '?lang=' + (LANG === 'tr' ? 'tr' : 'en'), '_blank'); };
+    n.querySelector('#lnkRestore').onclick = e => { e.preventDefault(); restorePurchases(); };
+  } else if (TEST_PURCHASES){
     const n = document.createElement('div'); n.className = 'shopnote';
     n.textContent = '🧪 Bu bir test sürümü: gerçek para alınmaz. Gerçek ödeme, oyun Google Play ve App Store\'a çıkınca açılacak.';
     el.appendChild(n);
@@ -4258,7 +4355,7 @@ function spinWheel(){
   else if (save.whSpins > 0){ save.whSpins--; persist(); doSpin(); }
 }
 // Satın alınan çevirmeler: ücretsiz ve reklamlı çevirmeden sonra kullanılır.
-const SPIN_PACK = C('gercek_para.cark_cevirme.adet', 3), SPIN_PRICE = C('gercek_para.cark_cevirme.fiyat', '₺6,99');
+let SPIN_PACK = C('gercek_para.cark_cevirme.adet', 3), SPIN_PRICE = C('gercek_para.cark_cevirme.fiyat', '₺6,99');
 function doSpin(){
   whBusy = true; renderWheel();
   let r = Math.random() * WHEEL.reduce((t, sg) => t + sg.w, 0), i = 0;
@@ -4630,7 +4727,8 @@ async function renderBoard(box, seq, k, mine){
 // Apple, oyuncunun bütün bilgilerini oyunun içinden silebilmesini istiyor.
 // Buluttaki her şey (kayıt, sıralama skorları, arkadaş kodu, hediyeler, hayalet, takım üyeliği) ve telefondaki kayıt silinir.
 const PRIVACY_URL = 'https://spaceemir.github.io/kule-dengesi/privacy.html';
-const HELP_URL = 'https://spaceemir.github.io/kule-dengesi/help.html';   // App Store'daki "Destek adresi" de bu
+const HELP_URL = 'https://spaceemir.github.io/kule-dengesi/help.html';
+const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';   // Apple'ın standart kullanım koşulları (EULA)   // App Store'daki "Destek adresi" de bu
 const LB_FIRST_DAY = new Date(2026, 10, 16);   // ilk haftalık sıralamalardan önceki bir gün
 async function deleteMyData(){
   if (!(await ask(tx('Bütün ilerlemen, jetonların, aldıkların ve buluttaki bilgilerin silinecek. Bu geri alınamaz. Emin misin?'), 'Sil', true))) return;
@@ -5506,6 +5604,8 @@ $('lbNick').addEventListener('keydown', e => { if (e.key === 'Enter') saveNick()
 document.querySelectorAll('.lbtab').forEach(t => t.addEventListener('click', () => { initAudio(); beep(440, .04); lbTab = t.dataset.lb; renderLB(); }));
 tapBtn('bTut', () => { save.tut = false; persist(); startTutorial(); });
 tapBtn('bPriv', () => window.open(PRIVACY_URL + '?lang=' + (LANG === 'tr' ? 'tr' : 'en'), '_blank'));
+tapBtn('bRestore', restorePurchases);
+if (MAGAZA) $('restoreRow').classList.remove('hidden');
 tapBtn('bHelp', () => window.open(HELP_URL + '?lang=' + (LANG === 'tr' ? 'tr' : 'en'), '_blank'));
 tapBtn('bDelData', deleteMyData);
 tapBtn('bSettings', () => show('settings'));
@@ -5535,6 +5635,7 @@ document.addEventListener('pointerdown', e => { if (e.target === document.body |
 
 // ---------- Döngü ----------
 applySettings();
+appleStart();
 makeGame('menu');
 readInvite();
 const chalLink = readChallenge();

@@ -2,7 +2,7 @@
 // Fiyatlar ve miktarlar settings.json'dan okunur. Çalıştırmak için:  node tools/magaza/urunler.mjs
 // Yazdıkları:  URUNLER.md (baban için adım adım liste)
 //              ios-app/ios/App/App/Urunler.storekit (Xcode'da Apple hesabı olmadan satın alma denemek için)
-//              urunler.json (oyun hangi Apple ürün kodunu kullanacağını buradan bilir)
+// Oyun ürün kodlarını kendisi hesaplar (index.html → appleId); kurallar burada da aynı olmalı.
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
@@ -300,7 +300,6 @@ if (import.meta.url === url.pathToFileURL(process.argv[1]).href){
   const h = kontrol();
   if (h.length){ console.log('✗ Sorunlar:\n' + h.join('\n')); process.exit(1); }
   fs.writeFileSync(path.join(ROOT, 'URUNLER.md'), md());
-  fs.writeFileSync(path.join(ROOT, 'urunler.json'), JSON.stringify(Object.fromEntries(URUNLER.map(u => [u.oyun, {id:u.id, tur:u.tur}])), null, 1) + '\n');
   fs.writeFileSync(path.join(ROOT, 'ios-app', 'ios', 'App', 'App', 'Urunler.storekit'), JSON.stringify(storekit(), null, 2) + '\n');
-  console.log(`✓ ${URUNLER.length} ürün · URUNLER.md, urunler.json, Urunler.storekit yazıldı`);
+  console.log(`✓ ${URUNLER.length} ürün · URUNLER.md ve Urunler.storekit yazıldı`);
 }

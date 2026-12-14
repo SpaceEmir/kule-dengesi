@@ -133,12 +133,12 @@ Lass den schwingenden Block im richtigen Moment los und bau deinen Turm immer h�
 
 🚀 9 PLANETEN, 90 LEVEL
 Starte in Grüntal und flieg am Ende jedes Planeten mit der Rakete zum nächsten. Jeder Planet hat seine eigene Überraschung:
-• Wüste mit plötzlichen Sandstürmen
+• Rotsand: plötzliche Sandstürme
 • Gletscher: Eisblöcke rutschen, wenn du die Mitte verfehlst
-• Lavaplanet: Lava schießt aus dem Boden, heiße Blöcke schrumpfen
-• Pilzplanet: wenig Schwerkraft und hüpfende Blöcke
-• Ringplanet: die Schwerkraft ändert die Richtung
-• Kristallplanet: alles auf einmal, das große Finale
+• Feuerstein: Lava schießt aus dem Boden, heiße Blöcke schrumpfen
+• Pilzland: wenig Schwerkraft und hüpfende Blöcke
+• Ringwelt: die Schwerkraft ändert die Richtung
+• Kristallkern: alles auf einmal, das große Finale
 • Wasserplanet: Blöcke sinken langsam, Wellen schaukeln den Turm
 • Schwarzes Loch: ein geheimer Planet nur für die Besten
 Hol dir in jedem Level alle 3 Sterne!
@@ -514,6 +514,22 @@ zh: {
 Tower Balance 免费游玩，提供可选的 App 内购买项目。`,
 },
 };
+
+// Apple kuralı (3.1.2): abonelik satan uygulamanın açıklamasında kullanım koşulları ve gizlilik bağlantısı olmalı
+const EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/', GIZ = SITE + 'privacy.html';
+const YASAL = {
+  tr:['Aylık paketler (Reklamsız, Starter, Pro, Master) her ay kendiliğinden yenilenen aboneliklerdir. Yenilemeden en az 24 saat önce Apple hesap ayarlarından iptal edebilirsin.', 'Kullanım koşulları', 'Gizlilik politikası'],
+  en:['Monthly plans (No Ads, Starter, Pro, Master) are subscriptions that renew automatically each month. Cancel at least 24 hours before renewal in your Apple Account settings.', 'Terms of Use', 'Privacy Policy'],
+  de:['Monatspakete (Keine Werbung, Starter, Pro, Master) sind Abos, die sich monatlich automatisch verlängern. Kündige mindestens 24 Stunden vor der Verlängerung in deinen Apple Account-Einstellungen.', 'Nutzungsbedingungen', 'Datenschutzerklärung'],
+  es:['Los planes mensuales (Sin anuncios, Starter, Pro, Master) son suscripciones que se renuevan automáticamente cada mes. Cancela al menos 24 horas antes de la renovación en los ajustes de tu cuenta de Apple.', 'Términos de uso', 'Política de privacidad'],
+  pt:['Os planos mensais (Sem anúncios, Starter, Pro, Master) são assinaturas renovadas automaticamente todo mês. Cancele pelo menos 24 horas antes da renovação nos ajustes da sua Conta Apple.', 'Termos de uso', 'Política de privacidade'],
+  fr:['Les forfaits mensuels (Sans pub, Starter, Pro, Master) sont des abonnements renouvelés automatiquement chaque mois. Annule au moins 24 heures avant le renouvellement dans les réglages de ton compte Apple.', 'Conditions d’utilisation', 'Politique de confidentialité'],
+  ru:['Месячные пакеты («Без рекламы», Starter, Pro, Master) — подписки с автоматическим ежемесячным продлением. Отменить можно не позднее чем за 24 часа до продления в настройках аккаунта Apple.', 'Условия использования', 'Политика конфиденциальности'],
+  ja:['月額パック（広告なし、Starter、Pro、Master）は毎月自動更新されるサブスクリプションです。更新の24時間以上前にApple Accountの設定で解約できます。', '利用規約', 'プライバシーポリシー'],
+  ko:['월간 팩(광고 제거, Starter, Pro, Master)은 매달 자동 갱신되는 구독입니다. 갱신 24시간 전까지 Apple 계정 설정에서 취소할 수 있습니다.', '이용 약관', '개인정보 처리방침'],
+  zh:['月度礼包（去除广告、Starter、Pro、Master）为每月自动续订的订阅。最迟在续订前 24 小时，可在 Apple 账户设置中取消。', '使用条款', '隐私政策'],
+};
+for (const [l, [txt, eula, giz]] of Object.entries(YASAL)) METIN[l].aciklama += `\n\n${txt}\n${eula}: ${EULA}\n${giz}: ${GIZ}`;
 
 // ---- Kontrol ve APP_STORE_METNI.md ----
 const LIMIT = {ad:30, alt:30, tanitim:170, aciklama:4000, anahtar:100};

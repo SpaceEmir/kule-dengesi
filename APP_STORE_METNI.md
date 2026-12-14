@@ -41,7 +41,7 @@ Dokun, bırak, dengede tut! 9 gezegende 90 seviye, Sonsuz Kule ve hafta sonu tur
 ```
 kule,denge,blok,istifleme,inşa,bulmaca,gezegen,roket,vinç,rekor,kombo,refleks,gündelik,yığma
 ```
-**Açıklama (Description)** (1738/4000)
+**Açıklama (Description)** (2071/4000)
 ```
 Dokun, bırak, dengede tut! 🧱
 
@@ -85,6 +85,10 @@ Blok desenleri, gökyüzleri, şapkalar ve sevimli maskotlar: kedi, penguen, rob
 • 10 dil: Türkçe, English, Deutsch, Español, Português, Français, Русский, 日本語, 한국어, 中文
 
 Tower Balance ücretsizdir. İsteğe bağlı uygulama içi satın almalar vardır.
+
+Aylık paketler (Reklamsız, Starter, Pro, Master) her ay kendiliğinden yenilenen aboneliklerdir. Yenilemeden en az 24 saat önce Apple hesap ayarlarından iptal edebilirsin.
+Kullanım koşulları: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Gizlilik politikası: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
 ---
@@ -107,7 +111,7 @@ Tap, drop, keep it balanced! 90 levels on 9 planets, an Endless Tower and weeken
 ```
 stacker,stacking,builder,brick,crane,drop,physics,puzzle,planet,rocket,casual,arcade,perfect,combo
 ```
-**Açıklama (Description)** (1809/4000)
+**Açıklama (Description)** (2132/4000)
 ```
 Tap, drop, keep it balanced! 🧱
 
@@ -151,6 +155,10 @@ Block styles, skies, hats and cute mascots: a cat, a penguin, a robot, a baby dr
 • 10 languages: English, Türkçe, Deutsch, Español, Português, Français, Русский, 日本語, 한국어, 中文
 
 Tower Balance is free to play. Optional in-app purchases are available.
+
+Monthly plans (No Ads, Starter, Pro, Master) are subscriptions that renew automatically each month. Cancel at least 24 hours before renewal in your Apple Account settings.
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
 ---
@@ -173,7 +181,7 @@ Tippen, fallen lassen, Balance halten! 90 Level auf 9 Planeten, der Endlose Turm
 ```
 turm,stapel,bauen,gleichgewicht,kran,physik,rätsel,planet,rakete,rekord,kombo,geschick,casual
 ```
-**Açıklama (Description)** (1941/4000)
+**Açıklama (Description)** (2291/4000)
 ```
 Tippen, fallen lassen, Balance halten! 🧱
 
@@ -181,12 +189,12 @@ Lass den schwingenden Block im richtigen Moment los und bau deinen Turm immer h�
 
 🚀 9 PLANETEN, 90 LEVEL
 Starte in Grüntal und flieg am Ende jedes Planeten mit der Rakete zum nächsten. Jeder Planet hat seine eigene Überraschung:
-• Wüste mit plötzlichen Sandstürmen
+• Rotsand: plötzliche Sandstürme
 • Gletscher: Eisblöcke rutschen, wenn du die Mitte verfehlst
-• Lavaplanet: Lava schießt aus dem Boden, heiße Blöcke schrumpfen
-• Pilzplanet: wenig Schwerkraft und hüpfende Blöcke
-• Ringplanet: die Schwerkraft ändert die Richtung
-• Kristallplanet: alles auf einmal, das große Finale
+• Feuerstein: Lava schießt aus dem Boden, heiße Blöcke schrumpfen
+• Pilzland: wenig Schwerkraft und hüpfende Blöcke
+• Ringwelt: die Schwerkraft ändert die Richtung
+• Kristallkern: alles auf einmal, das große Finale
 • Wasserplanet: Blöcke sinken langsam, Wellen schaukeln den Turm
 • Schwarzes Loch: ein geheimer Planet nur für die Besten
 Hol dir in jedem Level alle 3 Sterne!
@@ -217,6 +225,10 @@ Blockdesigns, Himmel, Hüte und süße Maskottchen: Katze, Pinguin, Roboter, Bab
 • 10 Sprachen: Deutsch, English, Türkçe, Español, Português, Français, Русский, 日本語, 한국어, 中文
 
 Tower Balance ist kostenlos. Optionale In-App-Käufe sind verfügbar.
+
+Monatspakete (Keine Werbung, Starter, Pro, Master) sind Abos, die sich monatlich automatisch verlängern. Kündige mindestens 24 Stunden vor der Verlängerung in deinen Apple Account-Einstellungen.
+Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Datenschutzerklärung: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
 ---
@@ -239,7 +251,7 @@ Apila bloques hasta el espacio
 ```
 torre,apilar,equilibrio,construir,grúa,física,puzle,planeta,cohete,récord,combo,reflejos,casual
 ```
-**Açıklama (Description)** (1967/4000)
+**Açıklama (Description)** (2334/4000)
 ```
 ¡Toca, suelta y mantén el equilibrio! 🧱
 
@@ -283,6 +295,10 @@ Diseños de bloques, cielos, sombreros y mascotas adorables: gato, pingüino, ro
 • 10 idiomas: Español, English, Türkçe, Deutsch, Português, Français, Русский, 日本語, 한국어, 中文
 
 Tower Balance es gratis. Incluye compras opcionales dentro de la app.
+
+Los planes mensuales (Sin anuncios, Starter, Pro, Master) son suscripciones que se renuevan automáticamente cada mes. Cancela al menos 24 horas antes de la renovación en los ajustes de tu cuenta de Apple.
+Términos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Política de privacidad: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
 ---
@@ -305,7 +321,7 @@ Toque, solte e mantenha o equilíbrio! 90 níveis em 9 planetas, a Torre infinit
 ```
 torre,empilhar,equilíbrio,construir,guindaste,física,quebra-cabeça,planeta,foguete,recorde,combo
 ```
-**Açıklama (Description)** (1841/4000)
+**Açıklama (Description)** (2188/4000)
 ```
 Toque, solte e mantenha o equilíbrio! 🧱
 
@@ -349,6 +365,10 @@ Estilos de bloco, céus, chapéus e mascotes fofos: gato, pinguim, robô, filhot
 • 10 idiomas: Português, English, Türkçe, Deutsch, Español, Français, Русский, 日本語, 한국어, 中文
 
 Tower Balance é grátis. Há compras opcionais no app.
+
+Os planos mensais (Sem anúncios, Starter, Pro, Master) são assinaturas renovadas automaticamente todo mês. Cancele pelo menos 24 horas antes da renovação nos ajustes da sua Conta Apple.
+Termos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Política de privacidade: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
 ---
@@ -371,7 +391,7 @@ Touche, lâche, garde l’équilibre ! 90 niveaux sur 9 planètes, la Tour infin
 ```
 tour,empiler,équilibre,construire,grue,physique,énigme,planète,fusée,record,combo,réflexes,casual
 ```
-**Açıklama (Description)** (1927/4000)
+**Açıklama (Description)** (2309/4000)
 ```
 Touche, lâche, garde l’équilibre ! 🧱
 
@@ -415,6 +435,10 @@ Styles de blocs, ciels, chapeaux et mascottes adorables : chat, pingouin, robot,
 • 10 langues : Français, English, Türkçe, Deutsch, Español, Português, Русский, 日本語, 한국어, 中文
 
 Tower Balance est gratuit. Des achats intégrés optionnels sont disponibles.
+
+Les forfaits mensuels (Sans pub, Starter, Pro, Master) sont des abonnements renouvelés automatiquement chaque mois. Annule au moins 24 heures avant le renouvellement dans les réglages de ton compte Apple.
+Conditions d’utilisation: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Politique de confidentialité: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
 ---
@@ -437,7 +461,7 @@ Tower Balance
 ```
 башня,блоки,баланс,равновесие,стройка,кран,физика,головоломка,планета,ракета,рекорд,комбо
 ```
-**Açıklama (Description)** (1756/4000)
+**Açıklama (Description)** (2118/4000)
 ```
 Нажми, отпусти, держи равновесие! 🧱
 
@@ -481,6 +505,10 @@ Tower Balance
 • 10 языков: Русский, English, Türkçe, Deutsch, Español, Português, Français, 日本語, 한국어, 中文
 
 Tower Balance — бесплатная игра. Есть необязательные встроенные покупки.
+
+Месячные пакеты («Без рекламы», Starter, Pro, Master) — подписки с автоматическим ежемесячным продлением. Отменить можно не позднее чем за 24 часа до продления в настройках аккаунта Apple.
+Условия использования: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Политика конфиденциальности: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
 ---
@@ -503,7 +531,7 @@ Tower Balance
 ```
 タワー,積み上げ,バランス,建築,クレーン,物理,パズル,惑星,ロケット,記録,コンボ,カジュアル,暇つぶし
 ```
-**Açıklama (Description)** (917/4000)
+**Açıklama (Description)** (1144/4000)
 ```
 タップして落とす、バランスをキープ！🧱
 
@@ -547,6 +575,10 @@ Tower Balance
 • 10言語：日本語、English、Türkçe、Deutsch、Español、Português、Français、Русский、한국어、中文
 
 Tower Balanceは無料で遊べます。オプションのアプリ内課金があります。
+
+月額パック（広告なし、Starter、Pro、Master）は毎月自動更新されるサブスクリプションです。更新の24時間以上前にApple Accountの設定で解約できます。
+利用規約: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+プライバシーポリシー: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
 ---
@@ -569,7 +601,7 @@ Tower Balance
 ```
 탑,쌓기,균형,밸런스,건설,크레인,물리,퍼즐,행성,로켓,기록,콤보,캐주얼,타워
 ```
-**Açıklama (Description)** (1011/4000)
+**Açıklama (Description)** (1241/4000)
 ```
 탭하고, 떨어뜨리고, 균형을 잡으세요! 🧱
 
@@ -613,6 +645,10 @@ Tower Balance
 • 10개 언어: 한국어, English, Türkçe, Deutsch, Español, Português, Français, Русский, 日本語, 中文
 
 Tower Balance는 무료입니다. 선택적인 앱 내 구입이 있습니다.
+
+월간 팩(광고 제거, Starter, Pro, Master)은 매달 자동 갱신되는 구독입니다. 갱신 24시간 전까지 Apple 계정 설정에서 취소할 수 있습니다.
+이용 약관: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+개인정보 처리방침: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
 ---
@@ -635,7 +671,7 @@ Tower Balance
 ```
 塔,叠塔,平衡,积木,建造,起重机,物理,谜题,星球,火箭,纪录,连击,休闲,叠高高
 ```
-**Açıklama (Description)** (708/4000)
+**Açıklama (Description)** (912/4000)
 ```
 点击、放下、保持平衡！🧱
 
@@ -679,5 +715,9 @@ Tower Balance
 • 10 种语言：中文、English、Türkçe、Deutsch、Español、Português、Français、Русский、日本語、한국어
 
 Tower Balance 免费游玩，提供可选的 App 内购买项目。
+
+月度礼包（去除广告、Starter、Pro、Master）为每月自动续订的订阅。最迟在续订前 24 小时，可在 Apple 账户设置中取消。
+使用条款: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+隐私政策: https://spaceemir.github.io/kule-dengesi/privacy.html
 ```
 
