@@ -4,7 +4,7 @@
   "gercek_para": {
     "_bilgi": "Şimdilik test modu: gerçek para alınmaz. Oyun Google Play'e çıkınca bu fiyatlar mağaza hesabında da aynı yazılmalı.",
     "jeton_paketleri": {
-      "c100":  {"ad": "Jeton Kesesi",   "jeton": 100,  "fiyat": "₺5,99"},
+      "c100":  {"ad": "Jeton Kesesi",   "jeton": 100,  "fiyat": "₺7,99"},
       "c200":  {"ad": "Jeton Kasası",   "jeton": 200,  "fiyat": "₺10,99"},
       "c500":  {"ad": "Jeton Arabası",  "jeton": 500,  "fiyat": "₺20,99"},
       "c1000": {"ad": "Hazine Sandığı", "jeton": 1000, "fiyat": "₺39,99"},
@@ -38,6 +38,29 @@
       "aurora":  {"ad": "Kuzey Işıkları (gökyüzü)", "fiyat": "₺24,99"},
       "rain":    {"ad": "Yağmurlu (gökyüzü)",       "fiyat": "₺24,99"},
       "sea":     {"ad": "Deniz Altı (gökyüzü)",     "fiyat": "₺24,99"}
+    },
+    "ulke_fiyatlari": {
+      "_bilgi": "Türkiye dışındaki fiyatlar (Emir seçti, 14 Aralık 2026). Oyun bunları kullanmaz: iPhone fiyatı Apple'dan kendisi okur. Bunlar App Store Connect'e girilecek fiyatlardır; değiştirince node tools/magaza/urunler.mjs çalıştır, URUNLER.md güncellenir. USD = ABD, EUR = euro kullanan ülkeler, GBP = İngiltere, JPY = Japonya, KRW = Kore, BRL = Brezilya. \"skin\" bütün premium görünümler içindir.",
+      "coins:c100":    {"USD": 0.29, "EUR": 0.29, "GBP": 0.29, "JPY": 50, "KRW": 500, "BRL": 1.49},
+      "coins:c200":    {"USD": 0.49, "EUR": 0.49, "GBP": 0.49, "JPY": 80, "KRW": 800, "BRL": 1.99},
+      "coins:c500":    {"USD": 1.49, "EUR": 0.99, "GBP": 0.99, "JPY": 160, "KRW": 1500, "BRL": 3.49},
+      "coins:c1000":   {"USD": 1.99, "EUR": 1.99, "GBP": 1.49, "JPY": 300, "KRW": 2900, "BRL": 5.99},
+      "coins:c2000":   {"USD": 3.99, "EUR": 3.99, "GBP": 3.49, "JPY": 600, "KRW": 5900, "BRL": 12.99},
+      "coins:c5000":   {"USD": 11.99, "EUR": 9.99, "GBP": 8.99, "JPY": 1500, "KRW": 15000, "BRL": 29.99},
+      "cont:1":        {"USD": 0.49, "EUR": 0.49, "GBP": 0.49, "JPY": 120, "KRW": 1000, "BRL": 2.49},
+      "spin:4":        {"USD": 0.99, "EUR": 0.99, "GBP": 0.99, "JPY": 150, "KRW": 1500, "BRL": 2.99},
+      "skip:2":        {"USD": 14.99, "EUR": 12.99, "GBP": 11.99, "JPY": 1800, "KRW": 19000, "BRL": 39.99},
+      "pack:starter":  {"USD": 0.99, "EUR": 0.99, "GBP": 0.99, "JPY": 150, "KRW": 1500, "BRL": 2.99},
+      "bnd:guc":       {"USD": 1.99, "EUR": 1.49, "GBP": 1.49, "JPY": 250, "KRW": 2200, "BRL": 4.99},
+      "bnd:macera":    {"USD": 2.99, "EUR": 2.49, "GBP": 2.49, "JPY": 400, "KRW": 3300, "BRL": 7.99},
+      "bnd:stil":      {"USD": 3.49, "EUR": 3.49, "GBP": 2.99, "JPY": 450, "KRW": 4400, "BRL": 9.99},
+      "bnd:mega":      {"USD": 6.99, "EUR": 6.99, "GBP": 5.99, "JPY": 900, "KRW": 8900, "BRL": 19.99},
+      "pass":          {"USD": 3.99, "EUR": 3.99, "GBP": 3.49, "JPY": 500, "KRW": 4900, "BRL": 11.99},
+      "skin":          {"USD": 1.49, "EUR": 1.49, "GBP": 0.99, "JPY": 200, "KRW": 1900, "BRL": 3.99},
+      "noads":         {"USD": 0.99, "EUR": 0.99, "GBP": 0.99, "JPY": 150, "KRW": 1500, "BRL": 2.99},
+      "sub:starter":   {"USD": 1.99, "EUR": 1.99, "GBP": 1.49, "JPY": 250, "KRW": 2500, "BRL": 5.99},
+      "sub:pro":       {"USD": 9.99, "EUR": 8.99, "GBP": 7.99, "JPY": 1200, "KRW": 11000, "BRL": 24.99},
+      "sub:master":    {"USD": 19.99, "EUR": 17.99, "GBP": 14.99, "JPY": 2500, "KRW": 22000, "BRL": 49.99}
     }
   },
 

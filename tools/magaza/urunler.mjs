@@ -220,6 +220,18 @@ add(ID + 'sub.starter', 'subscription', 'sub:starter', A.starter.fiyat, 'subStar
 add(ID + 'sub.pro', 'subscription', 'sub:pro', A.pro.fiyat, 'subPro', 'subProD', {c:A.pro.her_gun_jeton});
 add(ID + 'sub.master', 'subscription', 'sub:master', A.master.fiyat, 'subMaster', 'subMasterD', {c:A.master.her_gun_jeton});
 
+// ----- Türkiye dışındaki fiyatlar (settings.json → gercek_para.ulke_fiyatlari, Emir seçti) -----
+const PARA = [
+  {kod:'USD', ulke:'ABD', asc:'United States', yaz:v => '$' + v.toFixed(2)},
+  {kod:'EUR', ulke:'Euro ülkeleri', asc:'Germany, France, Spain, Italy… (euro kullanan her ülke)', yaz:v => '€' + v.toFixed(2).replace('.', ',')},
+  {kod:'GBP', ulke:'İngiltere', asc:'United Kingdom', yaz:v => '£' + v.toFixed(2)},
+  {kod:'JPY', ulke:'Japonya', asc:'Japan', yaz:v => '¥' + v.toLocaleString('en-US')},
+  {kod:'KRW', ulke:'Kore', asc:'Korea, Republic of', yaz:v => '₩' + v.toLocaleString('en-US')},
+  {kod:'BRL', ulke:'Brezilya', asc:'Brazil', yaz:v => 'R$ ' + v.toFixed(2).replace('.', ',')},
+];
+const UF = S.ulke_fiyatlari || {};
+const ulkeFiyat = u => UF[u.oyun.startsWith('skin:') ? 'skin' : u.oyun] || {};
+
 // ----- Kontrol -----
 export function kontrol(){
   const hata = [], ids = new Set();
@@ -231,6 +243,8 @@ export function kontrol(){
       if ([...u.aciklama[l]].length > LIMIT.desc) hata.push(`${u.id} ${l} açıklama çok uzun (${[...u.aciklama[l]].length}/${LIMIT.desc}): ${u.aciklama[l]}`);
       if (/\{|\}|undefined/.test(u.ad[l] + u.aciklama[l])) hata.push(`${u.id} ${l}: boş kalan sayı`);
     }
+    const uf = ulkeFiyat(u);
+    for (const p of PARA) if (!(uf[p.kod] > 0)) hata.push(`${u.id}: ${p.ulke} fiyatı yok (settings.json → ulke_fiyatlari)`);
   }
   return hata;
 }
@@ -265,7 +279,10 @@ Emir fiyatları onayladı ✅ (ADIMLAR 4.2).
 
 1. App Store Connect → **Uygulamalar** → Tower Balance → solda **Monetization** (Para kazanma) → **In-App Purchases** → **+**.
 2. **Tür**, **Reference Name** (sadece sizin gördüğünüz ad) ve **Product ID** (ürün kodu) aşağıdaki tablodan aynen kopyalanır. Ürün kodu sonradan **değiştirilemez**, harfi harfine aynı olmalı.
-3. **Price** (fiyat): Türkiye fiyatı olarak tablodaki fiyatı ya da Apple listesindeki en yakın fiyatı seç. Diğer ülkelerin fiyatlarını Apple kendisi ayarlar.
+3. **Price** (fiyat): Emir her ülke için fiyatı kendisi seçti (aşağıda **Ülkelere göre fiyatlar**). Şöyle girilir:
+   - **Base Country** (ana ülke) olarak **United States** seç ve ABD fiyatını yaz. Apple listede olmayan ülkelerin fiyatını buna göre kendisi ayarlar.
+   - Sonra **Edit / Custom Prices** ile tablodaki diğer ülkelerin fiyatını tek tek elle yaz: **Turkey**, **United Kingdom**, **Japan**, **Korea**, **Brazil** ve euro kullanan ülkeler (en azından **Germany, France, Spain, Italy, Netherlands, Austria, Belgium**).
+   - Apple'ın listesinde tam o fiyat yoksa en yakın fiyatı seç.
 4. **Localization** (dil): "Add Localization" ile her dil için **Display Name** (ad) ve **Description** (açıklama) aşağıdaki dil bölümlerinden kopyalanır.
 5. **Review Information**: ekran görüntüsü olarak oyunun mağaza ekranından bir resim yükle (\`pictures/screenshots/ss-30-magaza-premium.jpg\`), not olarak "Ürün oyundaki Mağaza ekranında satılıyor" yaz.
 6. Aylık olanlar (abonelikler) **Subscriptions** bölümünden girilir: önce **Tower Balance Plus** adında bir abonelik grubu (Subscription Group) oluştur, 4 aboneliği bu grubun içine ekle, süre olarak **1 Month** seç.
@@ -279,6 +296,21 @@ Emir fiyatları onayladı ✅ (ADIMLAR 4.2).
 `;
   URUNLER.forEach((u, i) => s += `| ${i + 1} | \`${u.id}\` | ${TUR_AD[u.tur]} | ${u.ref} | ${u.fiyat}${u.tur === 'subscription' ? ' / ay' : ''} |\n`);
   s += `
+## Ülkelere göre fiyatlar
+
+Emir her ülkeye ayrı fiyat koydu (14 Aralık 2026): insanların daha çok kazandığı ülkelerde fiyat biraz daha yüksek. Değiştirmek için \`settings.json\` → \`gercek_para.ulke_fiyatlari\`.
+
+| Ürün | Türkiye | ${PARA.map(p => p.ulke).join(' | ')} |
+|---|---|${PARA.map(() => '---').join('|')}|
+`;
+  URUNLER.forEach(u => { const uf = ulkeFiyat(u); s += `| ${u.ref} | ${u.fiyat.replace(/ \/ ay$/, '')} | ${PARA.map(p => p.yaz(uf[p.kod])).join(' | ')} |\n`; });
+  s += `
+Aylık aboneliklerde fiyat her ay ödenir. App Store Connect'teki ülke adları: ${PARA.map(p => `${p.ulke} = **${p.asc}**`).join(', ')}, Türkiye = **Turkey**.
+
+**Satış yapılmayacak ülkeler:**
+- **Çin (China mainland):** Çin'de oyun satmak için hükümetten özel izin (oyun lisansı) gerekiyor. App Store Connect → **Pricing and Availability** → ülke listesinden **China mainland**'in işaretini kaldır. Çince dil oyunda kalır (Tayvan, Hong Kong, Singapur'daki oyuncular için).
+- **Rusya:** Apple şu an Rusya'da uygulama içi satış yapmıyor; oyun orada indirilebilir ama satın alma çalışmaz. Bir şey yapmaya gerek yok.
+
 **Neden bu türler?**
 - Jetonlar, devam hakları, çark, seviye atlama ve paketler bitince tekrar alınabilir → tüketilebilir. Telefon değişince bulut kaydı geri getirir.
 - Premium görünümler bir kez alınır ve sonsuza kadar kalır → tüketilemez. Apple bunları "Satın alımları geri yükle" ile geri verir.

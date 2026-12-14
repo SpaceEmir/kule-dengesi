@@ -25,7 +25,7 @@ Oyuna ileride eklenebilecek fikirler. Yapılanları `[x]` ile işaretle, yarım 
 20. Seviye zorluklarını gerçek oyuncularla test edip ayarlamak (en sona, şimdilik yok)
 
 ### 💰 Mağaza planı (gerçek para)
-- **Jetonlar:** 100 jeton ₺5,99 · 200 jeton ₺10,99 · 500 jeton ₺20,99 · 1000 jeton ₺39,99
+- **Jetonlar:** 100 jeton ₺7,99 · 200 jeton ₺10,99 · 500 jeton ₺20,99 · 1000 jeton ₺39,99
 - **Reklamsız:** ₺19,99 / ay
 - **Premium görünümler (her biri ₺24,99):** Elmas, Lego, Altın, Kuzey Işıkları
 - **Paketler:**

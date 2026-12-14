@@ -42,6 +42,7 @@ Bu adım bitmeden oyun içi satın almalar çalışmaz. Ayrıntılar [APPLE_HESA
 Şu an mağazadaki her şey test modunda bedava. Bu adımda gerçek paraya geçeceğiz.
 - [x] 4.1 🤖 Satılacak 27 ürünün listesi, Apple ürün kodları ve 10 dilde adları: [URUNLER.md](URUNLER.md). Fiyatlar `settings.json`'dan gelir.
 - [x] 4.2 🧒 Fiyatlar onaylandı.
+  - [x] 🧒 Her ülkeye ayrı fiyat seçildi (ABD, euro ülkeleri, İngiltere, Japonya, Kore, Brezilya). Liste [URUNLER.md](URUNLER.md) içinde.
 - [ ] 4.3 👨🤖 Ürünleri App Store Connect'e tek tek gireriz. Bilgileri ben hazırlarım, baban kaydeder.
 - [x] 4.4 🤖 Oyuna Apple satın alma sistemi (StoreKit 2) bağlandı: `ios-app/ios/App/App/Magaza.swift`. Uygulamada ödemeler Apple'dan geçer, fiyatlar oyuncunun ülkesinin parasıyla görünür. Sitede mağaza test modunda kalır.
   - [ ] 🧒 İstersen dene: Xcode'da projeyi aç, üstteki ▶ (Run) butonuna bas. Xcode'un içindeki deneme mağazasıyla (`Urunler.storekit`) para ödemeden satın alabilirsin.

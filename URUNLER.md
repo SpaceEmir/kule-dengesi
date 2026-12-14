@@ -9,7 +9,10 @@ Emir fiyatları onayladı ✅ (ADIMLAR 4.2).
 
 1. App Store Connect → **Uygulamalar** → Tower Balance → solda **Monetization** (Para kazanma) → **In-App Purchases** → **+**.
 2. **Tür**, **Reference Name** (sadece sizin gördüğünüz ad) ve **Product ID** (ürün kodu) aşağıdaki tablodan aynen kopyalanır. Ürün kodu sonradan **değiştirilemez**, harfi harfine aynı olmalı.
-3. **Price** (fiyat): Türkiye fiyatı olarak tablodaki fiyatı ya da Apple listesindeki en yakın fiyatı seç. Diğer ülkelerin fiyatlarını Apple kendisi ayarlar.
+3. **Price** (fiyat): Emir her ülke için fiyatı kendisi seçti (aşağıda **Ülkelere göre fiyatlar**). Şöyle girilir:
+   - **Base Country** (ana ülke) olarak **United States** seç ve ABD fiyatını yaz. Apple listede olmayan ülkelerin fiyatını buna göre kendisi ayarlar.
+   - Sonra **Edit / Custom Prices** ile tablodaki diğer ülkelerin fiyatını tek tek elle yaz: **Turkey**, **United Kingdom**, **Japan**, **Korea**, **Brazil** ve euro kullanan ülkeler (en azından **Germany, France, Spain, Italy, Netherlands, Austria, Belgium**).
+   - Apple'ın listesinde tam o fiyat yoksa en yakın fiyatı seç.
 4. **Localization** (dil): "Add Localization" ile her dil için **Display Name** (ad) ve **Description** (açıklama) aşağıdaki dil bölümlerinden kopyalanır.
 5. **Review Information**: ekran görüntüsü olarak oyunun mağaza ekranından bir resim yükle (`pictures/screenshots/ss-30-magaza-premium.jpg`), not olarak "Ürün oyundaki Mağaza ekranında satılıyor" yaz.
 6. Aylık olanlar (abonelikler) **Subscriptions** bölümünden girilir: önce **Tower Balance Plus** adında bir abonelik grubu (Subscription Group) oluştur, 4 aboneliği bu grubun içine ekle, süre olarak **1 Month** seç.
@@ -20,7 +23,7 @@ Emir fiyatları onayladı ✅ (ADIMLAR 4.2).
 
 | # | Ürün kodu (Product ID) | Tür | Ad (Reference Name) | Fiyat |
 |---|---|---|---|---|
-| 1 | `com.spaceemir.towerbalance.coins.c100` | Tüketilebilir (Consumable) | 100 Jeton | ₺5,99 |
+| 1 | `com.spaceemir.towerbalance.coins.c100` | Tüketilebilir (Consumable) | 100 Jeton | ₺7,99 |
 | 2 | `com.spaceemir.towerbalance.coins.c200` | Tüketilebilir (Consumable) | 200 Jeton | ₺10,99 |
 | 3 | `com.spaceemir.towerbalance.coins.c500` | Tüketilebilir (Consumable) | 500 Jeton | ₺20,99 |
 | 4 | `com.spaceemir.towerbalance.coins.c1000` | Tüketilebilir (Consumable) | 1000 Jeton | ₺39,99 |
@@ -47,6 +50,46 @@ Emir fiyatları onayladı ✅ (ADIMLAR 4.2).
 | 25 | `com.spaceemir.towerbalance.sub.starter` | Otomatik yenilenen abonelik (Auto-Renewable Subscription) | Starter (aylık) | ₺35 / ay |
 | 26 | `com.spaceemir.towerbalance.sub.pro` | Otomatik yenilenen abonelik (Auto-Renewable Subscription) | Pro (aylık) | ₺159,99 / ay |
 | 27 | `com.spaceemir.towerbalance.sub.master` | Otomatik yenilenen abonelik (Auto-Renewable Subscription) | Master (aylık) | ₺319,99 / ay |
+
+## Ülkelere göre fiyatlar
+
+Emir her ülkeye ayrı fiyat koydu (14 Aralık 2026): insanların daha çok kazandığı ülkelerde fiyat biraz daha yüksek. Değiştirmek için `settings.json` → `gercek_para.ulke_fiyatlari`.
+
+| Ürün | Türkiye | ABD | Euro ülkeleri | İngiltere | Japonya | Kore | Brezilya |
+|---|---|---|---|---|---|---|---|
+| 100 Jeton | ₺7,99 | $0.29 | €0,29 | £0.29 | ¥50 | ₩500 | R$ 1,49 |
+| 200 Jeton | ₺10,99 | $0.49 | €0,49 | £0.49 | ¥80 | ₩800 | R$ 1,99 |
+| 500 Jeton | ₺20,99 | $1.49 | €0,99 | £0.99 | ¥160 | ₩1,500 | R$ 3,49 |
+| 1000 Jeton | ₺39,99 | $1.99 | €1,99 | £1.49 | ¥300 | ₩2,900 | R$ 5,99 |
+| 2000 Jeton | ₺79,99 | $3.99 | €3,99 | £3.49 | ¥600 | ₩5,900 | R$ 12,99 |
+| 5000 Jeton | ₺199,99 | $11.99 | €9,99 | £8.99 | ¥1,500 | ₩15,000 | R$ 29,99 |
+| 1 Devam Hakkı | ₺14,99 | $0.49 | €0,49 | £0.49 | ¥120 | ₩1,000 | R$ 2,49 |
+| 4 Çark Çevirme | ₺19,99 | $0.99 | €0,99 | £0.99 | ¥150 | ₩1,500 | R$ 2,99 |
+| 2 Seviye Atlama | ₺249,99 | $14.99 | €12,99 | £11.99 | ¥1,800 | ₩19,000 | R$ 39,99 |
+| Başlangıç Paketi | ₺19,99 | $0.99 | €0,99 | £0.99 | ¥150 | ₩1,500 | R$ 2,99 |
+| Güçlendirme Paketi | ₺29,99 | $1.99 | €1,49 | £1.49 | ¥250 | ₩2,200 | R$ 4,99 |
+| Macera Paketi | ₺49,99 | $2.99 | €2,49 | £2.49 | ¥400 | ₩3,300 | R$ 7,99 |
+| Stil Paketi | ₺59,99 | $3.49 | €3,49 | £2.99 | ¥450 | ₩4,400 | R$ 9,99 |
+| Mega Paket | ₺119,99 | $6.99 | €6,99 | £5.99 | ¥900 | ₩8,900 | R$ 19,99 |
+| Premium Sezon Kartı | ₺69,99 | $3.99 | €3,99 | £3.49 | ¥500 | ₩4,900 | R$ 11,99 |
+| Elmas Bloklar | ₺24,99 | $1.49 | €1,49 | £0.99 | ¥200 | ₩1,900 | R$ 3,99 |
+| Lego Bloklar | ₺24,99 | $1.49 | €1,49 | £0.99 | ¥200 | ₩1,900 | R$ 3,99 |
+| Altın Bloklar | ₺24,99 | $1.49 | €1,49 | £0.99 | ¥200 | ₩1,900 | R$ 3,99 |
+| Taş Bloklar | ₺24,99 | $1.49 | €1,49 | £0.99 | ¥200 | ₩1,900 | R$ 3,99 |
+| Kristal Bloklar | ₺24,99 | $1.49 | €1,49 | £0.99 | ¥200 | ₩1,900 | R$ 3,99 |
+| Kuzey Işıkları | ₺24,99 | $1.49 | €1,49 | £0.99 | ¥200 | ₩1,900 | R$ 3,99 |
+| Yağmurlu Gökyüzü | ₺24,99 | $1.49 | €1,49 | £0.99 | ¥200 | ₩1,900 | R$ 3,99 |
+| Deniz Altı | ₺24,99 | $1.49 | €1,49 | £0.99 | ¥200 | ₩1,900 | R$ 3,99 |
+| Reklamsız | ₺19,99 | $0.99 | €0,99 | £0.99 | ¥150 | ₩1,500 | R$ 2,99 |
+| Starter (aylık) | ₺35 | $1.99 | €1,99 | £1.49 | ¥250 | ₩2,500 | R$ 5,99 |
+| Pro (aylık) | ₺159,99 | $9.99 | €8,99 | £7.99 | ¥1,200 | ₩11,000 | R$ 24,99 |
+| Master (aylık) | ₺319,99 | $19.99 | €17,99 | £14.99 | ¥2,500 | ₩22,000 | R$ 49,99 |
+
+Aylık aboneliklerde fiyat her ay ödenir. App Store Connect'teki ülke adları: ABD = **United States**, Euro ülkeleri = **Germany, France, Spain, Italy… (euro kullanan her ülke)**, İngiltere = **United Kingdom**, Japonya = **Japan**, Kore = **Korea, Republic of**, Brezilya = **Brazil**, Türkiye = **Turkey**.
+
+**Satış yapılmayacak ülkeler:**
+- **Çin (China mainland):** Çin'de oyun satmak için hükümetten özel izin (oyun lisansı) gerekiyor. App Store Connect → **Pricing and Availability** → ülke listesinden **China mainland**'in işaretini kaldır. Çince dil oyunda kalır (Tayvan, Hong Kong, Singapur'daki oyuncular için).
+- **Rusya:** Apple şu an Rusya'da uygulama içi satış yapmıyor; oyun orada indirilebilir ama satın alma çalışmaz. Bir şey yapmaya gerek yok.
 
 **Neden bu türler?**
 - Jetonlar, devam hakları, çark, seviye atlama ve paketler bitince tekrar alınabilir → tüketilebilir. Telefon değişince bulut kaydı geri getirir.

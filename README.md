@@ -15,7 +15,7 @@ Telefonda oynanan bir kule dengesi oyunu. Vinçten sallanan blokları bırak, ku
 - ⚙️ Ayarlar: müzik ve şarkı seçimi, ses, titreşim, bildirim, 10 dil (Türkçe, English, Deutsch, Español, Português, Français, Русский, 日本語, 한국어, 中文), büyük yazılar, renk körü modu, gerçek saate göre gökyüzü
 
 ## Fiyatları ve ödülleri değiştirmek
-Bütün fiyatlar, jeton ödülleri, sınırlar ve etkinlik tarihleri `settings.json` dosyasında (paketler, devam hakkı, çark çevirme ve ⏭️ seviye atlama dahil).
+Bütün fiyatlar, jeton ödülleri, sınırlar ve etkinlik tarihleri `settings.json` dosyasında (paketler, devam hakkı, çark çevirme ve ⏭️ seviye atlama dahil). Türkiye dışındaki App Store fiyatları `gercek_para.ulke_fiyatlari` içinde (oyun bunları kullanmaz, `node tools/magaza/urunler.mjs` onları URUNLER.md'ye yazar).
 Bir değeri değiştirip kaydet ve gönder, oyun yeni değeri kullanır. Dosyada olmayan bir değer için oyun eski değerini kullanır.
 
 ## Diller
