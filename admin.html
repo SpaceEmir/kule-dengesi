@@ -262,7 +262,7 @@ function renderDetail(){
   <div class="box" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
     <div><h2>${esc(p.nick || 'Takma adı yok')} <span class="code">${esc(p.code.slice(0, 4) + '-' + p.code.slice(4))}</span></h2>
     <div class="note">Son görülme: ${fmtDate(p.seen)} (${ago(p.seen)}) · Oyuncu kimliği: ${esc(p.uid || '—')}</div></div>
-    <div style="display:flex;gap:8px"><button id="editBtn">✏️ Değerleri değiştir</button><button class="ghost" id="closeD">✕ Kapat</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="editBtn">✏️ Değerleri değiştir</button><button class="ghost" id="delAcc" style="color:#ef7b6c;border-color:#ef7b6c88">🗑️ Hesabı sil</button><button class="ghost" id="closeD">✕ Kapat</button></div>
   </div>
   ${p.pending.length ? `<div class="pend">⏳ <b>Bekleyen değişiklik (${p.pending.length}):</b> oyuncu oyunu açınca uygulanacak (oyun açıksa birkaç saniye içinde).
     ${p.pending.map(e => `<div class="note">• ${fmtDate(new Date(e.id))}: ${esc(e.sum || '')}</div>`).join('')}
@@ -309,6 +309,7 @@ function renderDetail(){
   <details class="box" style="margin-top:12px"><summary><b>🧾 Bütün ham veri (oyunun kaydettiği her şey)</b></summary><pre>${esc(JSON.stringify(s, null, 2))}</pre></details>`;
   $('closeD').onclick = () => { selCode = null; editing = false; renderTable(); renderDetail(); };
   $('editBtn').onclick = () => { editing = !editing; renderDetail(); if (editing) $('editor').scrollIntoView({behavior:'smooth', block:'start'}); };
+  $('delAcc').onclick = () => deleteAccount(p);
   if ($('cancelPend')) $('cancelPend').onclick = async () => {
     if (!confirm('Bekleyen değişiklikler iptal edilsin mi? (Oyuncuya gönderilmeyecek)')) return;
     await F.setDoc(F.doc(db, 'edits', p.code), {q:[], t:F.serverTimestamp()}); await load();
@@ -460,6 +461,38 @@ function sendEdit(p){
       m.remove(); editing = false; await load();
       $('status').textContent = '✅ Gönderildi · ' + $('status').textContent;
     } catch (e){ b.disabled = false; b.textContent = '✅ Evet, gönder'; alert('Gönderilemedi: ' + (e.code || e.message)); }
+  };
+}
+
+// ----- Hesap silme: kaydı, bekleyen değişiklikleri ve sıralamadaki skorlarını siler -----
+const LB_FIRST_DAY = new Date(2026, 10, 16);   // oyundaki ile aynı: ilk sıralamalardan önceki bir gün
+function deleteAccount(p){
+  const shared = players.some(x => x.code !== p.code && x.uid === p.uid);   // aynı cihazın başka kaydı varsa skorlar o kayda da ait
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box"><h3>🗑️ ${esc(p.nick || 'Takma adı yok')} (${esc(p.code.slice(0, 4) + '-' + p.code.slice(4))}) silinsin mi?</h3>
+    <ul><li>Bulut kaydı (seviyeleri, jetonları, aldıkları)</li><li>Bekleyen değişiklikler</li>
+    <li>${shared ? 'Sıralamadaki skorlar <b>silinmeyecek</b> (aynı cihazın başka bir kaydı da var)' : 'Sıralamadaki skorları (Sonsuz Kule, haftalık, turnuva)'}</li></ul>
+    <div class="note">⚠️ Bu geri alınamaz. Not: Oyun o telefonda hâlâ duruyorsa ve oyuncu oyunu tekrar açarsa, oyun yeni bir hesapla yeniden görünebilir.</div>
+    <div class="btnrow"><button class="ghost" id="mNo">Vazgeç</button><button id="mYes" style="background:#ef7b6c">🗑️ Evet, sil</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#mNo').onclick = () => m.remove();
+  m.querySelector('#mYes').onclick = async () => {
+    const b = m.querySelector('#mYes'); b.disabled = true; b.textContent = 'Siliniyor…';
+    try {
+      const jobs = [], del = (...path) => jobs.push(F.deleteDoc(F.doc(db, ...path)));
+      del('saves', p.code); del('edits', p.code);
+      if (p.uid && !shared){
+        del('boards', 'endless', 'scores', p.uid);
+        for (const d = new Date(LB_FIRST_DAY), end = new Date(Date.now() + 864e5); d <= end; d.setDate(d.getDate() + 1)){
+          if (d.getDay() === 1) del('boards', 'w' + dayStr(d), 'scores', p.uid);   // haftalık (pazartesi)
+          if (d.getDay() === 6) del('boards', 't' + dayStr(d), 'scores', p.uid);   // turnuva (cumartesi)
+        }
+      }
+      const bad = (await Promise.allSettled(jobs)).filter(r => r.status === 'rejected');
+      if (bad.length) throw bad[0].reason;
+      m.remove(); selCode = null; editing = false; await load();
+      $('status').textContent = `✅ ${p.nick || p.code} silindi · ` + $('status').textContent;
+    } catch (e){ b.disabled = false; b.textContent = '🗑️ Evet, sil'; alert('Silinemedi: ' + (e.code || e.message)); }
   };
 }
 
