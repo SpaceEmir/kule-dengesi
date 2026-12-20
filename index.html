@@ -4508,7 +4508,7 @@ async function importSave(given){
     const data = JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
     if (typeof data !== 'object' || data.coins === undefined) throw 0;
     if (!(await ask(tx('Bu cihazdaki ilerleme silinip koddaki ilerleme yüklenecek. Emin misin?')))) return;
-    cloudLocked = true; delete data.cc; data.lbs = {};
+    cloudLocked = true; wiped = true; delete data.cc; data.lbs = {};   // wiped: sayfa yenilenirken eski kayıt bunun üstüne yazılmasın
     localStorage.setItem('kd_save', JSON.stringify(data)); location.reload();
   } catch (e){ toast('⚠️ ' + tx('Kod hatalı'), tx('Kodu eksiksiz yapıştırdığından emin ol')); }
 }
@@ -4621,7 +4621,7 @@ async function cloudLoad(){
     const data = JSON.parse(snap.data().save);
     if (typeof data !== 'object' || data.coins === undefined) throw 0;
     if (!(await ask(tx('Bu cihazdaki ilerleme silinip buluttaki ilerleme yüklenecek. Emin misin?')))) return;
-    cloudLocked = true; clearTimeout(upTimer);
+    cloudLocked = true; wiped = true; clearTimeout(upTimer);   // wiped: sayfa yenilenirken eski kayıt bunun üstüne yazılmasın
     data.cc = code; data.lbs = {};
     localStorage.setItem('kd_save', JSON.stringify(data)); location.reload();
   } catch (e){ toast('⚠️ ' + tx('Bağlanılamadı'), tx('İnternet bağlantını kontrol et')); }
