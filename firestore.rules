@@ -9,7 +9,8 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid in [
         'IEsOAKD9QyQoDASntUm8y05Z8873',  // Claude uygulamasındaki tarayıcı (Emir'in bilgisayarı, 17 Aralık 2026'da yenilendi)
         'Ff0vw5jUb2hcGrLoN5ds9ASUka13',  // Emir'in kendi tarayıcısı (6 Aralık 2026)
-        'exNa1GZxyUdH1i6EY0tGIZymcaz2'   // Emir'in gönderdiği cihaz (17 Aralık 2026)
+        'exNa1GZxyUdH1i6EY0tGIZymcaz2',  // Emir'in gönderdiği cihaz (17 Aralık 2026)
+        'mE49NZF1wwdCtlgq8Nty31j8af62'   // Emir'in gönderdiği cihaz (20 Aralık 2026)
       ];
     }
 
